@@ -1,0 +1,13 @@
+prometheus:
+  operator:
+    enabled: true
+    serviceMonitor:
+      enabled: true
+      interval: 30s
+      scrapeTimeout: 10s
+tolerations:
+  - key: platform
+    value: "true"
+    effect: NoSchedule
+nodeSelector:
+  platform: "true"

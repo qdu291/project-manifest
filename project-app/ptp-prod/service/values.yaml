@@ -1,0 +1,88 @@
+spec:
+  project: ptp-prod
+  destination:
+    server: https://15E4FACDA04D9C7A3928204F88E241F8.yl4.ap-southeast-7.eks.amazonaws.com
+    project: ptp-prod
+    folder: service
+    namespace: ptp
+  source:
+    repoURL: git@github.com:Vietnam-Silicon/project-manifest.git
+    branch: master
+    targetRevision: master
+project:
+  ptp-prod:
+    ptp-controller-be:
+      enabled: true
+      autoSync: false
+    ptp-core-api:
+      enabled: true
+      autoSync: false
+    ptp-core-publisher:
+      enabled: true
+      autoSync: false
+    ptp-dashboard-webapp:
+      enabled: true
+      autoSync: false
+    ptp-directus:
+      enabled: true
+      autoSync: false
+    ptp-edge-be:
+      enabled: true
+      autoSync: false
+    ptp-ephyto-be:
+      enabled: true
+      autoSync: false
+    ptp-ephyto-crawler:
+      enabled: true
+      autoSync: false
+    ptp-internal-be:
+      enabled: true
+      autoSync: false
+    ptp-internal-fe:
+      enabled: true
+      autoSync: false
+    ptp-linebot-be:
+      enabled: true
+      autoSync: false
+    ptp-linesupporter-backend:
+      enabled: true
+      autoSync: false
+    ptp-m-client-webapp:
+      enabled: true
+      autoSync: false
+    ptp-notification-api:
+      enabled: true
+      autoSync: false
+    ptp-notification-batcher:
+      enabled: true
+      autoSync: false
+    ptp-notification-sender:
+      enabled: true
+      autoSync: false
+    ptp-packaging-house-web:
+      enabled: true
+      autoSync: false
+    ptp-portal-fe:
+      enabled: true
+      autoSync: false
+    ptp-rule-engine-be:
+      enabled: true
+      autoSync: false
+    ptp-s3-proxy:
+      enabled: true
+      autoSync: false
+    ptp-twilio-be:
+      enabled: false
+      autoSync: false
+    ptp-worker-process-event-be:
+      enabled: true
+      autoSync: false
+    ptp-propass-website:
+      enabled: true
+      autoSync: false
+    ptp-mail-relay-backend:
+      enabled: true
+      autoSync: false
+    ptp-website-cms:
+      enabled: true
+      autoSync: false

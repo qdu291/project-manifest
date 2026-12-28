@@ -1,0 +1,137 @@
+serviceName: ptp-controller-be
+vaultEnvFromPaths:
+  - ptp/data/service/controller-be
+  - ptp/data/common/service/controller-be
+  - ptp/data/base/postgres/directusro
+  - ptp/data/base/common
+image:
+  repository: 495456316963.dkr.ecr.ap-southeast-7.amazonaws.com/ptp-prod-controller-be
+  tag: v1.14.7-prod-hf-test
+service:
+  port: 8080
+  containerPort: 8080
+  targetPort: 8080
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /api/$2
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+    # CORS configuration
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "https://propass.doa.go.th, https://e-trace.doa.go.th, https://e-trace.bks.com"
+    nginx.ingress.kubernetes.io/cors-allow-methods: "GET, PUT, POST, DELETE, PATCH, OPTIONS"
+    nginx.ingress.kubernetes.io/cors-allow-headers: "Content-Type, Authorization, x-source-channel, x-e-trace-source"
+    nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
+  rules:
+    - host: e-trace.doa.go.th
+      paths:
+        - path: /api/controller/api(/|$)(.*)
+          pathType: ImplementationSpecific
+        - path: /api/controller(/|$)(.*)
+          pathType: ImplementationSpecific
+    - host: propass.doa.go.th
+      paths:
+        - path: /api/controller/api(/|$)(.*)
+          pathType: ImplementationSpecific
+        - path: /api/controller(/|$)(.*)
+          pathType: ImplementationSpecific
+    - host: e-trace.bks.com
+      paths:
+        - path: /api/controller/api(/|$)(.*)
+          pathType: ImplementationSpecific
+        - path: /api/controller(/|$)(.*)
+          pathType: ImplementationSpecific
+extraIngress:
+  - name: ptp-controller-be-product-code-short
+    ingressClassName: nginx
+    annotations:
+      external-dns.alpha.kubernetes.io/exclude: 'true'
+      nginx.ingress.kubernetes.io/proxy-body-size: 15m
+      nginx.ingress.kubernetes.io/use-regex: "true"
+      nginx.ingress.kubernetes.io/rewrite-target: /api/v1/product_code_short/$2
+      # CORS configuration
+      nginx.ingress.kubernetes.io/enable-cors: "true"
+      nginx.ingress.kubernetes.io/cors-allow-origin: "https://propass.doa.go.th, https://e-trace.doa.go.th, https://e-trace.bks.com"
+      nginx.ingress.kubernetes.io/cors-allow-methods: "GET, PUT, POST, DELETE, PATCH, OPTIONS"
+      nginx.ingress.kubernetes.io/cors-allow-headers: "Content-Type, Authorization, x-source-channel, x-e-trace-source"
+      nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
+    rules:
+      - host: propass.doa.go.th
+        paths:
+          - path: /product_code_short(/|$)(.*)
+            pathType: ImplementationSpecific
+  - name: ptp-controller-be-product-code
+    ingressClassName: nginx
+    annotations:
+      external-dns.alpha.kubernetes.io/exclude: 'true'
+      nginx.ingress.kubernetes.io/proxy-body-size: 15m
+      nginx.ingress.kubernetes.io/use-regex: "true"
+      nginx.ingress.kubernetes.io/rewrite-target: /api/v1/product_code/$2
+      # CORS configuration
+      nginx.ingress.kubernetes.io/enable-cors: "true"
+      nginx.ingress.kubernetes.io/cors-allow-origin: "https://propass.doa.go.th, https://e-trace.doa.go.th, https://e-trace.bks.com"
+      nginx.ingress.kubernetes.io/cors-allow-methods: "GET, PUT, POST, DELETE, PATCH, OPTIONS"
+      nginx.ingress.kubernetes.io/cors-allow-headers: "Content-Type, Authorization, x-source-channel, x-e-trace-source"
+      nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
+    rules:
+      - host: propass.doa.go.th
+        paths:
+          - path: /product_code(/|$)(.*)
+            pathType: ImplementationSpecific
+  - name: ptp-controller-be-edge
+    ingressClassName: nginx
+    annotations:
+      external-dns.alpha.kubernetes.io/exclude: 'true'
+      nginx.ingress.kubernetes.io/proxy-body-size: 15m
+      nginx.ingress.kubernetes.io/use-regex: "true"
+      nginx.ingress.kubernetes.io/rewrite-target: /api/edge/$2
+    rules:
+      - host: propass.doa.go.th
+        paths:
+          - path: /api/edge(/|$)(.*)
+            pathType: ImplementationSpecific
+  - name: egap-auth-controller
+    ingressClassName: nginx
+    annotations:
+      external-dns.alpha.kubernetes.io/exclude: 'true'
+      nginx.ingress.kubernetes.io/proxy-body-size: 15m
+      nginx.ingress.kubernetes.io/use-regex: "true"
+      nginx.ingress.kubernetes.io/rewrite-target: /api/v1/user/$2
+      # CORS configuration
+      nginx.ingress.kubernetes.io/enable-cors: "true"
+      nginx.ingress.kubernetes.io/cors-allow-origin: "https://gpass.doa.go.th, https://gpass.bks.com, https://gpass.e-trace.bks.com"
+      nginx.ingress.kubernetes.io/cors-allow-methods: "GET, PUT, POST, DELETE, PATCH, OPTIONS"
+      nginx.ingress.kubernetes.io/cors-allow-headers: "Content-Type, Authorization, x-source-channel, x-e-trace-source"
+      nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
+    rules:
+      - host: gpass.doa.go.th
+        paths:
+          - path: /auth(/|$)(.*)
+            pathType: ImplementationSpecific
+      - host: gpass.bks.com
+        paths:
+          - path: /auth(/|$)(.*)
+            pathType: ImplementationSpecific
+resources:
+  requests:
+    cpu: 50m
+    memory: 512Mi
+configmap:
+  enabled: true
+  data:
+    DIRECTUS_SECRET_KEY: vault:ptp/data/service/directus#SECRET
+    LINEBOT_CREDENTIALS: vault:ptp/data/service/linebot#API_KEY
+externalSecret:
+  enabled: false
+
+nodeSelector: 
+  kubernetes.io/arch: "arm64"
+
+tolerations:
+- key: "architecture"
+  operator: "Equal"
+  value: "arm64"
+  effect: "NoSchedule"

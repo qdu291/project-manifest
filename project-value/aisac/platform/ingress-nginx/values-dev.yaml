@@ -1,0 +1,4 @@
+controller:
+  containerPort:
+    http: 80
+    https: 80

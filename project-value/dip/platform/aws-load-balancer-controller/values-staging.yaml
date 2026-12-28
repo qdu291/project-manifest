@@ -1,0 +1,13 @@
+clusterName: dip-staging
+region: ap-southeast-1
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::292896548013:role/dip-staging-aws-lb-controller-role
+  create: true
+  name: aws-load-balancer-controller
+vpcId: vpc-060b83ac99af1f620
+
+configureDefaultAffinity: false
+affinity: {}
+
+replicaCount: 1

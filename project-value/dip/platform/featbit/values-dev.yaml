@@ -1,0 +1,220 @@
+global:
+  imageRegistry: ""
+  ## E.g.
+  ## imagePullSecrets:
+  ##   - myRegistryKeySecretName
+  ##
+  ingressClassName: "nginx"
+
+architecture:
+  tier: "standard"
+  database: "postgres"
+
+serviceAccount:
+  create: true
+
+apiExternalUrl: "https://featbit-api.dip-dev.vnsilicon.cloud"
+evaluationServerExternalUrl: "https://featbit-eval.dip-dev.vnsilicon.cloud"
+demoExternalUrl: ""
+uiBaseHref: ""
+uiDisplayApiUrl: ""
+uiDisplayEvaluationUrl: ""
+elsStreamingTrackClientHostName: ""
+elsStreamingTokenExpirySeconds: ""
+
+ui:
+  replicaCount: 1
+  image:
+    registry: docker.io
+    repository: featbit/featbit-ui
+    pullPolicy: IfNotPresent
+    tag: 5.2.3
+
+  podAnnotations: {}
+  service:
+    type: ClusterIP
+    port: 8081
+    nodePort: 30025
+
+  ingress:
+    enabled: false
+
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+
+  nodeSelector: {}
+  tolerations: []
+
+  env: []
+
+api:
+  replicaCount: 1
+  ssoEnabled: false
+  image:
+    registry: docker.io
+    repository: featbit/featbit-api-server
+    pullPolicy: IfNotPresent
+    tag: 5.2.3
+
+  podAnnotations: {}
+
+  service:
+    type: ClusterIP
+    port: 5000
+    nodePort: 30050
+
+  ingress:
+    enabled: true
+    annotations:
+      # nginx.ingress.kubernetes.io/rewrite-target: /
+      nginx.ingress.kubernetes.io/enable-cors: "true"
+      nginx.ingress.kubernetes.io/cors-allow-origin: "https://featbit-ui.teleport.dip-dev.vnsilicon.cloud, http://localhost:8081"
+      nginx.ingress.kubernetes.io/cors-allow-methods: "GET, PUT, POST, DELETE, PATCH, OPTIONS"
+      nginx.ingress.kubernetes.io/cors-allow-headers: "Content-Type, Authorization, x-source-channel, x-e-trace-source, x-organization, organization, workspace"
+      nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
+      nginx.ingress.kubernetes.io/whitelist-source-range: "42.114.29.29,118.69.69.118,115.31.137.226,203.152.56.34,42.115.215.143,210.245.10.76,58.186.37.180,115.31.129.82"
+      external-dns.alpha.kubernetes.io/hostname: featbit-api.dip-dev.vnsilicon.cloud
+    host: "featbit-api.dip-dev.vnsilicon.cloud"
+    path: "/"
+    pathType: "ImplementationSpecific"
+
+  resources:
+    requests:
+      cpu: 10m
+      memory: 256Mi
+
+  nodeSelector: {}
+  tolerations: []
+
+  env: []
+
+els:
+  replicaCount: 1
+
+  image:
+    registry: docker.io
+    repository: featbit/featbit-evaluation-server
+    pullPolicy: IfNotPresent
+    tag: 5.2.3
+
+  podAnnotations: {}
+
+  service:
+    type: ClusterIP
+    port: 5100
+    nodePort: 30100
+
+  ingress:
+    enabled: true
+    annotations:
+      # nginx.ingress.kubernetes.io/rewrite-target: /
+      nginx.ingress.kubernetes.io/enable-cors: "true"
+      nginx.ingress.kubernetes.io/cors-allow-origin: "https://featbit-ui.teleport.dip-dev.vnsilicon.cloud, http://localhost:8081"
+      nginx.ingress.kubernetes.io/cors-allow-methods: "GET, PUT, POST, DELETE, PATCH, OPTIONS"
+      nginx.ingress.kubernetes.io/cors-allow-headers: "Content-Type, Authorization, x-source-channel, x-e-trace-source, x-organization, organization, workspace"
+      nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
+      nginx.ingress.kubernetes.io/whitelist-source-range: "42.114.29.29,118.69.69.118,115.31.137.226,203.152.56.34,42.115.215.143,210.245.10.76,58.186.37.180,115.31.129.82"
+      external-dns.alpha.kubernetes.io/hostname: featbit-eval.dip-dev.vnsilicon.cloud
+      nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+      nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+      nginx.ingress.kubernetes.io/proxy-connect-timeout: "3600"
+    host: "featbit-eval.dip-dev.vnsilicon.cloud"
+    path: "/"
+    pathType: "Prefix"
+
+  resources:
+    requests:
+      cpu: 10m
+      memory: 128Mi
+
+  nodeSelector: {}
+  tolerations: []
+
+  env: []
+
+das:
+  replicaCount: 1
+
+  image:
+    registry: docker.io
+    repository: featbit/featbit-data-analytics-server
+    pullPolicy: IfNotPresent
+    tag: 5.2.3
+
+  podAnnotations: {}
+
+  service:
+    type: ClusterIP
+    port: 8200
+
+  resources:
+    requests:
+      cpu: 10m
+      memory: 512Mi
+
+  nodeSelector: {}
+  tolerations: []
+
+  env: []
+
+postgresql:
+  enabled: true
+  architecture: standalone
+  image:
+    registry: public.ecr.aws
+    repository: bitnami/postgresql
+    tag: "16.2.0-debian-11-r1"
+  auth:
+    username: featbit
+    password: ""
+    database: featbit
+    existingSecret: "postgres-creds"
+    secretKeys:
+      userPasswordKey: postgres-password
+  primary:
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+    persistence:
+      enabled: true
+      size: 10Gi
+    initdb:
+      scriptsConfigMap: featbit-postgresql-init-scripts-configmap
+    automountServiceAccountToken: true
+    nodeSelector:
+      kubernetes.io/arch: "amd64"
+
+redis:
+  enabled: true
+  architecture: standalone
+  auth:
+    enabled: false
+
+  image:
+    registry: public.ecr.aws
+    repository: bitnami/redis
+    tag: "7.2.4-debian-11-r5"
+
+  master:
+    persistence:
+      enabled: true
+      size: 8Gi
+    nodeSelector:
+      kubernetes.io/arch: "amd64"
+
+busybox:
+  image:
+    registry: docker.io
+    repository: busybox
+    tag: 1.34
+    pullPolicy: IfNotPresent
+
+kubectl:
+  image:
+    registry: public.ecr.aws
+    repository: bitnami/kubectl
+    tag: 1.26.6-debian-11-r31
+    pullPolicy: IfNotPresent

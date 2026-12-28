@@ -1,0 +1,29 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-cert-manager
+  namespace: argocd
+spec:
+  destination:
+    namespace: cert-manager
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  source:
+    path: project-value/{{ .Values.spec.destination.project }}/{{ .Values.spec.destination.folder }}/cert-manager
+    repoURL: {{ .Values.spec.source.repoURL }}
+    targetRevision: {{ .Values.spec.source.targetRevision }}
+    helm:
+      releaseName: cert-manager
+    # - repoURL: quay.io/jetstack/charts
+    #   chart: cert-manager
+    #   targetRevision: v1.18.2
+    #   helm:
+    #     releaseName: cert-manager
+    #     valueFiles:
+    #       # - $values/project-value/base-platform-value/vnserp/cert-manager/values.yaml
+    #       - $values/project-value/vnserp/{{ .Values.spec.destination.folder }}/cert-manager/values-dev.yaml
+    # - repoURL: {{ .Values.spec.source.repoURL }}
+    #   targetRevision: {{ .Values.spec.source.targetRevision }}
+    #   ref: values
+  syncPolicy:
+    {{- toYaml .Values.spec.syncPolicy | nindent 8 }}

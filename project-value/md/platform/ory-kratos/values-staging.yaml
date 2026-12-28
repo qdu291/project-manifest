@@ -1,0 +1,33 @@
+kratos:
+  config:
+    selfservice:
+      flows:
+        login:
+          lifespan: 24h   
+        registration:
+          lifespan: 24h
+          after:
+            password:
+              hooks:
+                - hook: web_hook
+                  config:
+                    url: "http://md-dashboard-api:8080/users/recon"
+                    method: PUT
+                    body: file:///etc/custom/config/user_recon_payload.jsonnet
+                    response:
+                      ignore: true
+                    auth:
+                      type: api_key
+                      config:
+                        in: header
+                        name: X-API-Key
+                        value: '64wEjsBmmDTGKPUmBhfjdjgx4J3iQYGz'
+        settings:
+          ui_url: "https://oathkeeper.md-staging.bks.com/proxy/kratos/self-service/settings/browser"
+    courier:
+      smtp:
+        from_address: noreply_staging_md@vnsilicon.net
+        from_name: Minister Dashboard
+        
+  automigration:
+    enabled: true

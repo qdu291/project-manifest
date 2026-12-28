@@ -1,0 +1,12 @@
+spec:
+  project: aa-prod
+  destination:
+    server: https://C87395097FCCABFD05A12EF93B855E8C.gr7.ap-southeast-7.eks.amazonaws.com
+    project: aa-prod
+    folder: platform
+  source:
+    repoURL: git@github.com:Vietnam-Silicon/project-manifest.git
+    targetRevision: master
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

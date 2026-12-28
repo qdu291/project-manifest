@@ -1,0 +1,40 @@
+input:
+  label: ""
+  nats_jetstream:
+    urls: 
+      - ${NATS_URL}
+    subject: notify_line.*
+    stream: notify_line
+    ack_wait: 30s
+    max_ack_pending: 1024
+    deliver: new
+    durable: dt-nats-notify-line-consumer-cdc
+
+output:
+  label: ""
+  redpanda:
+    seed_brokers: 
+      - redpanda-0.redpanda.redpanda.svc.cluster.local:9093
+    client_id: benthos
+    tls:
+      enabled: false
+      skip_cert_verify: false
+      enable_renegotiation: false
+      client_certs: []
+    sasl:
+      - mechanism: SCRAM-SHA-512
+        password: ${REDPANDA_CDC_PASS}
+        username: superuser
+    metadata_max_age: 5m
+    topic: "dt-nats-notify-line"
+    partitioner: manual
+    partition: ${! meta("partition").or("0") }
+    metadata:
+      include_prefixes: []
+      include_patterns: []
+    timestamp_ms: ${! timestamp_unix_milli() }
+    max_in_flight: 256
+    idempotent_write: true
+    timeout: 10s
+    max_message_bytes: 1MiB
+    broker_write_max_bytes: 100MiB

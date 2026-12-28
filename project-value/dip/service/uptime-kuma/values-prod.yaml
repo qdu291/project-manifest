@@ -1,0 +1,121 @@
+revisionHistoryLimit: 2
+serviceName: uptime-kuma
+vaultEnvFromPaths:
+  - dip/data/service/uptime-kuma
+podAnnotations:
+  reloader.staketer.com/auto: "true"
+  secrets-reloader.security.bank-vaults.io/reload-on-secret-change: "true"
+  vault.security.banzaicloud.io/vault-skip-verify: "true"
+  vault.security.banzaicloud.io/vault-image: "hashicorp/vault:1.21"
+image:
+  repository: 782483304189.dkr.ecr.ap-southeast-7.amazonaws.com/uptime-kuma
+  tag: 2.0.2
+  pullPolicy: IfNotPresent
+service:
+  enabled: true
+  type: ClusterIP
+  port: 3001
+  containerPort: 3001
+  targetPort: 3001
+  protocol: TCP
+affinity:
+  podAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+    - weight: 100
+      podAffinityTerm:
+        labelSelector:
+          matchExpressions:
+          - key: app.kubernetes.io/name
+            operator: In
+            values:
+            - uptime-kuma
+        topologyKey: kubernetes.io/hostname
+persistentVolumeClaims:
+  - name: uptime-kuma
+    storageClassName: gp3
+    accessModes:
+      - ReadWriteOnce
+    resources:
+      requests:
+        storage: 10Gi
+extraVolumes:
+  - name: uptime-kuma
+    persistentVolumeClaim:
+      claimName: uptime-kuma
+extraVolumeMounts:
+  - name: uptime-kuma
+    mountPath: /app/data
+    readOnly: false
+scaledObject:
+  enabled: false
+  cooldownPeriod: 300
+  maxReplicaCount: 1
+  minReplicaCount: 1
+  pollingInterval: 60
+  behavior:
+    scaleDown:
+      policies:
+        - periodSeconds: 300
+          type: Pods
+          value: 1
+      stabilizationWindowSeconds: 300
+    scaleUp:
+      policies:
+        - periodSeconds: 60
+          type: Pods
+          value: 1
+      stabilizationWindowSeconds: 60
+  triggers:
+    - metadata:
+        value: "60"
+      metricType: Utilization
+      type: cpu
+    - metadata:
+        value: "60"
+      metricType: Utilization
+      type: memory
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/hostname: kuma.dip-prod.vnsilicon.cloud
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  rules:
+    - host: kuma.dip-prod.vnsilicon.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+extraIngress:
+  - name: uptime-kuma-status
+    ingressClassName: nginx
+    annotations:
+      nginx.ingress.kubernetes.io/enable-cors: "true"
+      nginx.ingress.kubernetes.io/use-regex: "false"
+      nginx.ingress.kubernetes.io/rewrite-target: /status/vns
+    rules:
+      - host: status.vnsilicon.cloud
+        paths:
+          - path: /
+            pathType: ImplementationSpecific
+  - name: uptime-kuma-status-asset
+    ingressClassName: nginx
+    rules:
+      - host: status.vnsilicon.cloud
+        paths:
+        - path: /assets
+          pathType: Prefix
+      - host: status.vnsilicon.cloud
+        paths:
+        - path: /api
+          pathType: Prefix
+      - host: status.vnsilicon.cloud
+        paths:
+        - path: /icon
+          pathType: Prefix
+configmap:
+  enabled: false
+externalSecret:
+  enabled: false

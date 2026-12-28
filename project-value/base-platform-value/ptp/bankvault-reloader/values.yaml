@@ -1,0 +1,12 @@
+env:
+  VAULT_PATH: ptp
+  VAULT_ROLE: ptp-app
+  VAULT_AUTH_METHOD: kubernetes
+collectorSyncPeriod: 1m
+reloaderRunPeriod: 1m
+tolerations:
+  - key: platform
+    value: "true"
+    effect: NoSchedule
+nodeSelector:
+  platform: "true"

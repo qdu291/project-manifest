@@ -1,0 +1,38 @@
+images:
+  airflow:
+    repository: 235494779130.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-staging-aidata-airflow
+    tag: v1.0.17
+    digest: ~
+    pullPolicy: Always
+airflowPodAnnotations:
+  vault.security.banzaicloud.io/vault-addr: "https://vault-internal.dip-staging.vnsilicon.cloud:443"
+workers:
+  serviceAccount:
+    create: true
+    annotations:
+      eks.amazonaws.com/role-arn: arn:aws:iam::235494779130:role/ptp-staging-aidata-airflow-role
+    automountServiceAccountToken: true
+webserver:
+  serviceAccount:
+    create: false
+    name: airflow-worker
+    annotations:
+      eks.amazonaws.com/role-arn: arn:aws:iam::235494779130:role/ptp-staging-aidata-airflow-role
+    automountServiceAccountToken: true
+config:
+  secrets:
+    backend_kwargs: '{"connections_path": "platform/aidata/airflow/connections", "variables_path": "platform/aidata/airflow/variables", "mount_point": "ptp", "auth_type": "kubernetes", "kubernetes_role": "ptp-app", "url": "https://vault-internal.dip-staging.vnsilicon.cloud", "auth_mount_point": "ptp"}'
+  logging:
+    remote_base_log_folder: 's3://ptp-staging-aidata-operation/airflow-log/'
+  webserver:
+    base_url: 'https://airflow.dt-staging.bks.com'
+externalRedis:
+  host: redis.i.ptp-staging.io
+  port: 6379
+ingress:
+  web:
+    enabled: true
+    host: airflow.dt-staging.bks.com
+dags:
+  gitSync:
+    branch: v1.0.17

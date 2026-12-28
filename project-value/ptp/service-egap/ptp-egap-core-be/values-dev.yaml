@@ -1,0 +1,36 @@
+serviceName: ptp-egap-core-be
+vaultEnvFromPaths:
+  - ptp/data/base/egap
+  - ptp/data/platform/growthbook
+  - ptp/data/base/mongodb/egap
+  - ptp/data/service/egap/core-be
+  # - ptp/data/base/postgres/egap
+image:
+  repository: 061051247257.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-egap-dev-core-be
+  tag: "5da666f"
+ingress:
+  ingressClassName: nginx-private
+  rules:
+    - host: core-egap.i.ptp-dev.io
+      paths:
+        - path: /
+          pathType: Prefix
+resources:
+  requests:
+    cpu: 10m
+    memory: 64Mi
+configmap:
+  enabled: true
+  data:
+    DIRECTUS_AUTH_TOKEN: vault:ptp/data/service/egap/directus#ADMIN_TOKEN
+externalSecret:
+  enabled: false
+# nodeSelector:
+#   Component: GPASS
+# tolerations:
+#   - key: app
+#     value: gpass
+#     effect: NoSchedule
+
+nodeSelector:
+  kubernetes.io/arch: "arm64"

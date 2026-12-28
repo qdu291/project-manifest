@@ -1,0 +1,9 @@
+policy: upsert-only
+provider:
+  name: aws
+registry: noop
+serviceAccount:
+  name: external-dns-sa
+sources:
+- service
+- ingress

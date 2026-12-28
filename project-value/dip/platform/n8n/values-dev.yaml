@@ -1,0 +1,89 @@
+image:
+  repository: 574205321059.dkr.ecr.ap-southeast-1.amazonaws.com/rpa-flow
+  pullPolicy: Always
+  tag: "vns-n8n-2.2.0"
+ingress:
+  enabled: true
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+  className: "nginx"
+  hosts:
+    - host: rpa-flow.dip-dev.vnsilicon.cloud
+      paths:
+        - /
+  tls: []
+main:
+  persistence:
+    enabled: true
+    accessModes:
+      - ReadWriteOnce
+    storageClass: "gp3"
+    size: 10Gi
+  extraVolumes:
+    - name: n8n-data
+      persistentVolumeClaim:
+        claimName: n8n
+  extraVolumeMounts:
+    - name: n8n-data
+      mountPath: /home/node/.n8n-files
+  config:
+    n8n:
+      ALLOW_CORS_ORIGIN: "http://localhost:3000"
+      DB_TYPE: postgresdb
+      DEFAULT_BINARY_DATA_MODE: "filesystem"
+      EDITOR_BASE_URL: "https://rpa-flow.dip-dev.vnsilicon.cloud"
+      ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+      EXPRESS_TRUST_PROXY: "true"
+      GENERIC_TIMEZONE: "Asia/Ho_Chi_Minh"
+      EXECUTIONS_MODE: queue
+      OFFLOAD_MANUAL_EXECUTIONS_TO_WORKERS: 'true'
+      RUNNERS_ENABLED: 'true'
+      PROXY_HOPS: "1"
+      SECURE_COOKIES: "false"
+      TZ: "Asia/Ho_Chi_Minh"
+    webhook_url: "https://rpa-flow.dip-dev.vnsilicon.cloud"
+    db:
+      TYPE: postgresdb
+      POSTGRESDB_HOST: aa-ocr-dev.cdogeii44xg5.ap-southeast-1.rds.amazonaws.com
+      POSTGRESDB_DATABASE: 'n8n'
+      POSTGRESDB_PORT: 5432
+      POSTGRESDB_USER: 'postgres'
+  secret:
+    db:
+      POSTGRESDB_PASSWORD: 'n8n'
+    n8n:
+      encryption_key: "somesecretpassword"
+  replicaCount: 1
+  resources:
+    requests:
+      memory: 256Mi
+  nodeSelector:
+    kubernetes.io/arch: "amd64"
+worker:
+  enabled: true
+  replicaCount: 1
+  config:
+    EXECUTIONS_MODE: queue
+    N8N_RUNNERS_ENABLED: true
+    OFFLOAD_MANUAL_EXECUTIONS_TO_WORKERS: true
+    QUEUE_BULL_REDIS_HOST: aa-ocr-dev.eea98v.ng.0001.apse1.cache.amazonaws.com
+    QUEUE_BULL_REDIS_PORT: 6379
+    QUEUE_HEALTH_CHECK_ACTIVE: true
+  autoscaling:
+    enabled: true
+    minReplicas: 1
+    maxReplicas: 5
+    targetCPUUtilizationPercentage: 80
+  resources:
+    requests:
+      memory: 256Mi
+  nodeSelector:
+    kubernetes.io/arch: "amd64"
+webhook:
+  enabled: false
+  extraEnv: {}
+valkey:
+  enabled: false
+  architecture: standalone

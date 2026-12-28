@@ -1,0 +1,50 @@
+spec:
+  project: md-dev
+  destination:
+    server: https://5E930D97B342D536729DD9BB98B60F91.gr7.ap-southeast-1.eks.amazonaws.com
+    project: md-dev
+    folder: service
+  source:
+    repoURL: git@github.com:Vietnam-Silicon/project-manifest.git
+    branch: master
+    targetRevision: master
+project:
+- namespace: md
+  service:
+    md-dashboard-api:
+      enabled: true
+      autoSync: true
+    md-webapp:
+      enabled: true
+      autoSync: true
+    md-notification-api:
+      enabled: true
+      autoSync: true
+    md-chatbot-data:
+      enabled: false
+      autoSync: true
+    md-authen-service:
+      enabled: true
+      autoSync: true
+    md-sphere-docs:
+      enabled: true
+      autoSync: true
+- namespace: aidata
+  service:
+    md-fastapi:
+      enabled: true
+      autoSync: true
+    md-ai-service:
+      enabled: true
+      autoSync: true
+    
+    # Depreecated, see https://vns-site.atlassian.net/browse/MCMD-6757
+    md-forecast-engine:
+      enabled: false
+      autoSync: true
+    md-ai-voice:
+      enabled: true
+      autoSync: true
+    md-ai-service-hospitality:
+      enabled: true
+      autoSync: true

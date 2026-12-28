@@ -1,0 +1,62 @@
+serviceName: ptp-egap-lkagent-data
+vaultEnvFromPaths:
+  - ptp/data/service/egap/lkagent-data
+  - ptp/data/base/egap
+  - ptp/data/base/mongodb/lkagent
+  - ptp/data/base/common
+  - ptp/data/common/service/egap/lkagent-data
+replicaCount: 0
+image:
+  repository: 235494779130.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-egap-staging-lkagent-data
+  tag: "v1.0.61-hf-arm"
+
+podLabels:
+  metrics_scraping: "false"
+
+service:
+  enabled: false
+ingress:
+  enabled: false
+serviceAccount:
+  create: true
+  name: egap-lkagent-data
+configmap:
+  enabled: false
+externalSecret:
+  enabled: true
+  secrets:
+    - remoteRef:
+        key: "service/egap/lkagent-data"
+        property: GCP_CREDENTIALS_JSON
+      secretKey: gcp-credentials.json
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: clustersecretstore-vault
+extraVolumes:
+  - name: gcp-credentials
+    secret:
+      secretName: ptp-egap-lkagent-data
+extraVolumeMounts:
+  - name: gcp-credentials
+    mountPath: /cred
+    readOnly: false
+resources:
+  requests:
+    cpu: 1
+    memory: 1.5Gi
+scaledObject:
+  enabled: false
+# nodeSelector:
+#   instance-type: cpu-optimized
+#   Component: GPASS
+# tolerations:
+#   - key: "app"
+#     value: "gpass"
+#     effect: "NoSchedule"
+#   - key: "cpu-optimized"
+#     value: "true"
+#     effect: "NoSchedule"
+
+nodeSelector:
+  kubernetes.io/arch: "arm64"
+  karpenter.k8s.aws/instance-family: c7g

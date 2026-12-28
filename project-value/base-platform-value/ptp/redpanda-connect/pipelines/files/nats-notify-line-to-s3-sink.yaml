@@ -1,0 +1,38 @@
+input:
+  label: ""
+  redpanda:
+    seed_brokers: 
+      - redpanda-0.redpanda.redpanda.svc.cluster.local:9093
+    client_id: benthos
+    tls:
+      enabled: false
+      skip_cert_verify: false
+      enable_renegotiation: false
+      client_certs: []
+    sasl:
+      - mechanism: SCRAM-SHA-512
+        password: ${REDPANDA_CDC_PASS}
+        username: superuser
+    topics: ["dt-nats-notify-line"]
+    consumer_group: dt-nats-notify-line-to-s3
+    regexp_topics: false
+    auto_replay_nacks: true
+
+output:
+  label: "s3output"
+  aws_s3:
+    bucket: ${BRONZE_BUCKET}
+    path: nats/notify_line/${!now().ts_strftime("%Y-%m-%d", "Asia/Ho_Chi_Minh")}/${!counter()}-${!timestamp_unix_nano()}.json
+    region: ${AWS_REGION}
+    tags: {}
+    storage_class: STANDARD
+    content_type: application/octet-stream
+    metadata:
+      exclude_prefixes: []
+    max_in_flight: 64
+    batching:
+      count: 5
+      period: 10s
+      processors:
+        - archive:
+            format: json_array

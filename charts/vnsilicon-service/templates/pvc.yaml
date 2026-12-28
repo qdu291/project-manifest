@@ -1,0 +1,36 @@
+{{- if .Values.persistentVolumeClaims }}
+{{- $ReleaseService := .Release.Service }}
+{{- $ReleaseNamespace := .Release.Namespace }}
+{{- range .Values.persistentVolumeClaims }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .name | quote }}
+  namespace: {{ .namespace | default $ReleaseNamespace | quote }}
+  labels:
+    app.kubernetes.io/name: {{ .name | quote }}
+    app.kubernetes.io/managed-by: {{ $ReleaseService | quote }}
+    {{- with .labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  {{- with .annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- if hasKey . "storageClassName" }}
+  storageClassName: {{ .storageClassName | quote }}
+  {{- end }}
+  accessModes:
+    {{- range .accessModes }}
+    - {{ . | quote }}
+    {{- end }}
+  resources:
+    requests:
+      storage: {{ .resources.requests.storage | quote }}
+  {{- if .volumeName }}
+  volumeName: {{ .volumeName | quote }}
+  {{- end }}
+{{- end }}
+{{- end }}

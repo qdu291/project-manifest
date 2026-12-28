@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-ory-keto
+  namespace: argocd
+spec:
+  destination:
+    namespace: md
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  sources:
+    - repoURL: https://k8s.ory.sh/helm/charts
+      chart: keto
+      targetRevision: 0.53.0
+      helm:
+        releaseName: ory-keto
+        valueFiles:
+          - $values/project-value/base-platform-value/md/ory-keto/values.yaml
+          # - $values/project-value/md/{{ .Values.spec.destination.folder }}/ory-keto/values-staging.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      ref: values
+  syncPolicy:
+    managedNamespaceMetadata:
+      labels:
+        sidecar-injector: enabled
+    {{- toYaml .Values.spec.syncPolicy | nindent 4 }}

@@ -1,0 +1,28 @@
+serviceName: ptp-notification-sender
+vaultEnvFromPaths:
+  - ptp/data/service/notification-sender
+  - ptp/data/common/service/notification-sender
+  - ptp/data/base/firebase
+  - ptp/data/base/mongodb/log
+  - ptp/data/base/mongodb/notification
+  - ptp/data/base/mongodb/template
+  - ptp/data/base/common
+image:
+  repository: 235494779130.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-staging-notification-sender
+  tag: v0.0.37-hf-arm
+service:
+  enabled: true
+  type: ClusterIP
+  port: 80
+  containerPort: 80
+  targetPort: 80
+  protocol: TCP
+configmap:
+  enabled: true
+  data:
+    CONTROLLER_X_API_KEY: vault:ptp/data/service/controller-be#DIRECTUS_TOKEN
+    LINE_TOKEN: vault:ptp/data/service/linebot#LINE_CHANNEL_ACCESS_TOKEN
+externalSecret:
+  enabled: false
+nodeSelector:
+  kubernetes.io/arch: "arm64"

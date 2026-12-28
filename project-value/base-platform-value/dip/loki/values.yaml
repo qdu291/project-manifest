@@ -1,0 +1,104 @@
+loki:
+  commonConfig:
+    replication_factor: 1
+  schemaConfig:
+    configs:
+      - from: "2024-04-01"
+        store: tsdb
+        object_store: s3
+        schema: v13
+        index:
+          prefix: loki_index_
+          period: 24h
+  revisionHistoryLimit: 1
+  storage_config:
+    aws:
+      region: ap-southeast-1
+      s3forcepathstyle: false
+  pattern_ingester:
+    enabled: true
+  limits_config:
+    # unordered_writes: false
+    allow_structured_metadata: true
+    volume_enabled: true
+    retention_period: 120h # 5 days retention
+    ingestion_burst_size_mb: 200
+    ingestion_rate_mb: 100
+    ingestion_rate_strategy: local
+    per_stream_rate_limit: 100M
+    per_stream_rate_limit_burst: 200M
+    reject_old_samples: true
+    reject_old_samples_max_age: 168h
+  querier:
+    max_concurrent: 4
+  ingester:
+    max_chunk_age: 4h
+  auth_enabled: true
+
+  # Storage configuration - basic setup
+  storage:
+    type: s3
+    s3:
+      region: ap-southeast-1
+      s3ForcePathStyle: true
+      insecure: false
+      http_config: {}
+
+deploymentMode: SimpleScalable
+
+backend:
+  replicas: 1
+  resources:
+    requests:
+      # cpu: 100m
+      memory: 512Mi
+read:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+  maxUnavailable: null
+
+write:
+  replicas: 1
+  resources:
+    requests:
+      # cpu: 100m
+      memory: 512Mi
+  maxUnavailable: null
+
+test:
+  enabled: false
+lokiCanary:
+  enabled: false
+
+gateway:
+  enabled: true
+  ingress:
+    tls: []
+    enabled: true
+    ingressClassName: nginx-private
+  basicAuth:
+    enabled: true
+    existingSecret: loki-creds
+  maxUnavailable: null
+
+chunksCache:
+  resources:
+    requests:
+      # cpu: 50m
+      memory: 512Mi
+  nodeSelector:
+    karpenter.k8s.aws/instance-category: r
+  maxUnavailable: null
+
+resultsCache:
+  resources:
+    requests:
+      # cpu: 50m
+      memory: 512Mi
+  maxUnavailable: null
+
+memcached:
+  maxUnavailable: null

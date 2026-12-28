@@ -1,0 +1,116 @@
+secretEnv:
+  create: false
+envFromSecret: superset-secrets
+
+image:
+  repository: apachesuperset.docker.scarf.sh/apache/superset
+  tag: 4.1.2
+  pullPolicy: IfNotPresent
+
+bootstrapScript: |
+  #!/bin/bash
+
+  # Install system-level dependencies
+  apt-get update && apt-get install -y \
+    python3-dev \
+    default-libmysqlclient-dev \
+    build-essential \
+    pkg-config
+
+  # Install required Python packages
+  pip install \
+    authlib \
+    psycopg2-binary \
+    trino
+
+  # Create bootstrap file if it doesn't exist
+  if [ ! -f ~/bootstrap ]; then
+    echo "Running Superset with uid {{ .Values.runAsUser }}" > ~/bootstrap
+  fi
+
+# ingress:
+#   enabled: true
+#   ingressClassName: nginx-private
+#   path: /
+#   pathType: ImplementationSpecific
+
+supersetNode:
+  initContainers:
+    - name: wait-for-postgres
+      image: "{{ .Values.initImage.repository }}:{{ .Values.initImage.tag }}"
+      imagePullPolicy: "{{ .Values.initImage.pullPolicy }}"
+      envFrom:
+        - secretRef:
+            name: "{{ tpl .Values.envFromSecret . }}"
+      command:
+      - /bin/sh
+      - -c
+      - dockerize -wait "tcp://$DB_HOST:5432" -timeout 120s
+  resources:
+    requests:
+      cpu: 10m
+      memory: 768Mi
+
+postgresql:
+  enabled: false
+redis:
+  enabled: false
+
+init:
+  createAdmin: true
+  adminUser:
+    username: admin
+    firstname: superset
+    lastname: superset
+    password: ${ADMIN_PASSWORD}
+  initContainers:
+    - name: wait-for-postgres
+      image: "{{ .Values.initImage.repository }}:{{ .Values.initImage.tag }}"
+      imagePullPolicy: "{{ .Values.initImage.pullPolicy }}"
+      envFrom:
+        - secretRef:
+            name: "{{ tpl .Values.envFromSecret . }}"
+      command:
+      - /bin/sh
+      - -c
+      - dockerize -wait "tcp://$DB_HOST:5432" -timeout 120s
+      
+nodeSelector:
+  Component: "AIDATA"
+  karpenter.k8s.aws/instance-category: r
+tolerations:
+- key: app
+  value: aidata
+  effect: NoSchedule
+
+extraEnv: 
+  REDIS_PROTO: "redis"
+  REDIS_DB: "1"
+  REDIS_CELERY_DB: "0"
+  DB_PORT: "5432"
+
+configOverrides:
+  caching: |
+    FILTER_STATE_CACHE_CONFIG = {
+      'CACHE_TYPE': 'RedisCache',
+      'CACHE_DEFAULT_TIMEOUT': 86400,
+      'CACHE_KEY_PREFIX': 'superset_filter_cache',
+      'CACHE_REDIS_URL': 'redis://$REDIS_HOST:6379/3'
+    }
+
+supersetWorker:
+  initContainers:
+  - name: wait-for-postgres-redis
+    command:
+      - /bin/sh
+      - -c
+      - dockerize -wait "tcp://$DB_HOST:5432" -wait "tcp://$REDIS_HOST:6379" -timeout 120s
+    envFrom:
+      - secretRef:
+          name: superset-secrets
+    image: apache/superset:dockerize
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 1Gi

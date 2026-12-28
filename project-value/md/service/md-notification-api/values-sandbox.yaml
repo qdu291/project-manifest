@@ -1,0 +1,54 @@
+serviceName: md-notification-api
+vaultEnvFromPaths:
+  - "md/data/sandbox/service/notification-api"
+  - "md/data/sandbox/base/postgres-md-auth"
+  - "md/data/common/service/notification-api"
+image:
+  repository: 127669645465.dkr.ecr.ap-southeast-1.amazonaws.com/md-sandbox-notification-api
+  tag: v0.1.4
+configmap:
+  enabled: false
+externalSecret:
+  enabled: true
+  secrets:
+    - remoteRef:
+        key: "sandbox/service/notification-api"
+        property: FCM_CREDENTIALS
+      secretKey: fcm-credentials.json
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: clustersecretstore-vault
+extraVolumes:
+  - name: fcm-credentials
+    secret:
+      secretName: md-notification-api
+extraVolumeMounts:
+  - name: fcm-credentials
+    mountPath: /tmp
+    readOnly: false
+cronjobs:
+  - name: md-notification-cronjob
+    enabled: true
+    image: curlimages/curl:latest
+    schedule: "* * * * *"
+    command:
+      - /bin/sh
+      - -c
+      - "curl -X POST http://md-notification-api:8080/jobs/schedule_trigger"
+    restartPolicy: OnFailure
+scaledObject:
+  maxReplicaCount: 2
+
+tolerations:
+  - key: sandbox
+    value: "true"
+    effect: NoSchedule
+
+nodeSelector:
+  sandbox: "true"
+  kubernetes.io/arch: amd64
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 128Mi

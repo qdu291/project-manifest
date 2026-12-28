@@ -1,0 +1,281 @@
+global:
+  imageRegistry: null
+  imagePullSecrets: []
+plugins:
+  - https://storage.googleapis.com/integration-artifacts/grafana-exploretraces-app/grafana-exploretraces-app-latest.zip;grafana-traces-app
+
+revisionHistoryLimit: 1
+replicas: 1
+testFramework:
+  enabled: false
+
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  hosts:
+    - grafana.dip-staging.vnsilicon.cloud
+
+# envFromSecret: grafana-azure-sso
+
+admin:
+  ## Name of the secret. Can be templated.
+  existingSecret: grafana-creds
+  userKey: admin-user
+  passwordKey: admin-password
+
+grafana.ini:
+  paths:
+    data: /var/lib/grafana/
+    logs: /var/log/grafana
+    plugins: /var/lib/grafana/plugins
+    provisioning: /etc/grafana/provisioning
+  analytics:
+    check_for_updates: true
+  log:
+    mode: console
+  grafana_net:
+    url: https://grafana.net
+  server:
+    root_url: https://grafana.dip-staging.vnsilicon.cloud
+    domain: grafana.dip-staging.vnsilicon.cloud
+  ssoSettingsApi: true
+  auth.azuread:
+    name: Azure AD
+    enabled: true
+    auto_login: false
+    client_authentication: client_secret_post
+    client_id: $__env{CLIENT_ID}
+    client_secret: $__env{CLIENT_SECRET}
+    scopes: openid email profile
+    auth_url: "https://login.microsoftonline.com/e76f460d-a4a2-47b4-b265-b01c752b49f2/oauth2/v2.0/authorize"
+    token_url: "https://login.microsoftonline.com/e76f460d-a4a2-47b4-b265-b01c752b49f2/oauth2/v2.0/token"
+    allowed_organizations: e76f460d-a4a2-47b4-b265-b01c752b49f2
+    # allowed_groups: ecf70f6e-6cc5-43fd-aad8-ffa08f40c55c
+    allow_assign_grafana_admin: false
+    use_pkce: true
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+      - name: loki-md
+        type: loki
+        url: http://loki-gateway.loki.svc.cluster.local
+        basicAuth: true
+        basicAuthUser: $__env{LOKI_MD_USER}
+        secureJsonData:
+          basicAuthPassword: $__env{LOKI_MD_PASSWORD}
+          httpHeaderValue1: 'md-staging'
+        jsonData:
+          httpHeaderName1: 'X-Scope-OrgID'
+      - name: loki-ptp
+        type: loki
+        url: http://loki-gateway.loki.svc.cluster.local
+        basicAuth: true
+        basicAuthUser: $__env{LOKI_PTP_USER}
+        secureJsonData:
+          basicAuthPassword: $__env{LOKI_PTP_PASSWORD}
+          httpHeaderValue1: 'ptp-staging'
+        jsonData:
+          httpHeaderName1: 'X-Scope-OrgID'
+          derivedFields:
+            - datasourceUid: tempo-ptp
+              matcherRegex: \"trace_id\":\s*\"(\w+)\"
+              name: traceID
+              url: $${__value.raw}
+      - name: loki-aisac
+        type: loki
+        url: http://loki-gateway.loki.svc.cluster.local
+        basicAuth: true
+        basicAuthUser: $__env{LOKI_AISAC_USER}
+        secureJsonData:
+          basicAuthPassword: $__env{LOKI_AISAC_PASSWORD}
+          httpHeaderValue1: 'aisac-staging'
+        jsonData:
+          httpHeaderName1: 'X-Scope-OrgID'
+      - name: mimir-md
+        type: prometheus
+        url: http://mimir-nginx.mimir.svc:80/prometheus
+        basicAuth: true
+        basicAuthUser: $__env{MIMIR_MD_USER}
+        secureJsonData:
+          basicAuthPassword: $__env{MIMIR_MD_PASSWORD}
+          httpHeaderValue1: 'md-staging'
+        jsonData:
+          httpHeaderName1: 'X-Scope-OrgID'
+      - name: mimir-ptp
+        type: prometheus
+        url: http://mimir-nginx.mimir.svc:80/prometheus
+        basicAuth: true
+        basicAuthUser: $__env{MIMIR_PTP_USER}
+        secureJsonData:
+          basicAuthPassword: $__env{MIMIR_PTP_PASSWORD}
+          httpHeaderValue1: 'ptp-staging'
+        jsonData:
+          httpHeaderName1: 'X-Scope-OrgID'
+      - name: mimir-aidata
+        type: prometheus
+        url: http://mimir-nginx.mimir.svc:80/prometheus
+        basicAuth: true
+        basicAuthUser: $__env{MIMIR_AIDATA_USER}
+        secureJsonData:
+          basicAuthPassword: $__env{MIMIR_AIDATA_PASSWORD}
+          httpHeaderValue1: 'aidata-staging'
+        jsonData:
+          httpHeaderName1: 'X-Scope-OrgID'
+      - name: mimir-aisac
+        type: prometheus
+        url: http://mimir-nginx.mimir.svc:80/prometheus
+        basicAuth: true
+        basicAuthUser: $__env{MIMIR_AISAC_USER}
+        secureJsonData:
+          basicAuthPassword: $__env{MIMIR_AISAC_PASSWORD}
+          httpHeaderValue1: 'aisac-staging'
+        jsonData:
+          httpHeaderName1: 'X-Scope-OrgID'
+      - name: postgres-ptp-master
+        type: postgres
+        url: $__env{POSTGRES_MASTER_HOST}
+        basicAuth: true
+        user: $__env{POSTGRES_EXPORTER_USER}
+        secureJsonData:
+          password: $__env{POSTGRES_EXPORTER_PASSWORD}
+        jsonData:
+          database: directus
+          sslmode: 'disable'
+      - name: tempo-ptp
+        type: tempo
+        url: http://tempo-gateway.tempo.svc.cluster.local
+        basicAuth: true
+        basicAuthUser: $__env{TEMPO_PTP_USER}
+        secureJsonData:
+          basicAuthPassword: $__env{TEMPO_PTP_PASSWORD}
+          httpHeaderValue1: 'ptp-staging'
+        jsonData:
+          httpHeaderName1: 'X-Scope-OrgID'
+          httpMethod: GET
+          serviceMap:
+            datasourceUid: 'mimir-ptp'
+          nodeGraph:
+            enabled: true
+          tracesToMetrics:
+            datasourceUid: 'mimir-ptp'
+            spanStartTimeShift: '-1h'
+            spanEndTimeShift: '1h'
+          tracesToLogsV2:
+            datasourceUid: 'loki-ptp'
+            spanStartTimeShift: '-1h'
+            spanEndTimeShift: '1h'
+            filterByTraceID: true
+            filterBySpanID: true
+      - name: tempo-aisac
+        type: tempo
+        url: http://tempo-gateway.tempo.svc.cluster.local
+        basicAuth: true
+        basicAuthUser: $__env{TEMPO_AISAC_USER}
+        secureJsonData:
+          basicAuthPassword: $__env{TEMPO_AISAC_PASSWORD}
+          httpHeaderValue1: 'aisac-staging'
+        jsonData:
+          httpHeaderName1: 'X-Scope-OrgID'
+          httpMethod: GET
+          serviceMap:
+            datasourceUid: 'mimir-aisac'
+          nodeGraph:
+            enabled: true
+          tracesToMetrics:
+            datasourceUid: 'mimir-aisac'
+            spanStartTimeShift: '-1h'
+            spanEndTimeShift: '1h'
+          tracesToLogsV2:
+            datasourceUid: 'loki-aisac'
+            spanStartTimeShift: '-1h'
+            spanEndTimeShift: '1h'
+            filterByTraceID: true
+            filterBySpanID: true
+    deleteDatasources: []
+deploymentStrategy:
+  type: Recreate
+alerting:
+  policies.yaml:
+    apiVersion: 1
+    policies:
+      - orgId: 1
+        receiver: dt_alerting
+        group_by: ['alertname']
+        matchers: []
+        object_matchers: []
+        group_wait: 30s
+        group_interval: 2m
+        repeat_interval: 2m
+        routes:
+          - receiver: md_alerting
+            object_matchers:
+              - ['project', '=', 'md']
+          - receiver: aisac_alerting
+            object_matchers:
+              - ['project', '=', 'aisac']
+  rules.yaml: {}
+  contactpoints.yaml:
+    secret:
+      apiVersion: 1
+      contactPoints:
+        - orgId: 1
+          name: dt_alerting
+          receivers:
+            - uid: dt_uid
+              type: teams
+              settings:
+                url: ${DT_TEAMS_WEBHOOK_URL}
+                title: |
+                  {{ ` {{ template "teams.general.title" . }} ` }}
+                message: |
+                  {{ ` {{ template "teams.general.message" . }} ` }}
+        - orgId: 1
+          name: md_alerting
+          receivers:
+            - uid: md_uid
+              type: teams
+              settings:
+                url: ${MD_TEAMS_WEBHOOK_URL}
+                title: |
+                  {{ ` {{ template "teams.general.title" . }} ` }}
+                message: |
+                  {{ ` {{ template "teams.general.message" . }} ` }}
+        - orgId: 1
+          name: aisac_alerting
+          receivers:
+            - uid: aisac_uid
+              type: teams
+              settings:
+                url: ${AISAC_TEAMS_WEBHOOK_URL}
+                title: |
+                  {{ ` {{ template "teams.general.title" . }} ` }}
+                message: |
+                  {{ ` {{ template "teams.general.message" . }} ` }}
+  templates.yaml:
+    apiVersion: 1
+    templates:
+      - orgId: 1
+        name: teams.general.message
+        template: |
+          {{ `
+          {{ define "teams.general.message" -}}
+          {{ range $index, $alert := .Alerts -}}
+          {{ if gt $index 0 }}
+          **-----------------**
+          {{ end }}
+          - **Description**: {{ .Annotations.description }}
+          - **Runbook**: [Runbook]({{ .Annotations.runbook_url }})
+          - **Summary**: {{ .Annotations.summary }}
+          - **Silence this alert**: [Silence this alert]({{ .SilenceURL }})
+          {{ end }}
+          {{ end }}
+          ` }}
+      - orgId: 1
+        name: teams.general.title
+        template: |
+          {{ `
+          {{ define "teams.general.title" -}}
+          [{{- .Status | toUpper -}}{{- if eq .Status "firing" }} x {{ .Alerts.Firing | len -}}{{- end }} ] ||  {{ .CommonLabels.alertname -}}
+          {{ end -}}
+          ` }}

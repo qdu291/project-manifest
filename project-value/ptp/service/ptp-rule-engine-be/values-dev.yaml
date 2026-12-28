@@ -1,0 +1,20 @@
+serviceName: ptp-rule-engine-be
+vaultEnvFromPaths:
+  - ptp/data/common/service/rule-engine
+  - ptp/data/base/postgres/directusro
+  - ptp/data/base/common
+image:
+  repository: 061051247257.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-dev-rule-engine-be
+  tag: f0a1522
+
+podLabels:
+  metrics_scraping: "false"
+
+service:
+  enabled: false
+configmap:
+  enabled: false
+externalSecret:
+  enabled: false
+nodeSelector:
+  kubernetes.io/arch: "arm64"

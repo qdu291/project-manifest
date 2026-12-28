@@ -1,0 +1,20 @@
+deployment:
+  nodeSelector:
+    sandbox: "true"
+  tolerations:
+    - key: "sandbox"
+      operator: "Equal"
+      value: "true"
+      effect: "NoSchedule"
+  podMetadata:
+    annotations:
+      vault.security.banzaicloud.io/vault-env-from-path: "md/data/sandbox/platform/ory"
+  extraEnv:
+  - name: DSN
+    value: vault:md/data/sandbox/platform/ory#DSN
+  - name: NAMESPACES_LOCATION
+    value: vault:md/data/sandbox/platform/ory#KETO_NAMESPACES_LOCATION
+  - name: LOG
+    value: vault:md/data/sandbox/platform/ory#KETO_LOG
+  - name: LIMIT
+    value: vault:md/data/sandbox/platform/ory#KETO_LIMIT

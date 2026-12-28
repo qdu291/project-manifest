@@ -1,0 +1,21 @@
+controller:
+  serviceAccount:
+    name: efs-csi-controller-sa
+    annotations:
+      eks.amazonaws.com/role-arn: arn:aws:iam::061051247257:role/ptp-dev-efs-csi-driver-role-20250402073951585500000006
+  tolerations: 
+    - key: platform      
+      value: "true"      
+      effect: NoSchedule 
+  nodeSelector:
+    platform: "true"
+node:
+  serviceAccount:
+    name: efs-csi-node-sa
+    annotations:
+      eks.amazonaws.com/role-arn: arn:aws:iam::061051247257:role/ptp-dev-efs-csi-driver-role-20250402073951585500000006
+storageClasses:
+  - name: efs-sc
+    provisioner: efs.csi.aws.com
+    parameters:
+      provisioningMode: efs-ap

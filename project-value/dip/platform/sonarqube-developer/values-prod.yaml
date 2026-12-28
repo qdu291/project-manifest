@@ -1,0 +1,101 @@
+replicaCount: 0
+
+edition: developer
+
+elasticsearch:
+  bootstrapChecks: true
+  configureNode: false
+
+fullnameOverride: sonarqube
+
+image:
+  pullPolicy: Always
+  repository: 782483304189.dkr.ecr.ap-southeast-7.amazonaws.com/sonarqube
+  tag: 2025.4.2-developer-cnes
+
+ingress:
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: 10m
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+  enabled: true
+  hosts:
+  - name: sonarqube.dip-prod.vnsilicon.cloud
+  ingressClassName: nginx
+  tls: []
+
+initFs:
+  enabled: true
+
+initSysctl:
+  enabled: true
+
+jdbcOverwrite:
+  enabled: true
+  jdbcPassword: ""
+  jdbcSecretName: sonarqube-creds
+  jdbcSecretPasswordKey: db-password
+  jdbcUrl: jdbc:postgresql://postgres.i.dip-prod.io/sonarqube_developer
+  jdbcUsername: sonarqube
+
+monitoringPasscode: ready
+
+noProxy: ""
+
+nodeSelector:
+  app: sonarqube
+tolerations:
+- effect: NoSchedule
+  key: app
+  operator: Equal
+  value: sonarqube
+
+passwordSecretName: sonarqube-creds
+
+persistence:
+  accessMode: ReadWriteOnce
+  annotations: {}
+  enabled: true
+  guid: 0
+  mounts: []
+  size: 10Gi
+  storageClass: gp3
+  uid: 1000
+  volumes: []
+
+postgresql:
+  enabled: false
+
+prometheusExporter:
+  enabled: false
+
+prometheusMonitoring:
+  podMonitor:
+    enabled: false
+    interval: 30s
+
+resources:
+  limits:
+    cpu: 800m
+    ephemeral-storage: 512000M
+    memory: 6144M
+  requests:
+    cpu: 400m
+    ephemeral-storage: 1536M
+    memory: 2048M
+
+service:
+  annotations: {}
+  externalPort: 9000
+  internalPort: 9000
+  labels: null
+  type: ClusterIP
+
+serviceAccount:
+  annotations: {}
+  automountToken: true
+  create: true
+
+tests:
+  enabled: false
+  image: ""

@@ -1,0 +1,63 @@
+images:
+  gatewayImage:
+    repository: "portkeyai/gateway"
+    pullPolicy: IfNotPresent
+    tag: "1.15.2"
+imageCredentials:
+- name: portkeyenterpriseregistrycredentials
+  create: false
+
+replicaCount: 1
+useVaultInjection: false 
+environment:
+  data:
+    CACHE_STORE: aws-elastic-cache
+    REDIS_URL: "vault:aisac/data/base/redis-portkey-gateway#REDIS_URL" 
+    REDIS_TLS_ENABLED: "false"                 
+    REDIS_MODE: standalone                    
+    LOG_STORE: s3_assume
+    LOG_STORE_REGION: "vault:aisac/data/platform/aidata/portkey-gateway#S3_REGION"          
+    LOG_STORE_GENERATIONS_BUCKET: "vault:aisac/data/platform/aidata/portkey-gateway#S3_BUCKET_NAME" 
+
+serviceAccount:
+  create: true
+  name: portkey-gateway-sa
+
+podAnnotations:
+  reloader.stakater.com/auto: "true"
+  secrets-reloader.security.bank-vaults.io/reload-on-secret-change: "true"
+  vault.security.banzaicloud.io/vault-skip-verify: "true"
+service:
+  type: ClusterIP
+  port: 8787
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+
+livenessProbe:
+  httpGet: null
+  tcpSocket:      
+    port: 8787
+  initialDelaySeconds: 10
+  periodSeconds: 10
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet: null
+  tcpSocket:       
+    port: 8787
+  initialDelaySeconds: 10
+  periodSeconds: 10
+  successThreshold: 1
+  failureThreshold: 3
+
+tolerations: 
+- effect: NoSchedule
+  key: app
+  operator: Equal
+  value: "aidata"
+nodeSelector:
+  kubernetes.io/arch: amd64
+  Component: AIDATA

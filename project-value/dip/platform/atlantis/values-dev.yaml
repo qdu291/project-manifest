@@ -1,0 +1,320 @@
+fullnameOverride: ""
+
+nameOverride: ""
+
+atlantisUrl: ""
+
+orgAllowlist: "github.com/Vietnam-Silicon/demo-tf-skeleton,github.com/Vietnam-Silicon/dp-tf-skeleton,github.com/Vietnam-Silicon/aa-tf-skeleton"
+
+logLevel: "info"
+
+github: {}
+
+githubApp:
+  id: "1174928"
+  key: |
+    -----BEGIN RSA PRIVATE KEY-----
+    MIIEpAIBAAKCAQEAr63jikuQXoWsIpDvzYstEn7/3pYG4xzFrZZdDiapGTobR4s1
+    So045H3EgPxF/paT/9uvXl/7Nq3yRjOJVYecxTjmeQLJa1rzD4uf1HmOZihlsx12
+    LUmQvlz2bU8Cv/e37o9hIf8QIwxuonK1hvQF4uaFBSayXthe7iE4tDAw/zcmjTqA
+    uWtdK2/CmJBRfMjuA+jExZOwHgLgzcYC68EM3FTEXAg+9Nf2fL0ndoqmUdv/YdlZ
+    3ReYHy3MZaiGin1p6jfyOXEUCpBnne6X+pSQENy1SVCggxHfdDqxICZAYiCUMm0J
+    zc0z4G+Pi7y1cqpGBGgBqTH1f6O0ewELgbJyZwIDAQABAoIBAE8OfXrajlk65j+X
+    4ZIps1rDc/mCog7J/9sh8zZPB4GmuGf1qUGnU5bfUfKJlCYBNRDKl5xsrOvqU0Bs
+    KL0ojc/izzRdoK6C+yZfusku+nnWbA2ykF/I3y4LP4npKF+i5k6gjyFxWp2rFo5b
+    +HyGi6+T9QBgbZxo2i9nG9FabnIqbGZRHOKZJFvETK3stnqG14oeMYThqOrW8Vm9
+    yQTKZ0goja93lzvSzf9no3kFju8k6HCr9lcL62LOy/Q249xu65omfID2Ku7k5cLW
+    4PEgzBG1fWLOxgxnir40UvFL0B5sJuCAEAfJJTuiInSWD8AlxSvgS5cW00CRoJop
+    8lxs+QECgYEA2o492jxxNnAnk+YBXGR2ZR124CvIjmtV/uxe5ghUZO2qup95f2KA
+    IZ+QJ1ANeMTQIfFhkTRind9m4nRA9vLROxX/WUGUUBVTTbRQV011ZzXTHI349/sG
+    GF+ntdGA9c/uKA2HegAuDvUgO7ZPn4WyTDBGxVoGW5sxGbC1GnapK0cCgYEAzccb
+    dH33atjKEiMlv5ibJ1wZq1p4EA4h5DNsBPFsEKoFjB1iWeDLpViYgeXmAHoFPKGh
+    NwMIN9ItfcKTWAJze5akYlJbiKURlvsctZ4SgroteLdZG/O81DCaMZjj/FMbJdzT
+    Fd0HF0RXOc3IbzWpbMbIvFT7hs0Js5VBT/NTz+ECgYAA0t5qzyWCFgQgK5K/vWUw
+    1l6XU7Lqzn7BejSVW1yuELM/BtDXaRCgj9BkRYn3dY5vQlCi0na4r5ncqqGADMQ7
+    G8cdmACuGJZ6yX4wBgu2Ot6z0dkpXhnUx6+DIOoCgykbn4luLUf/KG9ZqkM8j61v
+    WhM6NS+m8rvJo//avK3AiwKBgQCjv1hap86VyLNsIWntgAufE4wdrh0ycXyIsl63
+    xEGBNTq617sm2FpVVh3t6DrRkEfQirHWK+SDPw4SMB69/x1UcHiZAP5zyx8nLOYY
+    pBQI0QxULlqLgrZ1h8N7yjVJ2fwVchbLJBp7alea2OUxkdsjgz/DlkCdcVXSAOh7
+    LZ85IQKBgQCiWQBiyG4HxR6q/Px20Go2uJZtLMlXJXnso1Z8JxBtI7GpVp0RKg1p
+    WdVkMJWX1xhG7lFqwx/W8F9Lcfxfd/WGbZGQaND8lDD2XeO0ef2ADFarKNMTD5M6
+    2ODslz+4XjKNL8yjrTRSGdf1Zycx9XGUx5hYrtuDuMT9IgW70Ku50A==
+    -----END RSA PRIVATE KEY-----
+  secret: c535605c5e5a0dcc56c89feaf850791f2167417d
+
+image:
+  repository: ghcr.io/runatlantis/atlantis
+  tag: ""
+  pullPolicy: Always
+
+imagePullSecrets: 
+  - dockerhub
+
+config: ""
+
+repoConfig: |
+  repos:
+    - id: /.*/
+      allowed_overrides: [workflow, apply_requirements]
+      allow_custom_workflows: true
+      # pre_workflow_hooks:
+      #   - run: terragrunt-atlantis-config generate --output atlantis.yaml --autoplan --workflow terragrunt --create-workspace --parallel --cascade-dependencies
+  workflows:
+    terragrunt:
+      plan:
+        steps:
+          - run: terragrunt plan -input=false -out=$PLANFILE
+      apply:
+        steps:
+          - run: terragrunt apply $PLANFILE
+
+allowForkPRs: false
+
+allowDraftPRs: false
+
+hidePrevPlanComments: false
+
+hideUnchangedPlanComments: false
+
+defaultTFDistribution: terraform
+
+defaultTFVersion: ""
+
+disableApply: false
+
+disableApplyAll: false
+
+disableRepoLocking: false
+
+enableDiffMarkdownFormat: true
+
+basicAuth:
+  username: "admin"
+  password: "vnsilicon@123!"
+
+basicAuthSecretName: ""
+
+api: {}
+
+apiSecretName: ""
+
+command: []
+
+commonLabels: {}
+
+livenessProbe:
+  enabled: true
+  periodSeconds: 60
+  initialDelaySeconds: 5
+  timeoutSeconds: 5
+  successThreshold: 1
+  failureThreshold: 5
+  scheme: HTTP
+
+readinessProbe:
+  enabled: true
+  periodSeconds: 60
+  initialDelaySeconds: 5
+  timeoutSeconds: 5
+  successThreshold: 1
+  failureThreshold: 5
+  scheme: HTTP
+
+service:
+  type: ClusterIP
+  annotations: {}
+  port: 80
+  portName: atlantis
+  nodePort: null
+  targetPort: 4141
+  loadBalancerIP: null
+  loadBalancerSourceRanges: []
+  externalTrafficPolicy: null
+
+podTemplate:
+  annotations: {}
+  labels: {}
+
+statefulSet:
+  annotations: {}
+  labels: {}
+  securityContext:
+    fsGroup: 1000
+    runAsUser: 100
+    fsGroupChangePolicy: "OnRootMismatch"
+  priorityClassName: ""
+  updateStrategy: {}
+  shareProcessNamespace: false
+
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  pathType: ImplementationSpecific
+  path: /
+  host: "atlantis.dip-dev.vnsilicon.cloud"
+
+webhook_ingress:
+  enabled: false
+  ingressClassName:
+  apiVersion: ""
+  annotations: {}
+  path: /*
+  paths: []
+  pathType: ImplementationSpecific
+  host: ""
+  hosts: []
+  tls: []
+  labels: {}
+
+customPem: ""
+
+resources: {}
+
+atlantisDataDirectory: /atlantis-data
+
+volumeClaim:
+  enabled: true
+  dataStorage: 20Gi
+  storageClassName: ""
+  accessModes: ["ReadWriteOnce"]
+
+dataStorage: ""
+
+storageClassName: ""
+
+replicaCount: 1
+
+test:
+  enabled: true
+  image: bats/bats
+  imageTag: 1.9.0
+  annotations: {}
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+topologySpreadConstraints: []
+
+serviceAccount:
+  create: true
+  mount: true
+  name: atlantis-sa
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::574205321059:role/dip-dev-atlantis-deployer-role
+
+aws: {}
+enableKubernetesBackend: false
+
+tlsSecretName: ""
+
+extraPath: ""
+
+environment:
+  ATLANTIS_ENABLE_DIFF_MARKDOWN_FORMAT: "true"
+
+environmentSecrets: []
+
+environmentRaw: []
+
+loadEnvFromSecrets: []
+
+loadEnvFromConfigMaps: []
+
+googleServiceAccountSecrets: []
+
+extraVolumes: []
+
+extraVolumeMounts: []
+
+extraManifests: []
+
+initContainers: []
+
+initConfig:
+  enabled: true
+  image: alpine:latest
+  imagePullPolicy: IfNotPresent
+  imagePullSecrets: dockerhub
+  sharedDir: /plugins
+  sharedDirReadOnly: true
+  workDir: /tmp
+  sizeLimit: 300Mi
+  containerSecurityContext: {}
+  script: |
+    #!/bin/sh
+    set -eoux pipefail
+
+    # example for terragrunt
+    TG_VERSION="v0.67.5"
+    TG_SHA256_SUM="4e5ae67854a774be6419f7215733990b481662375dc0bd5f2eda05211a692cf0"
+    TG_FILE="${INIT_SHARED_DIR}/terragrunt"
+    wget https://github.com/gruntwork-io/terragrunt/releases/download/${TG_VERSION}/terragrunt_linux_amd64 -O "${TG_FILE}"
+    echo "${TG_SHA256_SUM}  ${TG_FILE}" | sha256sum -c
+    chmod 755 "${TG_FILE}"
+
+    # example for terragrunt-atlantis-config
+    TAC_VERSION="1.18.0" # without v
+    TAC_SHA256_SUM="59178dcd3e426abf4b5d8fcb1ac8dbdea548a04aa64eaf39be200484a5e6f2ca"
+    TAC_FILE="${INIT_SHARED_DIR}/terragrunt-atlantis-config"
+    wget "https://github.com/transcend-io/terragrunt-atlantis-config/releases/download/v${TAC_VERSION}/terragrunt-atlantis-config_${TAC_VERSION}_linux_amd64"
+    echo "${TAC_SHA256_SUM}  terragrunt-atlantis-config_${TAC_VERSION}_linux_amd64" | sha256sum -c
+    cp -fv "terragrunt-atlantis-config_${TAC_VERSION}_linux_amd64" "${TAC_FILE}"
+    chmod 755 "${TAC_FILE}"
+    
+    # example for sops
+    SOPS_VERSION=$(wget -qO- https://api.github.com/repos/getsops/sops/releases/latest | grep '"tag_name":' | sed -E 's/.*"v([^"]+)".*/\1/')
+    wget "https://github.com/getsops/sops/releases/download/v${SOPS_VERSION}/sops-v${SOPS_VERSION}.linux.amd64"
+    cp -fv "sops-v${SOPS_VERSION}.linux.amd64" "${INIT_SHARED_DIR}/sops"
+    chmod 755 "${INIT_SHARED_DIR}/sops"
+
+hostAliases: []
+
+dnsPolicy: "ClusterFirst"
+
+dnsConfig: {}
+
+hostNetwork: false
+
+secret:
+  annotations: {}
+
+extraAnnotations: {}
+
+extraArgs: []
+
+extraContainers: []
+
+containerSecurityContext: {}
+
+servicemonitor:
+  enabled: false
+  interval: "30s"
+  path: /metrics
+  additionalLabels: {}
+  auth:
+    basicAuth:
+      enabled: false
+    externalSecret:
+      enabled: false
+      name: ""
+      keys: {}
+
+podMonitor:
+  enabled: false
+  interval: "30s"
+  metricRelabeling: []
+
+lockingDbType: ""
+
+redis: {}
+
+redisSecretName: ""
+
+redisSecretPasswordKey: password
+
+terminationGracePeriodSeconds:
+
+lifecycle: {}

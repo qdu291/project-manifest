@@ -1,0 +1,14 @@
+# apiVersion: argoproj.io/v1alpha1
+# kind: Application
+# metadata:
+#   name: {{ .Values.spec.project }}-rbac
+#   namespace: argocd
+# spec:
+#   destination:
+#     namespace: default
+#     server: {{ .Values.spec.destination.server }}
+#   project: {{ .Values.spec.project }}
+#   source:
+#     path: project-value/ptp/platform/{{ .Values.spec.destination.folder }}/rbac
+#     repoURL: {{ .Values.spec.source.repoURL }}
+#     targetRevision: {{ .Values.spec.source.targetRevision }}

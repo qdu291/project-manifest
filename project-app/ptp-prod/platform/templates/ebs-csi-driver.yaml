@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-ebs-csi-driver
+  namespace: argocd
+spec:
+  destination:
+    namespace: ebs-csi-driver
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  sources:
+    - repoURL: https://kubernetes-sigs.github.io/aws-ebs-csi-driver
+      chart: aws-ebs-csi-driver
+      targetRevision: 2.51.0
+      helm:
+        releaseName: ebs-csi-driver
+        valueFiles:
+          - $values/project-value/base-platform-value/ptp/ebs-csi-driver/values.yaml
+          - $values/project-value/ptp/platform/ebs-csi-driver/values-prod.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      ref: values
+  syncPolicy:
+    {{- toYaml .Values.spec.syncPolicy | nindent 8 }}

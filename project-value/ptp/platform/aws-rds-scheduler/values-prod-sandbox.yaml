@@ -1,0 +1,60 @@
+# RDS Instance Configuration
+namespace: "karpenter"
+rds:
+  instances:
+    - name: "ptp-egap-prod-sandbox"
+      instanceId: "ptp-egap-prod-sandbox"
+      enabled: true
+      region: "ap-southeast-7"
+      
+      shutdown:
+        enabled: false
+        schedule: "30 15 * * *" #Shutdown: 22:30 PM Bangkok time. Shutdown db after shutdown backend
+      
+      start:
+        enabled: false
+        schedule: "30 22 * * *" #Start: 5:30 AM Bangkok time. Start db before start backend
+    
+    - name: "ptp-sandbox"
+      instanceId: "ptp-sandbox"
+      enabled: true
+      region: "ap-southeast-7"
+      
+      shutdown:
+        enabled: false
+        schedule: "30 15 * * *" #Shutdown: 22:30 PM Bangkok time. Shutdown db after shutdown backend
+      
+      start:
+        enabled: false
+        schedule: "30 22 * * *" #Start: 5:30 AM Bangkok time. Start db before start backend
+
+# ServiceAccount
+serviceAccount:
+  create: true
+  name: "aws-rds-scheduler"
+  annotations: 
+    eks.amazonaws.com/role-arn: arn:aws:iam::495456316963:role/ptp-prod-aws-rds-scheduler-role
+
+# Image configuration
+image:
+  repository: amazon/aws-cli
+  tag: latest
+  pullPolicy: IfNotPresent
+
+# Resource limits
+resources:
+  requests:
+    memory: "64Mi"
+    cpu: "100m"
+  limits:
+    memory: "128Mi"
+    cpu: "200m"
+
+# CronJob configuration
+cronjob:
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  concurrencyPolicy: Forbid
+  backoffLimit: 2
+  restartPolicy: OnFailure
+

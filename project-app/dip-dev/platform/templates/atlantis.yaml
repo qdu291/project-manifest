@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-atlantis
+  namespace: argocd
+spec:
+  destination:
+    namespace: atlantis
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  sources:
+    - repoURL: https://runatlantis.github.io/helm-charts
+      chart: atlantis
+      targetRevision: 5.20.2
+      helm:
+        releaseName: atlantis
+        valueFiles:
+          - $values/project-value/dip/{{ .Values.spec.destination.folder }}/atlantis/values-dev.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      ref: values
+  syncPolicy: {}
+    # automated:
+    #   prune: false
+    # syncOptions:
+    #   - CreateNamespace=true
+    #   - ServerSideApply=true

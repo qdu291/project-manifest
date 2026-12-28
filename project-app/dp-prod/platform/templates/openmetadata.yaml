@@ -1,0 +1,38 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-openmetadata
+  namespace: argocd
+spec:
+  destination:
+    namespace: openmetadata
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  sources:
+    - repoURL: https://helm.open-metadata.org
+      chart: openmetadata
+      targetRevision: 1.11.6
+      helm:
+        releaseName: openmetadata
+        valueFiles:
+          # - $values/project-value/base-platform-value/dp/openmetadata/values.yaml
+          - $values/project-value/dp/{{ .Values.spec.destination.folder }}/openmetadata/values-prod.yaml
+    - repoURL: https://helm.open-metadata.org
+      chart: openmetadata-dependencies
+      targetRevision: 1.10.14
+      helm:
+        releaseName: openmetadata-dependencies
+        valueFiles:
+          # - $values/project-value/base-platform-value/dp/openmetadata/values-deps.yaml
+          - $values/project-value/dp/{{ .Values.spec.destination.folder }}/openmetadata/values-deps-prod.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      ref: values
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      path: project-value/dp/{{ .Values.spec.destination.folder }}/openmetadata/templates-prod
+  syncPolicy:
+    managedNamespaceMetadata:
+      labels:
+        sidecar-injector: enabled
+    {{- toYaml .Values.spec.syncPolicy | nindent 4 }}

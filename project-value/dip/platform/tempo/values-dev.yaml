@@ -1,0 +1,327 @@
+global:
+  storageClass: gp3
+
+reportingEnabled: false
+tempo:
+  revisionHistoryLimit: 5
+  # Enhanced trace processing configuration
+  server:
+    grpc_server_max_recv_msg_size: 4194304
+    grpc_server_max_send_msg_size: 4194304
+    http_server_read_timeout: 30s
+    http_server_write_timeout: 30s
+  
+  # Enhanced ingestion limits and controls
+  distributor:
+    receivers:
+      jaeger:
+        protocols:
+          thrift_http:
+            endpoint: 0.0.0.0:14268
+          grpc:
+            endpoint: 0.0.0.0:14250
+      zipkin:
+        endpoint: 0.0.0.0:9411
+      otlp:
+        protocols:
+          grpc:
+            endpoint: 0.0.0.0:4317
+          http:
+            endpoint: 0.0.0.0:4318
+    
+    # Rate limiting and span filtering
+    rate_limiting:
+      ingestion_rate_strategy: global
+      ingestion_rate_limit_bytes: 15000000
+      ingestion_burst_size_bytes: 20000000
+    
+    log_received_spans:
+      enabled: true
+      include_all_attributes: true
+      filter_by_status_error: true
+    maxUnavailable: 2
+    
+  # Enhanced query configuration for better performance  
+  querier:
+    max_concurrent_queries: 20
+    query_timeout: 30s
+    frontend_worker:
+      frontend_address: tempo-distributed-query-frontend:9095
+      parallelism: 10
+      match_max_concurrent: true
+
+  # Enhanced storage configuration
+  storage:
+    trace:
+      backend: s3
+      blocklist_poll: 5m
+      wal:
+        path: /var/tempo/wal
+        complete_block_timeout: 60m
+        ingestion_time_range_slack: 10m
+      s3:
+        bucket: dip-dev-tempo-trace-bucket
+        endpoint: s3.ap-southeast-1.amazonaws.com
+        region: ap-southeast-1
+        insecure: false
+        part_size: 5242880
+      pool:
+        max_workers: 100
+        queue_depth: 10000
+
+  # Enhanced metrics generation
+  usage_report:
+    reporting_enabled: false
+
+serviceAccount:
+  automountServiceAccountToken: true
+  name: tempo-sa
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::574205321059:role/dip-dev-tempo-sa-role
+
+ingester:
+  replicas: 1
+  topologySpreadConstraints: []
+  autoscaling:
+    enabled: true
+    minReplicas: 1
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+  zoneAwareReplication:
+    enabled: false
+
+  affinity: {}
+
+  nodeSelector:
+    karpenter.k8s.aws/instance-category: r
+
+  persistence:
+    enabled: true
+    size: 10Gi
+
+  # Enhanced ingester configuration
+  config:
+    max_block_duration: 30m
+    max_block_bytes: 1073741824
+    complete_block_timeout: 60m
+    flush_check_period: 10s
+    trace_idle_period: 10s
+
+metricsGenerator:
+  enabled: true
+  kind: Deployment
+  replicas: 1
+  
+  # Enhanced metrics generation configuration
+  config:
+    storage:
+      path: /var/tempo/generator/wal
+      remote_write_flush_deadline: 1m
+    
+    # Service graph metrics
+    service_graphs:
+      histogram_buckets: [0.1, 0.2, 0.4, 0.8, 1.6, 3.2, 6.4, 12.8]
+      dimensions: ["http.method", "http.status_code"]
+      peer:
+        attributes: ["http.method", "http.status_code", "peer.service"]
+    
+    # Span metrics
+    span_metrics:
+      histogram_buckets: [0.002, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10]
+      dimensions:
+        - service.name
+        - span.name
+        - span.kind
+        - status.code
+    
+    processor:
+      span_metrics:
+        dimensions: 
+          - service.name
+          - http.method
+          - http.status_code
+      service_graphs:
+        dimensions:
+          - http.method
+          - http.status_code
+  
+  topologySpreadConstraints: {}
+  
+  affinity: {}
+
+  persistence:
+    enabled: true
+    storageClass: gp3
+    size: 10Gi
+
+distributor:
+  replicas: 1
+  autoscaling:
+    enabled: true
+  
+  # Enhanced distributor configuration
+  config:
+    log_received_spans:
+      enabled: true
+      include_all_attributes: false
+      filter_by_status_error: true
+    
+    extend_writes: true
+    
+  topologySpreadConstraints: []
+
+  affinity: {}
+
+compactor:
+  autoscaling:
+    enabled: true
+    minReplicas: 1
+    maxReplicas: 3
+    targetCPUUtilizationPercentage: 70
+  
+  # Enhanced compactor configuration
+  config:
+    compaction:
+      block_retention: 24h
+      compacted_block_retention: 1h
+      v2_in_buffer_bytes: 5242880
+      v2_out_buffer_bytes: 20971520
+      v2_prefetch_traces_count: 1000
+      max_time_per_tenant: 5m
+      retention_concurrency: 10
+  
+  maxUnavailable: 2
+  affinity: {}
+
+querier:
+  replicas: 1
+  autoscaling:
+    enabled: true
+    minReplicas: 1
+    maxReplicas: 3
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+  
+  # Enhanced querier configuration
+  config:
+    frontend_worker:
+      frontend_address: tempo-query-frontend:9095
+      parallelism: 10
+      match_max_concurrent: true
+    max_concurrent_queries: 20
+    query_timeout: 30s
+  
+  topologySpreadConstraints: []
+  affinity: {}
+
+queryFrontend:
+  query:
+    enabled: true
+  autoscaling:
+    enabled: true
+    minReplicas: 1
+    maxReplicas: 4
+    targetCPUUtilizationPercentage: 70
+  
+  # Enhanced query frontend configuration  
+  config:
+    search:
+      duration_slo: 5s
+      throughput_bytes_slo: 1.073741824e+09
+      max_concurrent_queries: 1000
+      default_result_limit: 20
+      max_result_limit: 10000
+    trace_by_id:
+      query_timeout: 10s
+    
+  topologySpreadConstraints: []
+
+  affinity: {}
+
+multitenancyEnabled: true
+
+traces:
+  otlp:
+    http:
+      enabled: true
+      receiverConfig:
+        endpoint: 0.0.0.0:4318
+        cors:
+          allowed_origins:
+            - https://*.vnsilicon.cloud
+            - http://localhost:*
+    grpc:
+      enabled: true
+      receiverConfig:
+        endpoint: 0.0.0.0:4317
+  
+  jaeger:
+    thriftHttp:
+      enabled: true
+      receiverConfig:
+        endpoint: 0.0.0.0:14268
+    grpc:
+      enabled: true
+      receiverConfig:
+        endpoint: 0.0.0.0:14250
+  
+  zipkin:
+    enabled: true
+    receiverConfig:
+      endpoint: 0.0.0.0:9411
+
+storage:
+  trace:
+    backend: s3
+    s3:
+      bucket: dip-dev-tempo-trace-bucket
+      endpoint: s3.ap-southeast-1.amazonaws.com
+      region: ap-southeast-1
+      insecure: false
+      part_size: 5242880
+      hedge_requests_at: 500ms
+      hedge_requests_up_to: 2
+  admin:
+    backend: s3
+    s3:
+      bucket: dip-dev-tempo-admin-bucket
+      endpoint: s3.ap-southeast-1.amazonaws.com
+      region: ap-southeast-1
+      insecure: false
+
+gateway:
+  enabled: true
+  autoscaling:
+    enabled: true
+    minReplicas: 1
+    maxReplicas: 3
+    targetCPUUtilizationPercentage: 70
+  
+  topologySpreadConstraints: []
+
+  affinity: {}
+    
+  ingress:
+    enabled: true
+    hosts:
+      - host: tempo-gw.dip-dev.vnsilicon.cloud
+        paths:
+          - path: /
+            pathType: ImplementationSpecific
+    tls: []
+    ingressClassName: nginx-private
+  basicAuth:
+    enabled: true
+    existingSecret: tempo-creds
+
+# Memcached for improved query performance
+memcached:
+  enabled: true
+  
+# # Enable ServiceMonitor for Prometheus metrics
+# serviceMonitor:
+#   enabled: true
+#   interval: 15s
+#   additionalLabels:
+#     release: prometheus

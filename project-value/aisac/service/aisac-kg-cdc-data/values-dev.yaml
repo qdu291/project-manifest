@@ -1,0 +1,23 @@
+serviceName: aisac-kg-cdc-data
+vaultEnvFromPaths:
+  - aisac/data/service/aidata/kg-cdc-data
+  - aisac/data/common/service/aidata/kg-cdc-data
+  - aisac/data/base/aidata/postgres-kg-ledger
+image:
+  repository: 107597587604.dkr.ecr.ap-southeast-1.amazonaws.com/aisac-dev-aidata-kg-cdc-data
+  tag: bbb4a12-202512040625-10263
+service:
+  enabled: true
+  type: ClusterIP
+  port: 8000
+  containerPort: 8000
+  targetPort: 8000
+  protocol: TCP
+tolerations:
+  - key: "app"
+    operator: "Equal"
+    value: "aidata"
+    effect: "NoSchedule"
+nodeSelector:
+  kubernetes.io/arch: amd64
+  karpenter.sh/nodepool: aidata-amd-nodepool

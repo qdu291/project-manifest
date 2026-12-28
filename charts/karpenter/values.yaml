@@ -1,0 +1,143 @@
+ec2NodeClass:
+  global:
+    # AMI for the EC2 instances, the default is "bottlerocket@latest"
+    # amiFamily: "AL2"
+    # amiIds:
+    # - ami-id1
+    # - ami-id2
+
+    # Kubelet configurations
+    kubelet:
+      maxPods: 110
+      systemReserved:
+        # enable: true # default value is true
+        cpu: "400m"
+        memory: "400Mi"
+        ephemeralStorage: "1Gi"
+      kubeReserved:
+        # enable: true # default value is true
+        cpu: "400m"
+        memory: "512Mi"
+        ephemeralStorage: "3Gi"
+
+    # IAM role for nodes
+    role: ""
+
+    # Security group selection based on tags
+    securityGroupSelectorTerms:
+    - tags:
+        karpenter.sh/discovery: ""
+
+    # Subnet selection based on tags
+    subnetSelectorTerms:
+    - tags:
+        karpenter.sh/discovery: ""
+
+    # Common tags applied to all EC2 instances
+    tags:
+      AWSAccount: "" # Account ID
+      Environment: ""
+      karpenter.sh/discovery: ""
+      # ProjectName: ""
+      # Component: ""
+
+  list:
+    - name: ""
+      # Override or add specific tags for this node class
+      tags: {}
+      # amiFamily: "AL2"
+      # amiIds:
+      # - ami-id1
+      # - ami-id2
+      # kubelet:
+      #   systemReserved:
+      #     enable: true # Set if overriding global settings
+      #   kubeReserved:
+      #     enable: true # Set if overriding global settings
+
+      # tags:
+      #   ProjectName: ""
+      #   Component: ""
+      #   Team: ""
+
+      # Block device mappings for EBS volumes
+      # blockDeviceMappings:
+      # - deviceName: ""
+      #   ebs:
+      #     volumeSize: ""
+      #     volumeType: ""
+
+nodePool:
+  global:
+    requirements:
+      - key: topology.kubernetes.io/zone
+        operator: In
+        values:
+          - "ap-southeast-1a"
+
+  list:
+    - name: ""
+      # Labels applied to nodes in this pool
+      labels: {}
+      # labels:
+      #   platform: ""
+      #   Component: ""
+      #   Team: ""
+
+      # Taints to restrict workloads to specific pods
+      # taints:
+      # - key: ""
+      #   value: ""
+      #   effect: ""
+
+      # Reference to the corresponding EC2NodeClass
+      nodeClassRef:
+        name: ""
+
+      # Requirements for this NodePool
+      requirements:
+      # - key: karpenter.k8s.aws/instance-category
+      #   operator: In
+      #   values:
+      #     - c
+      #     - m
+      #     - t
+      # - key: karpenter.k8s.aws/instance-family
+      #   operator: In
+      #   values:
+      #     - c6a
+      #     - c5a
+      #     - m5
+      # - key: karpenter.k8s.aws/instance-hypervisor
+      #   operator: In
+      #   values:
+      #     - nitro
+      #     - xen
+      # - key: kubernetes.io/arch
+      #   operator: In
+      #   values:
+      #     - amd64
+      #     - arm64
+      # - key: karpenter.sh/capacity-type
+      #   operator: In
+      #   values:
+      #     - on-demand
+      #     - spot
+      # - key: karpenter.k8s.aws/instance-cpu
+      #   operator: In
+      #   values:
+      #     - "2"
+      #     - "4"
+      #     - "8"
+      # - key: karpenter.k8s.aws/instance-memory
+      #   operator: In
+      #   values:
+      #     - "4096"
+      #     - "8192"
+      #     - "16384"
+      # - key: topology.kubernetes.io/zone
+      #   operator: In
+      #   values:
+      #     - "ap-southeast-7a"
+      #     - "ap-southeast-7b"
+      #     - "ap-southeast-7c"

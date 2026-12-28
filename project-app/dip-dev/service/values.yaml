@@ -1,0 +1,16 @@
+spec:
+  project: dip-dev
+  destination:
+    server: https://kubernetes.default.svc
+    project: dip-dev
+    folder: service
+  source:
+    repoURL: git@github.com:Vietnam-Silicon/project-manifest.git
+    branch: master
+    targetRevision: master
+project:
+- namespace: dip
+  service:
+    fe-ui-kit:
+      enabled: true
+      autoSync: true

@@ -1,0 +1,57 @@
+serviceName: aisac-notification-backend
+vaultEnvFromPaths:
+  - aisac/data/service/notification-backend
+  - aisac/data/base/postgres-notification-backend
+  - aisac/data/common/service/notification-backend
+image:
+  repository: 615443371200.dkr.ecr.ap-southeast-7.amazonaws.com/aisac-prod-notification-backend
+  tag: v1.2.2
+serviceAccount:
+  create: true
+  name: aisac-notification-backend
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::615443371200:role/aisac-prod-notification-backend-role
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: 'true'
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+  rules:
+    - host: api.aisac.vnsilicon.cloud
+      paths:
+        - path: /notification(/|$)(.*)
+          pathType: ImplementationSpecific
+externalSecret:
+  enabled: true
+  secrets:
+    - remoteRef:
+        key: "service/notification-backend"
+        property: FCM_CREDENTIALS
+      secretKey: fcm-credentials.json
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: clustersecretstore-vault
+extraVolumes:
+  - name: fcm-credentials
+    secret:
+      secretName: aisac-notification-backend
+extraVolumeMounts:
+  - name: fcm-credentials
+    mountPath: /tmp
+    readOnly: false
+nodeSelector:
+  kubernetes.io/arch: amd64
+# tolerations:
+#   - effect: NoSchedule
+#     key: app
+#     operator: Equal
+#     value: aidata
+# nodeSelector:
+#   karpenter.sh/nodepool: aidata-amd-nodepool
+resources:
+  requests:
+    cpu: 20m
+    memory: 128Mi

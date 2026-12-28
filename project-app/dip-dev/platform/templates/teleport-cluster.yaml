@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-teleport
+  namespace: argocd
+spec:
+  destination:
+    namespace: teleport
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  sources:
+    - repoURL: https://charts.releases.teleport.dev
+      chart: teleport-cluster
+      targetRevision: 18.1.4
+      helm:
+        releaseName: teleport-cluster
+        valueFiles:
+          - $values/project-value/base-platform-value/dip/teleport-cluster/values.yaml
+          - $values/project-value/dip/{{ .Values.spec.destination.folder }}/teleport-cluster/values-dev.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      ref: values
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      path: project-value/dip/{{ .Values.spec.destination.folder }}/teleport-cluster/templates-dev
+  syncPolicy:
+    {{- toYaml .Values.spec.syncPolicy | nindent 8 }}

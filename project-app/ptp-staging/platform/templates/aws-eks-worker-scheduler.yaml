@@ -1,0 +1,16 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-aws-eks-worker-scheduler
+  namespace: argocd
+spec:
+  destination:
+    namespace: aws-eks-worker-scheduler
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  source:
+    repoURL: {{ .Values.spec.source.repoURL }}
+    targetRevision: {{ .Values.spec.source.targetRevision }}
+    path: project-value/ptp/{{ .Values.spec.destination.folder }}/aws-eks-worker-scheduler
+  syncPolicy:
+    {{- toYaml .Values.spec.syncPolicy | nindent 4 }}

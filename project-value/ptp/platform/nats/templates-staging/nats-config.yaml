@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nats-creds
+  namespace: nats
+  annotations:
+    reloader.stakater.com/auto: "true"
+data:
+  username: "vault:ptp/data/platform/nats#username"
+  password: "vault:ptp/data/platform/nats#password"

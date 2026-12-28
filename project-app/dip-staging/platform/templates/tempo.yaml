@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-tempo
+  namespace: argocd
+spec:
+  destination:
+    namespace: tempo
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  sources:
+    - repoURL: https://grafana.github.io/helm-charts
+      chart: tempo-distributed
+      targetRevision: 1.52.0
+      helm:
+        releaseName: tempo
+        valueFiles:
+          # - $values/project-value/base-platform-value/dip/tempo/values.yaml
+          - $values/project-value/dip/{{ .Values.spec.destination.folder }}/tempo/values-staging.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      ref: values
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      path: project-value/dip/{{ .Values.spec.destination.folder }}/tempo/templates-staging
+  syncPolicy:
+    {{- toYaml .Values.spec.syncPolicy | nindent 8 }}

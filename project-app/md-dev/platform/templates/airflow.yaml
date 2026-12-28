@@ -1,0 +1,36 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-airflow
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/compare-options: IgnoreExtraneous
+spec:
+  destination:
+    namespace: airflow
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  sources:
+    - repoURL: https://airflow.apache.org
+      chart: airflow
+      targetRevision: 1.16.0
+      helm:
+        releaseName: airflow
+        valueFiles:
+          - $values/project-value/base-platform-value/md/airflow/values.yaml
+          - $values/project-value/md/{{ .Values.spec.destination.folder }}/airflow/values-dev.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      ref: values
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      path: project-value/md/{{ .Values.spec.destination.folder }}/airflow/templates-dev
+  syncPolicy:
+    managedNamespaceMetadata:
+      labels:
+        sidecar-injector: enabled
+    syncOptions:
+      - CreateNamespace=true
+      - ApplyOutOfSyncOnly=true
+    automated: {}
+      # prune: false

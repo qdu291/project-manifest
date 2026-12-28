@@ -1,0 +1,35 @@
+loki:
+  storage_config:
+    aws:
+      bucketnames: dip-staging-loki-chunk
+  storage:
+    type: s3
+    bucketNames:
+      chunks: dip-staging-loki-chunk
+      ruler: dip-staging-loki-ruler
+      admin: dip-staging-loki-admin
+  revisionHistoryLimit: 10
+
+backend:
+  replicas: 1
+read:
+  replicas: 1
+write:
+  replicas: 1
+
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::292896548013:role/dip-staging-loki-sa-role
+
+gateway:
+  ingress:
+    hosts:
+      - host: loki-gw.dip-staging.vnsilicon.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+
+runtimeConfig:
+  overrides:
+    md-staging:
+      retention_period: 30d

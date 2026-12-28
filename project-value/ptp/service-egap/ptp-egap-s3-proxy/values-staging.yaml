@@ -1,0 +1,52 @@
+serviceName: ptp-egap-s3-proxy
+vaultEnvFromPaths:
+  - ptp/data/service/egap/s3-proxy
+image:
+  repository: 235494779130.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-egap-staging-gateway-be
+  tag: latest
+  pullPolicy: Always
+args: ["s3p"]
+ingress:
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+    # nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: 50m
+
+    # CORS configuration
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "https://egap.dt-staging.bks.com, http://localhost:3000, http://localhost:3001"
+    nginx.ingress.kubernetes.io/cors-allow-methods: "GET, PUT, POST, DELETE, PATCH, OPTIONS"
+    nginx.ingress.kubernetes.io/cors-allow-headers: "Content-Type, Authorization, x-source-channel, x-e-trace-source"
+    nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
+  rules:
+    - host: egap.dt-staging.bks.com
+      paths:
+        - path: /files(/|$)(.*)
+          pathType: ImplementationSpecific
+extraIngress:
+  - name: ptp-s3-proxy-private
+    ingressClassName: nginx-private
+    rules:
+      - host: egap-s3-proxy.i.ptp-staging.io
+        paths:
+          - path: /
+            pathType: Prefix
+configmap:
+  enabled: true
+  data:
+    PASETO_PRIVATE_KEY: vault:ptp/data/service/egap/gateway-be#PASETO_PRIVATE_KEY
+    DIRECTUS_ADMIN_TOKEN: vault:ptp/data/service/egap/directus#ADMIN_TOKEN
+    DT_DIRECTUS_SECRET_KEY: vault:ptp/data/service/directus#SECRET
+externalSecret:
+  enabled: false
+# nodeSelector:
+#   Component: GPASS
+# tolerations:
+#   - key: app
+#     value: gpass
+#     effect: NoSchedule
+
+nodeSelector:
+  kubernetes.io/arch: "amd64"

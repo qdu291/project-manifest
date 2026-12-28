@@ -1,0 +1,12 @@
+spec:
+  project: demo
+  destination:
+    server: https://35BD7618A1A296B1A3A3BF9052D4C5EF.gr7.ap-southeast-1.eks.amazonaws.com
+    project: demo
+    folder: platform
+  source:
+    repoURL: git@github.com:Vietnam-Silicon/project-manifest.git
+    targetRevision: master
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-vault-operator
+  namespace: argocd
+spec:
+  destination:
+    namespace: vault
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  sources:
+    - repoURL: ghcr.io/bank-vaults/helm-charts
+      chart: vault-operator
+      targetRevision: 1.21.0
+      helm:
+        releaseName: vault-operator
+        {{/* valueFiles: */}}
+        {{/*   - $values/project-value/base-platform-value/dip/vault-operator/values.yaml */}}
+        {{/*   - $values/project-value/dip/{{ .Values.spec.destination.folder }}/vault-operator/values-dev.yaml */}}
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      ref: values
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      path: project-value/base-platform-value/dip/vault-operator/templates
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      path: project-value/dip/{{ .Values.spec.destination.folder }}/vault-operator/templates-staging
+  syncPolicy:
+    {{- toYaml .Values.spec.syncPolicy | nindent 8 }}

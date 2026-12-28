@@ -1,0 +1,8 @@
+# deployment:
+#   podMetadata:
+#     annotations:
+#       vault.security.banzaicloud.io/vault-env-from-path: "md/data/platform/ory"
+          
+# keto:
+#   automigration:
+#     enabled: false

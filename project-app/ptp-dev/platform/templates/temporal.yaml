@@ -1,0 +1,26 @@
+{{/* apiVersion: argoproj.io/v1alpha1 */}}
+{{/* kind: Application */}}
+{{/* metadata: */}}
+{{/*   name: {{ .Values.spec.project }}-temporal */}}
+{{/*   namespace: argocd */}}
+{{/* spec: */}}
+{{/*   destination: */}}
+{{/*     namespace: temporal */}}
+{{/*     server: {{ .Values.spec.destination.server }} */}}
+{{/*   project: {{ .Values.spec.project }} */}}
+{{/*   sources: */}}
+{{/*     - repoURL: https://go.temporal.io/helm-charts */}}
+{{/*       chart: temporal */}}
+{{/*       targetRevision: 1.0.0-rc.2 */}}
+{{/*       helm: */}}
+{{/*         releaseName: temporal */}}
+{{/*         valueFiles: */}}
+{{/*           - $values/project-value/ptp/platform/temporal/values-dev.yaml */}}
+{{/*     - repoURL: {{ .Values.spec.source.repoURL }} */}}
+{{/*       targetRevision: {{ .Values.spec.source.targetRevision }} */}}
+{{/*       ref: values */}}
+{{/*   syncPolicy: */}}
+{{/*     managedNamespaceMetadata: */}}
+{{/*       labels: */}}
+{{/*         sidecar-injector: enabled */}}
+{{/*     {{- toYaml .Values.spec.syncPolicy | nindent 4 }} */}}

@@ -1,0 +1,41 @@
+global:
+  storageClass: gp3
+clickhouse:
+  tolerations:
+  - key: platform
+    value: "true"
+    effect: NoSchedule
+  nodeSelector:
+    platform: "true"
+  files:
+    config.d/system_log.xml: |
+      <clickhouse>
+        <trace_log remove="1"/>
+        <text_log remove="1"/>
+        <metric_log remove="1"/>
+        <asynchronous_metric_log remove="1"/>
+        <latency_log remove="1"/>
+        <opentelemetry_span_log remove="1"/>
+        <processors_profile_log remove="1"/>
+        <part_log remove="1"/>
+        <query_metric_log remove="1"/>
+        <query_views_log remove="1"/>
+      </clickhouse>
+signoz:
+  tolerations:
+  - key: platform
+    value: "true"
+    effect: NoSchedule
+  nodeSelector:
+    platform: "true"
+  ingress:
+    enabled: true
+    className: "nginx"
+    annotations:
+      external-dns.alpha.kubernetes.io/exclude: 'true'
+    hosts:
+      - host: signoz.dp-prod.vnsilicon.cloud
+        paths:
+          - path: /
+            pathType: ImplementationSpecific
+            port: 8080

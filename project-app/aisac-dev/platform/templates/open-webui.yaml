@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-open-webui
+  namespace: argocd
+spec:
+  destination:
+    namespace: open-webui
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  sources:
+    - repoURL: https://helm.openwebui.com
+      chart: open-webui
+      targetRevision: 8.14.0
+      helm:
+        releaseName: open-webui
+        valueFiles:
+          - $values/project-value/base-platform-value/aisac/open-webui/values.yaml
+          - $values/project-value/aisac/{{ $.Values.spec.destination.folder }}/open-webui/values-dev.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      ref: values
+  syncPolicy:
+    managedNamespaceMetadata:
+      labels:
+        sidecar-injector: enabled
+    {{- toYaml .Values.spec.syncPolicy | nindent 4 }}

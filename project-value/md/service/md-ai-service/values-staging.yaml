@@ -1,0 +1,80 @@
+serviceName: md-ai-service
+vaultEnvFromPaths:
+  - md/data/service/aidata/ai-service
+  - md/data/base/aidata/trino-da
+  - md/data/base/aidata/postgres-ds-md
+  - md/data/common/service/aidata/ai-service
+image:
+  repository: 127669645465.dkr.ecr.ap-southeast-1.amazonaws.com/md-staging-aidata-ai-service
+  tag: v1.0.75
+replicaCount: 2
+service:
+  port: 8000
+  containerPort: 8000
+  targetPort: 8000
+ingress:
+  enabled: false
+configmap:
+  enabled: false
+externalSecret:
+  enabled: false
+tolerations:
+  - key: "app"
+    operator: "Equal"
+    value: "aidata"
+    effect: "NoSchedule"
+nodeSelector:
+  Component: "AIDATA"
+  kubernetes.io/arch: arm64
+  karpenter.k8s.aws/instance-category: r
+readinessProbe:
+  failureThreshold: 10
+  httpGet:
+    path: /health
+    port: 8000
+    scheme: HTTP
+  periodSeconds: 10
+  successThreshold: 1
+  timeoutSeconds: 1
+  initialDelaySeconds: 120
+resources:
+  requests:
+    cpu: 10m
+    memory: 1.5Gi
+  limits:
+    memory: 2Gi
+podDisruptionBudget:
+  enabled: true
+  maxUnavailable: 1
+scaledObject:
+  enabled: true
+  maxReplicaCount: 5
+  minReplicaCount: 2
+  behavior:
+    scaleDown:
+      policies:
+        - periodSeconds: 300
+          type: Pods
+          value: 1
+      stabilizationWindowSeconds: 300
+    scaleUp:
+      policies:
+        - periodSeconds: 60
+          type: Pods
+          value: 1
+      stabilizationWindowSeconds: 480
+  triggers:
+    - metadata:
+        value: "90"
+      metricType: Utilization
+      type: cpu
+    - metadata:
+        value: "90"
+      metricType: Utilization
+      type: memory
+    - type: cron
+      metadata:
+        timezone: Asia/Bangkok
+        start: 0 7 * * 1-5
+        end: 0 21 * * 1-5
+        desiredReplicas: "1"

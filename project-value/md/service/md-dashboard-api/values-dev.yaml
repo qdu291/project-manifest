@@ -1,0 +1,36 @@
+serviceName: md-dashboard-api
+vaultEnvFromPaths:
+  - "md/data/service/dashboard-api"
+  - "md/data/base/postgres-md-auth"
+  - "md/data/common/service/dashboard-api"
+image:
+  repository: 312983086047.dkr.ecr.ap-southeast-1.amazonaws.com/md-dev-dashboard-api
+  tag: "9be78fe"
+service:
+  annotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/path: /metrics
+    prometheus.io/port: "80"
+# livenessProbe:
+#   httpGet:
+#     path: /health/liveness
+#     port: http
+# readinessProbe:
+#   httpGet:
+#     path: /health/ready
+#     port: http
+configmap:
+  enabled: true
+  data:
+    DB_AUTH_SOURCE_HOST: "vault:md/data/base/postgres-md-auth#DB_SOURCE_HOST"
+    DB_AUTH_SOURCE_USERNAME: "vault:md/data/base/postgres-md-auth#DB_SOURCE_USERNAME"
+    DB_AUTH_SOURCE_PASSWORD: "vault:md/data/base/postgres-md-auth#DB_SOURCE_PASSWORD"
+    DB_AUTH_SOURCE_PORT: "vault:md/data/base/postgres-md-auth#DB_SOURCE_PORT"
+    DB_AUTH_SOURCE_DATABASE: "vault:md/data/base/postgres-md-auth#DB_SOURCE_DATABASE"
+    DB_AUTH_SOURCE_SSL_MODE: "vault:md/data/base/postgres-md-auth#DB_SOURCE_SSL_MODE"
+externalSecret:
+  enabled: false
+resources:
+  requests:
+    cpu: 5m
+    memory: 16Mi

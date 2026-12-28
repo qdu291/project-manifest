@@ -1,0 +1,50 @@
+serviceName: aisac-fastapi
+vaultEnvFromPaths:
+  - aisac/data/base/aidata/postgres-fastapi
+  - aisac/data/common/service/aidata/fastapi
+  - aisac/data/base/common
+  - aisac/data/service/aidata/fastapi
+image:
+  repository: 615443371200.dkr.ecr.ap-southeast-7.amazonaws.com/aisac-prod-aidata-fastapi
+  tag: v1.3.0
+serviceAccount:
+  create: true
+  name: aisac-fastapi
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::615443371200:role/aisac-prod-aidata-fastapi-role
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: 'true'
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+  rules:
+    - host: api.aisac.vnsilicon.cloud
+      paths:
+        - path: /chat(/|$)(.*)
+          pathType: ImplementationSpecific
+  tls: [] # Removed TLS configuration as per the kustomize patch
+resources:
+  requests:
+    cpu: 300m
+    memory: 1.3Gi
+affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/arch
+              operator: In
+              values:
+                - amd64
+            - key: Component
+              operator: In
+              values:
+                - AIDATA
+
+tolerations:
+  - key: app
+    value: aidata
+    effect: NoSchedule

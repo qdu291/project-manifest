@@ -1,0 +1,69 @@
+serviceName: ptp-egap-line-central-lab
+vaultEnvFromPaths:
+  - ptp/data/service/egap/line-central-lab
+image:
+  repository: 495456316963.dkr.ecr.ap-southeast-7.amazonaws.com/ptp-egap-prod-central-lab
+  tag: "latest"
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /line/message
+    nginx.ingress.kubernetes.io/use-regex: "false"
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+  rules:
+    - host: gpass.e-trace.bks.com
+      paths:
+        - path: /api/line-central-lab/line/message
+          pathType: ImplementationSpecific
+    - host: gpass.doa.go.th
+      paths:
+        - path: /api/line-central-lab/line/message
+          pathType: ImplementationSpecific
+    - host: gpass.bks.com
+      paths:
+        - path: /api/line-central-lab/line/message
+          pathType: ImplementationSpecific
+resources:
+  requests:
+    cpu: 200m
+    memory: 256Mi
+configmap:
+  enabled: false
+externalSecret:
+  enabled: false
+# scaledObject:
+#   enabled: true
+#   cooldownPeriod: 300
+#   maxReplicaCount: 2
+#   minReplicaCount: 1
+#   pollingInterval: 60
+#   behavior:
+#     scaleDown:
+#       policies:
+#         - periodSeconds: 300
+#           type: Pods
+#           value: 1
+#       stabilizationWindowSeconds: 300
+#     scaleUp:
+#       policies:
+#         - periodSeconds: 60
+#           type: Pods
+#           value: 1
+#       stabilizationWindowSeconds: 60
+#   triggers:
+#     - metadata:
+#         value: "60"
+#       metricType: Utilization
+#       type: cpu
+#     - metadata:
+#         value: "60"
+#       metricType: Utilization
+#       type: memory
+nodeSelector:
+  Component: GPASS
+tolerations:
+  - key: app
+    value: gpass
+    effect: NoSchedule

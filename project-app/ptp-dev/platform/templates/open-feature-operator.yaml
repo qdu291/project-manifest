@@ -1,0 +1,29 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-open-feature-operator
+  namespace: argocd
+spec:
+  destination:
+    namespace: open-feature-operator
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  sources:
+    - repoURL: https://open-feature.github.io/open-feature-operator/
+      chart: open-feature-operator
+      targetRevision: v0.8.8
+      helm:
+        releaseName: open-feature-operator
+        # valueFiles:
+        #   - $values/project-value/base-platform-value/dip/open-feature-operator/values.yaml
+        #   - $values/project-value/dip/{{ .Values.spec.destination.folder }}/open-feature-operator/values-dev.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      ref: values
+    # - repoURL: {{ .Values.spec.source.repoURL }}
+    #   targetRevision: {{ .Values.spec.source.targetRevision }}
+    #   path: project-value/dip/{{ .Values.spec.destination.folder }}/open-feature-operator/templates-dev
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

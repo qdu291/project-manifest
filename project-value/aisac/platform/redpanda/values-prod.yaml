@@ -1,0 +1,6 @@
+console:
+  console:
+    config:
+      redpanda:
+        adminApi:
+          enabled: true

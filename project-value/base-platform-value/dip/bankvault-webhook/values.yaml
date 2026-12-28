@@ -1,0 +1,19 @@
+replicaCount: 1
+configMapFailurePolicy: Fail
+podsFailurePolicy: Fail
+secretsFailurePolicy: Fail
+env:
+  VAULT_ADDR: http://vault.vault:8200
+  VAULT_AGENT: "false"
+  VAULT_AUTH_METHOD: "kubernetes"
+  VAULT_PATH: "dip"
+  VAULT_ROLE: "dip-app"
+  VAULT_ENV_CPU_REQUEST: "10m"
+  VAULT_ENV_MEMORY_REQUEST: "64Mi"
+namespaceSelector:
+  matchLabels:
+    sidecar-injector: enabled
+podDisruptionBudget:
+  enabled: false
+  minAvailable: null
+  maxUnavailable: 3

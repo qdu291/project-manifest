@@ -1,0 +1,151 @@
+client:
+  replicaCount: 1
+  image:
+    repository: guacamole/guacamole
+    # Image pull policy - IfNotPresent, Always, or Never
+    pullPolicy: IfNotPresent
+    # Overrides the image tag whose default is the chart appVersion
+    tag: ""
+  service:
+    # Service type - ClusterIP, NodePort, LoadBalancer, or ExternalName
+    type: ClusterIP
+    # Port where Guacamole web interface is accessible (default: 8080)
+    port: 8080
+  # Resource limits and requests for the client container
+  resources: {}
+    # limits:
+    #   cpu: 500m
+    #   memory: 512Mi
+    # requests:
+    #   cpu: 250m
+    #   memory: 256Mi
+
+  autoscaling:
+    enabled: false
+    minReplicas: 1
+    maxReplicas: 5
+    targetCPUUtilizationPercentage: 80
+
+  # Authentication configuration
+  # Guacamole supports multiple authentication backends that can be combined
+  auth:
+    # PostgreSQL authentication backend
+    # Requires database initialization with Guacamole schema before use
+    postgresql:
+      enabled: true
+      # POSTGRESQL_HOSTNAME: Hostname of PostgreSQL server (required if not using Docker links)
+      hostname: "aa-prod-postgresql-guacamole"
+      # POSTGRESQL_PORT: Port for PostgreSQL connection (optional, default: 5432)
+      port: "5432"
+      # POSTGRESQL_DATABASE: Name of the database to use for Guacamole authentication (required)
+      database: "guacamole"
+      # POSTGRESQL_USERNAME: User that Guacamole will use to connect to PostgreSQL (required)
+      username: "guacamole"
+      # POSTGRESQL_PASSWORD: Password for PostgreSQL user (required)
+      password: "s1YrbZY4scZLbHqP6uu2TCTq"
+      # Optional configuration for connection limits and behavior
+      # POSTGRESQL_ABSOLUTE_MAX_CONNECTIONS: Absolute maximum concurrent connections across all users (0 = unlimited)
+      absoluteMaxConnections: ""
+      # POSTGRESQL_DEFAULT_MAX_CONNECTIONS: Default max connections per Guacamole connection (0 = unlimited)
+      defaultMaxConnections: ""
+      # POSTGRESQL_DEFAULT_MAX_GROUP_CONNECTIONS: Default max connections per connection group (0 = unlimited)
+      defaultMaxGroupConnections: ""
+      # POSTGRESQL_DEFAULT_MAX_CONNECTIONS_PER_USER: Default max connections per user per connection (0 = unlimited)
+      defaultMaxConnectionsPerUser: ""
+      # POSTGRESQL_DEFAULT_MAX_GROUP_CONNECTIONS_PER_USER: Default max connections per user per group (default: 1)
+      defaultMaxGroupConnectionsPerUser: ""
+      # POSTGRESQL_AUTO_CREATE_ACCOUNTS: Auto-create accounts for users authenticated by other modules (true/false)
+      autoCreateAccounts: ""
+      # POSTGRESQL_DEFAULT_STATEMENT_TIMEOUT: Timeout for database queries in seconds (0 = disabled)
+      defaultStatementTimeout: ""
+      # POSTGRESQL_SOCKET_TIMEOUT: Timeout for socket read operations in seconds (0 = disabled)
+      socketTimeout: ""
+
+  extraEnv: []
+  # - name: CUSTOM_VAR
+  #   value: "custom-value"
+  # - name: ANOTHER_VAR
+  #   value: "another-value"
+
+  # Brute-force authentication detection (available since Guacamole 1.6.0)
+  # Detects and blocks brute-force login attacks by tracking failed authentication attempts
+  # IMPORTANT: Ensure Guacamole receives correct client IP addresses when behind a reverse proxy
+  ban:
+    # BAN_ENABLED: Enable brute-force authentication detection (true/false, default: true in Docker)
+    # Set to false to disable the extension completely
+    enabled: true
+    # Optional ban configuration
+    # BAN_MAX_INVALID_ATTEMPTS: Number of failed logins before blocking IP (default: 5)
+    maxInvalidAttempts: ""
+    # BAN_ADDRESS_DURATION: Ban duration in seconds after max failures (default: 300 / 5 minutes)
+    addressDuration: ""
+    # BAN_MAX_ADDRESSES: Maximum IP addresses tracked in-memory (default: 10485670 / 10 million)
+    maxAddresses: ""
+
+  nodeSelector: {}
+  tolerations: []
+
+# Guacd Daemon configuration
+# The guacd daemon built from guacamole-server source with support for VNC, RDP, SSH, telnet, and Kubernetes
+# Handles the actual remote desktop protocol connections on behalf of the Guacamole web application
+guacd:
+  # Number of replicas for the guacd deployment
+  # This will set the replicaset count for guacd
+  replicaCount: 1
+  image:
+    repository: guacamole/guacd
+    # Image pull policy - IfNotPresent, Always, or Never
+    pullPolicy: IfNotPresent
+    # Overrides the image tag whose default is the chart appVersion
+    tag: ""
+  service:
+    # Service type - ClusterIP, NodePort, LoadBalancer, or ExternalName
+    # Note: ClusterIP is recommended as guacd should only be accessible by the client
+    type: ClusterIP
+    # Port where guacd listens for connections (standard guacd port: 4822)
+    port: 4822
+
+  resources: {}
+    # limits:
+    #   cpu: 500m
+    #   memory: 512Mi
+    # requests:
+    #   cpu: 250m
+    #   memory: 256Mi
+
+  autoscaling:
+    enabled: false
+    minReplicas: 1
+    maxReplicas: 3
+    targetCPUUtilizationPercentage: 80
+
+  # Log level configuration for guacd
+  # Controls the verbosity of guacd logging output
+  # Available levels: error, warn, info, debug, trace
+  # Leave empty to use guacd default
+  # More information: https://guacamole.apache.org/doc/gug/configuring-guacamole.html#guacd-logging
+  logLevel: "debug"
+
+  # Additional environment variables for guacd
+  # Useful for custom configuration or third-party extensions
+  # Example:
+  # extraEnv:
+  #   - name: CUSTOM_GUACD_VAR
+  #     value: "custom-value"
+  #   - name: ANOTHER_VAR
+  #     value: "another-value"
+  extraEnv: []
+
+  nodeSelector: {}
+  tolerations: []
+
+serviceAccount:
+  create: true
+  automount: true
+  annotations: {}
+  name: ""
+
+# podAnnotations:
+#   reloader.stakater.com/auto: "true"
+#   secrets-reloader.security.bank-vaults.io/reload-on-secret-change: "true"
+#   vault.security.banzaicloud.io/vault-env-from-path: "aa/data/platform/guacamole"

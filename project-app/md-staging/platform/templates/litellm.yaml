@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-litellm
+  namespace: argocd
+spec:
+  destination:
+    namespace: litellm
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  sources:
+    - repoURL: ghcr.io/berriai
+      chart: litellm-helm
+      targetRevision: 0.1.793
+      helm:
+        releaseName: litellm
+        valueFiles:
+          - $values/project-value/base-platform-value/md/litellm/values.yaml
+          - $values/project-value/md/platform/litellm/values-staging.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      path: project-value/base-platform-value/md/litellm/templates
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      ref: values
+  syncPolicy:
+    managedNamespaceMetadata:
+      labels:
+        sidecar-injector: enabled
+    {{- toYaml .Values.spec.syncPolicy | nindent 4 }}

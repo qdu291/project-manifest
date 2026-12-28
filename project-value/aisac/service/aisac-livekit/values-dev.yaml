@@ -1,0 +1,78 @@
+serviceName: aisac-livekit
+vaultEnvFromPaths:
+  - aisac/data/common/service/aidata/livekit-agent
+  - aisac/data/base/common
+  - aisac/data/service/aidata/livekit-agent
+image:
+  repository: 107597587604.dkr.ecr.ap-southeast-1.amazonaws.com/aisac-dev-aidata-livekit
+  tag: baf4410
+serviceAccount:
+  create: true
+  name: aisac-livekit
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::107597587604:role/aisac-dev-aidata-ap-southeast-1-livekit-role
+resources:
+  requests:
+    cpu: 200m
+    memory: 2.5Gi
+service:
+  enabled: false
+affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/arch
+              operator: In
+              values:
+                - amd64
+            - key: Component
+              operator: In
+              values:
+                - AIDATA
+            - key: karpenter.k8s.aws/instance-category
+              operator: In
+              values:
+                - r
+
+tolerations:
+  - key: app
+    value: aidata
+    effect: NoSchedule
+readinessProbe:
+  httpGet:
+    path: /
+    port: 8081
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 10
+persistentVolumes:
+  - name: aisac-livekit-models-pv
+    capacity: 5Gi
+    accessModes:
+      - ReadOnlyMany
+    storageClassName: ""
+    csi:
+      driver: s3.csi.aws.com # required
+      volumeHandle: aisac-livekit-models-pv
+      volumeAttributes:
+        bucketName: aisac-dev-aidata-artifacts
+        authenticationSource: pod
+persistentVolumeClaims:
+  - name: aisac-livekit-models-pvc
+    accessModes:
+      - ReadOnlyMany
+    resources:
+      requests:
+        storage: 5Gi
+    volumeName: aisac-livekit-models-pv
+    storageClassName: ""
+extraVolumes:
+  - name: s3-models
+    persistentVolumeClaim:
+      claimName: aisac-livekit-models-pvc
+extraVolumeMounts:
+  - name: s3-models
+    mountPath: /app/avatar_models
+    readOnly: true

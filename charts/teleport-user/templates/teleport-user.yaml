@@ -1,0 +1,9 @@
+{{- range $i, $u := .Values.users.items }}
+---
+apiVersion: {{ $.Values.users.apiVersion | default "resources.teleport.dev/v2" }}
+kind: TeleportUser
+metadata:
+  name: {{ $u.name | required "users.items[].name is required" }}
+spec:
+  roles: [{{- if $u.roles -}}{{- range $j, $r := $u.roles -}}{{- if gt $j 0 }}, {{- end -}}'{{ $r }}'{{- end -}}{{- else if $.Values.role.name -}}'{{ $.Values.role.name }}'{{- else -}}'backend'{{- end -}}]
+{{- end }}

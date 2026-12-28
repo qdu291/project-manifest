@@ -1,0 +1,60 @@
+growthbookConfig:
+  APP_ORIGIN: "https://growthbook.dip-prod.vnsilicon.cloud"
+  API_HOST: "https://growthbook-api.dip-prod.vnsilicon.cloud"
+  NODE_ENV: "production"
+  PROXY_ENABLED: "1"
+  PROXY_HOST_PUBLIC: "https://growthbook-stream.dip-prod.vnsilicon.cloud"
+
+image:
+  repository: 782483304189.dkr.ecr.ap-southeast-7.amazonaws.com/growthbook
+  pullPolicy: IfNotPresent
+  tag: "latest"
+
+# externalSecret:
+#   enable: true
+#   secrets:
+#     - remoteRef:
+#         key: /dip-prod/growthbook/jwt_secret
+#       secretKey: JWT_SECRET
+#     - remoteRef:
+#         key: /dip-prod/growthbook/encryption_key
+#       secretKey: ENCRYPTION_KEY
+#     - remoteRef:
+#         key: /dip-prod/growthbook/mongodb_password
+#       secretKey: MONGO_INITDB_ROOT_PASSWORD
+#     - remoteRef:
+#         key: /dip-prod/growthbook/mongodb_uri
+#       secretKey: MONGODB_URI
+#     - remoteRef:
+#         key: /dip-prod/growthbook/secret-api-key
+#       secretKey: SECRET_API_KEY
+
+ingress:
+  enabled: true
+  className: nginx-private
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "https://growthbook.dip-prod.vnsilicon.cloud, http://localhost:3000"
+    nginx.ingress.kubernetes.io/cors-allow-methods: "GET, PUT, POST, DELETE, PATCH, OPTIONS"
+    nginx.ingress.kubernetes.io/cors-allow-headers: "Content-Type, Authorization, x-source-channel, x-e-trace-source, x-organization"
+    nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
+  hosts:
+    - host: growthbook.dip-prod.vnsilicon.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+          backend:
+            service:
+              name: growthbook
+              port:
+                number: 3000
+    - host: growthbook-api.dip-prod.vnsilicon.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+          backend:
+            service:
+              name: growthbook
+              port:
+                number: 3100

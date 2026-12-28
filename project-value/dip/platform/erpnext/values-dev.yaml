@@ -1,0 +1,43 @@
+dbRootUser: root
+dbRootPassword: admin
+
+ingress:
+  annotations:
+    external-dns.alpha.kubernetes.io/hostname: rpa-erpnext.dip-dev.vnsilicon.cloud
+  hosts:
+  - host: rpa-erpnext.dip-dev.vnsilicon.cloud
+    paths:
+    - path: /
+      pathType: ImplementationSpecific
+
+jobs:
+  createSite:
+    siteName: "rpa-erpnext.dip-dev.vnsilicon.cloud"
+    adminPassword: "admin"
+
+mariadb:
+  # https://github.com/bitnami/charts/tree/master/bitnami/mariadb
+  image:
+    registry: docker.io
+    repository: bitnamilegacy/mariadb
+    pullSecrets:
+      - dockerhub
+  auth:
+    rootPassword: "admin"
+    username: "admin"
+    password: "admin"
+    replicationPassword: "admin"
+
+redis-cache:
+  image:
+    registry: docker.io
+    repository: bitnamilegacy/redis
+    pullSecrets:
+      - dockerhub
+
+redis-queue:
+  image:
+    registry: docker.io
+    repository: bitnamilegacy/redis
+    pullSecrets:
+      - dockerhub

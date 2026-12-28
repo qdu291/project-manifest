@@ -1,0 +1,81 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: growthbook-proxy
+  labels:
+    app: growthbook-proxy
+    component: proxy
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: growthbook-proxy
+  template:
+    metadata:
+      labels:
+        app: growthbook-proxy
+        component: proxy
+    spec:
+      containers:
+      - name: growthbook-proxy
+        image: 292896548013.dkr.ecr.ap-southeast-1.amazonaws.com/growthbook:proxy_v1.2.7
+        ports:
+        - containerPort: 3300
+          name: http
+        env:
+        - name: GROWTHBOOK_API_HOST
+          value: "http://growthbook:3100"
+        - name: SECRET_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: growthbook-proxy-secret
+              key: SECRET_API_KEY
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: growthbook-proxy
+  labels:
+    app: growthbook-proxy
+spec:
+  selector:
+    app: growthbook-proxy
+  ports:
+  - port: 3300
+    targetPort: 3300
+    protocol: TCP
+    name: http
+  type: ClusterIP
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: growthbook-proxy-ingress
+  labels:
+    app: growthbook-proxy
+  annotations: 
+      nginx.ingress.kubernetes.io/enable-cors: "true"
+      nginx.ingress.kubernetes.io/cors-allow-origin: "https://growthbook.dip-dev.vnsilicon.cloud, http://localhost:3000"
+      nginx.ingress.kubernetes.io/cors-allow-methods: "GET, PUT, POST, DELETE, PATCH, OPTIONS"
+      nginx.ingress.kubernetes.io/cors-allow-headers: "Content-Type, Authorization, x-source-channel, x-e-trace-source, x-organization"
+      nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
+spec:
+  ingressClassName: nginx-private
+  rules:
+  - host: growthbook-stream.dip-staging.vnsilicon.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: growthbook-proxy
+            port:
+              number: 3300

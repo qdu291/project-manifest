@@ -1,0 +1,42 @@
+serviceName: ptp-packaging-house-web
+vaultEnvFromPaths:
+  - ptp/data/service/packaging-house
+  - ptp/data/common/service/packaging-house
+  - ptp/data/base/firebase
+  - ptp/data/base/common
+image:
+  repository: 235494779130.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-staging-packaging-house-web
+  tag: "v3.0.14"
+
+podLabels:
+  metrics_scraping: "false"
+
+service:
+  enabled: true
+  type: ClusterIP
+  port: 3000
+  containerPort: 3000
+  targetPort: 3000
+  protocol: TCP
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: 50m
+  rules:
+    - host: dt-staging.bks.com
+      paths:
+        - path: /fe/packaging-house
+          pathType: Prefix
+configmap:
+  enabled: false
+externalSecret:
+  enabled: false
+nodeSelector: 
+  kubernetes.io/arch: "amd64"
+
+resources:
+  requests:
+    cpu: 20m
+    memory: 256Mi

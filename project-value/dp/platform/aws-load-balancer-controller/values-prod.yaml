@@ -1,0 +1,8 @@
+clusterName: dp-prod
+serviceAccount:
+  create: true
+  name: aws-load-balancer-controller
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::797051843292:role/dp-prod-aws-lb-controller-role
+region: ap-southeast-7
+vpcId: vpc-0f4ee1a47594e5e6e

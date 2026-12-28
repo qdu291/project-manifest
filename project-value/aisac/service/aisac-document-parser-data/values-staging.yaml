@@ -1,0 +1,59 @@
+serviceName: aisac-document-parser-data
+vaultEnvFromPaths:
+  - aisac/data/service/aidata/document-parser-data
+  - aisac/data/common/service/aidata/document-parser-data
+image:
+  repository: 873579225208.dkr.ecr.ap-southeast-1.amazonaws.com/aisac-staging-aidata-document-parser-data
+  tag: latest
+serviceAccount:
+  create: true
+  name: aisac-document-parser-data
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::873579225208:role/aisac-staging-aidata-document-parser-data-role
+service:
+  enabled: true
+  type: ClusterIP
+  port: 8000
+  containerPort: 8000
+  targetPort: 8000
+  protocol: TCP
+ingress:
+  enabled: true
+  ingressClassName: nginx-private
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+  rules:
+    - host: api.i.aisac-staging.io
+      paths:
+        - path: /parser(/|$)(.*)
+          pathType: ImplementationSpecific
+  tls: [] # Removed TLS configuration as per the kustomize patch
+tolerations:
+  - key: "app"
+    operator: "Equal"
+    value: "aidata"
+    effect: "NoSchedule"
+affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/arch
+              operator: In
+              values:
+                - amd64
+            - key: Component
+              operator: In
+              values:
+                - AIDATA
+            - key: karpenter.k8s.aws/instance-category
+              operator: In
+              values:
+                - r
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 512Mi

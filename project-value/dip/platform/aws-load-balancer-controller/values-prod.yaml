@@ -1,0 +1,13 @@
+clusterName: dip-prod
+region: ap-southeast-7
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::782483304189:role/dip-prod-aws-lb-controller-role
+  create: true
+  name: aws-load-balancer-controller
+vpcId: vpc-0b525deec775b0c61
+
+configureDefaultAffinity: false
+affinity: {}
+
+replicaCount: 1

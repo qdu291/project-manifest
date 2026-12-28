@@ -1,0 +1,37 @@
+spec:
+  project:
+    - name: my-project
+      clusterResourceWhitelist:
+        - group: '*'
+          kind: '*'
+      destinations:
+        - name: 'my-project'
+          namespace: '*'
+          server: 'your-k8s-endpoint'
+        - name: 'in-cluster'
+          namespace: '*'
+          server: 'your-k8s-endpoint'
+      namespaceResourceWhitelist:
+        - group: '*'
+          kind: '*'
+      sourceRepos:
+        - git@github.com:Vietnam-Silicon/project-manifest.git
+  application:
+    - name: myProject-service-env
+      destination:
+        namespace: argocd
+        server: your-k8s-endpoint
+      project: my-project
+      source:
+        path: project-app/my-project/service
+        repoURL: git@github.com:Vietnam-Silicon/project-manifest.git
+        targetRevision: master
+    - name: myProject-platform-env
+      destination:
+        namespace: argocd
+        server: your-k8s-endpoint
+      project: my-project
+      source:
+        path: project-app/my-project/platform
+        repoURL: git@github.com:Vietnam-Silicon/project-manifest.git
+        targetRevision: master

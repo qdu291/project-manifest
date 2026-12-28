@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-ory-oathkeeper
+  namespace: argocd
+spec:
+  destination:
+    namespace: md
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  sources:
+    - repoURL: https://k8s.ory.sh/helm/charts
+      chart: oathkeeper
+      targetRevision: 0.53.0
+      helm:
+        releaseName: ory-oathkeeper
+        valueFiles:
+          - $values/project-value/base-platform-value/md/ory-oathkeeper/values.yaml
+          - $values/project-value/md/{{ .Values.spec.destination.folder }}/ory-oathkeeper/values-dev.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      ref: values
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      path: project-value/md/{{ .Values.spec.destination.folder }}/ory-oathkeeper/templates-dev
+  syncPolicy:
+    managedNamespaceMetadata:
+      labels:
+        sidecar-injector: enabled
+    {{- toYaml .Values.spec.syncPolicy | nindent 4 }}

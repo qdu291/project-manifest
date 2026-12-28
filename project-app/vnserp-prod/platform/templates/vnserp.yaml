@@ -1,0 +1,41 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-vnserp
+  namespace: argocd
+spec:
+  destination:
+    namespace: vnserp
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      jsonPointers:
+        - /spec/replicas
+    # - group: batch
+    #   kind: Job
+    #   jqPathExpressions:
+    #     - "."
+  source:
+    path: project-value/{{ .Values.spec.destination.project }}/{{ .Values.spec.destination.folder }}/vnserp
+    repoURL: {{ .Values.spec.source.repoURL }}
+    targetRevision: {{ .Values.spec.source.targetRevision }}
+    helm:
+      releaseName: vnserp
+    # - repoURL: {{ .Values.spec.source.repoURL }}
+    #   targetRevision: {{ .Values.spec.source.targetRevision }}
+    #   path: charts/erpnext
+    #   helm:
+    #     releaseName: vnserp
+    #     valueFiles:
+    #       # - $values/project-value/base-platform-value/vnserp/vnserp/values.yaml
+    #       - $values/project-value/vnserp/{{ .Values.spec.destination.folder }}/vnserp/values-dev.yaml
+    # - repoURL: {{ .Values.spec.source.repoURL }}
+    #   targetRevision: {{ .Values.spec.source.targetRevision }}
+    #   ref: values
+    # - repoURL: {{ .Values.spec.source.repoURL }}
+    #   targetRevision: {{ .Values.spec.source.targetRevision }}
+    #   path: project-value/vnserp/{{ .Values.spec.destination.folder }}/vnserp/templates-dev
+  syncPolicy:
+    {{- toYaml .Values.spec.syncPolicy | nindent 8 }}

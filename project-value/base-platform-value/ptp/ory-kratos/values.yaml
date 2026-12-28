@@ -1,0 +1,200 @@
+global:
+  podMetadata:
+    labels:
+      metrics_scraping: "false"
+
+service:
+  courier:
+    enabled: false
+
+kratos:
+  config:
+    version: v1.3.0
+    identity:
+      default_schema_id: greenpass
+      schemas:
+        - id: greenpass
+          url: file:///etc/config/greenpass.phone.identity.schema.json
+        - id: centrallab
+          url: file:///etc/config/centrallab.email.identity.schema.json
+
+    selfservice:
+      # not used this service as public endpoint
+      # define this to satify the service
+      default_browser_return_url: http://localhost:80
+      methods:
+        password:
+          enabled: true
+
+    session:
+      lifespan: 24h
+      whoami:
+        required_aal: highest_available
+      cookie:
+        name: ory_session
+        same_site: Lax
+
+    cookies:
+      same_site: Lax
+
+    log:
+      level: debug
+      format: json
+      leak_sensitive_values: true
+
+    ciphers:
+      algorithm: xchacha20-poly1305
+
+    hashers:
+      argon2:
+        parallelism: 1
+        memory: 128MB
+        iterations: 3
+        salt_length: 16
+        key_length: 32
+
+  # Identity schema - phone-only authentication
+  identitySchemas:
+    "greenpass.phone.identity.schema.json": |
+      {
+        "$id": "https://schemas.ory.sh/presets/kratos/greenpass.phone.identity.schema.json",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "title": "Person",
+        "type": "object",
+        "properties": {
+          "traits": {
+            "type": "object",
+            "properties": {
+              "phone": {
+                "type": "string",
+                "title": "Phone Number",
+                "ory.sh/kratos": {
+                  "credentials": {
+                    "password": {
+                      "identifier": true
+                    }
+                  }
+                }
+              },
+              "name": {
+                "type": "object",
+                "properties": {
+                  "first": {
+                    "type": "string",
+                    "title": "First Name"
+                  },
+                  "last": {
+                    "type": "string",
+                    "title": "Last Name"
+                  }
+                }
+              }
+            },
+            "required": ["phone"],
+            "additionalProperties": false
+          }
+        }
+      }
+    "centrallab.email.identity.schema.json": |
+      {
+        "$id": "https://schemas.ory.sh/presets/kratos/centrallab.email.identity.schema.json",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "title": "Person",
+        "type": "object",
+        "properties": {
+          "traits": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string",
+                "format": "email",
+                "title": "Your email",
+                "minLength": 3,
+                "ory.sh/kratos": {
+                  "credentials": {
+                    "password": {
+                      "identifier": true
+                    }
+                  }
+                }
+              },
+              "app": {
+                "type": "string",
+                "title": "app",
+                "additionalProperties": true
+              }
+            },
+            "required": [
+              "email"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+
+secret:
+  enabled: false
+
+deployment:
+  extraEnv:
+    - name: DSN
+      value: vault:ptp/data/platform/ory#DSN
+    - name: SECRETS_COOKIE
+      value: vault:ptp/data/platform/ory#SECRETS_COOKIE
+    - name: SECRETS_CIPHER
+      value: vault:ptp/data/platform/ory#SECRETS_CIPHER
+  tolerations:
+    - key: platform
+      value: "true"
+      effect: NoSchedule
+  nodeSelector:
+    platform: "true"
+  automountServiceAccountToken: true
+
+statefulSet:
+  extraEnv:
+    - name: DSN
+      valueFrom:
+        configMapKeyRef:
+          name: ptp-ory-vars
+          key: DSN
+
+    - name: SECRETS_COOKIE
+      valueFrom:
+        configMapKeyRef:
+          name: ptp-ory-vars
+          key: SECRETS_COOKIE
+    - name: SECRETS_CIPHER
+      valueFrom:
+        configMapKeyRef:
+          name: ptp-ory-vars
+          key: SECRETS_CIPHER
+
+job:
+  podMetadata:
+    annotations:
+      vault.security.banzaicloud.io/vault-env-from-path: "ptp/data/platform/ory"
+
+  extraEnv:
+    - name: DSN
+      valueFrom:
+        configMapKeyRef:
+          name: ptp-ory-vars
+          key: DSN
+  tolerations:
+    - key: platform
+      value: "true"
+      effect: NoSchedule
+  nodeSelector:
+    platform: "true"
+
+  automountServiceAccountToken: true
+
+cronjob:
+  cleanup:
+    extraEnv:
+      - name: DSN
+        valueFrom:
+          configMapKeyRef:
+            name: ptp-ory-vars
+            key: DSN

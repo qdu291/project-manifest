@@ -1,0 +1,36 @@
+serviceName: ptp-egap-line-central-lab
+vaultEnvFromPaths:
+  - ptp/data/service/egap/line-central-lab
+image:
+  repository: 061051247257.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-egap-dev-line-central-lab
+  tag: "92686f1"
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /line/message
+    nginx.ingress.kubernetes.io/use-regex: "false"
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+  rules:
+    - host: egap.dt-dev.vnsilicon.cloud
+      paths:
+        - path: /api/line-central-lab/line/message
+          pathType: ImplementationSpecific
+resources:
+  requests:
+    cpu: 10m
+    memory: 128Mi
+configmap:
+  enabled: false
+externalSecret:
+  enabled: false
+# nodeSelector:
+#   Component: GPASS
+# tolerations:
+#   - key: app
+#     value: gpass
+#     effect: NoSchedule
+
+nodeSelector: 
+  kubernetes.io/arch: "arm64"

@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: n8n
+  namespace: argocd
+spec:
+  destination:
+    namespace: n8n
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  sources:
+    - repoURL: 8gears.container-registry.com/library
+      chart: n8n
+      targetRevision: 1.0.6
+      helm:
+        valueFiles:
+          # - $values/project-value/base-platform-value/dip/n8n/values.yaml
+          - $values/project-value/dip/{{ .Values.spec.destination.folder }}/n8n/values-dev.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      ref: values
+  syncPolicy:
+    {{- toYaml .Values.spec.syncPolicy | nindent 8 }}

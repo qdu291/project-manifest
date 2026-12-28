@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: dbt
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::312983086047:role/md-dev-aidata-dbt-role
+automountServiceAccountToken: true

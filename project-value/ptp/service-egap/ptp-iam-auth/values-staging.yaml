@@ -1,0 +1,33 @@
+serviceName: ptp-iam-auth
+vaultEnvFromPaths:
+  - ptp/data/base/egap
+  - ptp/data/service/egap/iam-auth
+image:
+  repository: 235494779130.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-staging-iam-auth
+  tag: v0.1.15
+configmap:
+  enabled: false
+  # data:
+  #   DIRECTUS_TOKEN: vault:ptp/data/service/controller-be#DIRECTUS_TOKEN
+externalSecret:
+  enabled: false
+ingress:
+  enabled: true
+  ingressClassName: nginx-private
+  annotations:
+    # external-dns.alpha.kubernetes.io/exclude: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+  rules:
+    - host: auth.i.ptp-staging.io
+      paths:
+        - path: /
+          pathType: Prefix
+nodeSelector:
+  kubernetes.io/arch: "arm64"
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 400m

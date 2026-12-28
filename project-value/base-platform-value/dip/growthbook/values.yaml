@@ -1,0 +1,11 @@
+replicaCount: 1
+podAnnotations:
+  secrets-reloader.security.bank-vaults.io/reload-on-secret-change: "true"
+  vault.security.banzaicloud.io/vault-path: "dip"
+  vault.security.banzaicloud.io/vault-skip-verify: "true"
+  vault.security.banzaicloud.io/vault-env-from-path: "dip/data/platform/growthbook"
+
+mongodb:
+  create: true
+  auth:
+    existingSecret: "mongodb-auth-secret"

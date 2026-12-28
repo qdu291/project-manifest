@@ -1,0 +1,20 @@
+global:
+  security:
+    allowInsecureImages: true
+  postgresql:
+    auth:
+      postgresPassword: "xPMrCy4qEMAu5z2T5G2jD6jkiMNkqi"
+      username: "guacamole"
+      password: "s1YrbZY4scZLbHqP6uu2TCTq"
+      database: "guacamole"
+image:
+  registry: 627712844567.dkr.ecr.ap-southeast-7.amazonaws.com
+  repository: postgresql
+  tag: 17.5.0-debian-12-r3
+primary:
+  nodeSelector:
+    platform: "true"
+  tolerations:
+    - key: platform
+      value: "true"
+      effect: NoSchedule

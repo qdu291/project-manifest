@@ -1,0 +1,43 @@
+serviceName: ptp-ephyto-crawler
+vaultEnvFromPaths:
+  - ptp/data/service/ephyto
+  - ptp/data/common/service/ephyto
+  - ptp/data/base/mongodb/log
+  - ptp/data/base/mongodb/ephyto
+  - ptp/data/base/common
+image:
+  repository: 495456316963.dkr.ecr.ap-southeast-7.amazonaws.com/ptp-prod-ephyto-crawler
+  tag: v0.3.0-hf-arm
+
+podLabels:
+  metrics_scraping: "false"
+
+ingress:
+  enabled: true
+  ingressClassName: nginx-private
+  annotations:
+    external-dns.alpha.kubernetes.io/hostname: ephyto-crawler.i.ptp-prod.io
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+  rules:
+    - host: ephyto-crawler.i.ptp-prod.io
+      paths:
+        - path: /
+          pathType: Prefix
+configmap:
+  enabled: false
+externalSecret:
+  enabled: false
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 128Mi
+
+nodeSelector: 
+  kubernetes.io/arch: "arm64"
+
+tolerations:
+- key: "architecture"
+  operator: "Equal"
+  value: "arm64"
+  effect: "NoSchedule"

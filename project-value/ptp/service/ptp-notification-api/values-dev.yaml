@@ -1,0 +1,30 @@
+serviceName: ptp-notification-api
+vaultEnvFromPaths:
+  - ptp/data/service/notification-api
+  - ptp/data/common/service/notification-api
+  - ptp/data/base/mongodb/notification
+  - ptp/data/base/mongodb/gpass
+  - ptp/data/base/common
+  - ptp/data/base/postgres/master
+image:
+  repository: 061051247257.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-dev-notification-api
+  tag: 5e60bc9
+# ingress:
+#   enabled: true
+#   ingressClassName: nginx
+#   annotations:
+#     external-dns.alpha.kubernetes.io/exclude: "true"
+#     nginx.ingress.kubernetes.io/rewrite-target: /$2
+#     nginx.ingress.kubernetes.io/use-regex: "true"
+#     nginx.ingress.kubernetes.io/proxy-body-size: 15m
+#   rules:
+#     - host: dt-dev.vnsilicon.cloud
+#       paths:
+#         - path: /api/notification(/|$)(.*)
+#           pathType: ImplementationSpecific
+configmap:
+  enabled: false
+externalSecret:
+  enabled: false
+nodeSelector:
+  kubernetes.io/arch: "arm64"

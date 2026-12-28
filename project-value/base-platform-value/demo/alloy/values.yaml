@@ -1,0 +1,31 @@
+alloy:
+  configMap:
+    create: true
+  extraPorts:
+    - name: otlp-grpc
+      port: 4317
+      targetPort: 4317
+      protocol: TCP
+    - name: otlp-http
+      port: 4318
+      targetPort: 4318
+      protocol: TCP
+      
+controller:
+  podAnnotations:
+    reloader.stakater.com/auto: "true"
+    secrets-reloader.security.bank-vaults.io/reload-on-secret-change: "true"
+    vault.security.banzaicloud.io/vault-skip-verify: "true"
+    vault.security.banzaicloud.io/vault-image: "hashicorp/vault:1.21"
+    vault.security.banzaicloud.io/vault-env-from-path: "demo/data/common/platform/alloy,demo/data/platform/alloy"
+  tolerations:
+    - operator: Exists
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+        - matchExpressions:
+            - key: eks.amazonaws.com/compute-type
+              operator: NotIn
+              values:
+                - fargate

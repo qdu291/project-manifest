@@ -1,0 +1,36 @@
+serviceName: md-webapp
+vaultEnvFromPaths:
+  - "md/data/service/webapp"
+  - "md/data/common/service/webapp"
+image:
+  repository: 312983086047.dkr.ecr.ap-southeast-1.amazonaws.com/md-dev-webapp
+  tag: "80d3659e"
+podAnnotations:
+  openfeature.dev/enabled: "true"
+  openfeature.dev/featureflagsource: "ftflag-source"
+service:
+  enabled: true
+  port: 3000
+  containerPort: 3000
+  targetPort: 3000
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "300"
+  rules:
+    - host: webapp.md-dev.vnsilicon.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+configmap:
+  enabled: false
+externalSecret:
+  enabled: false
+resources:
+  requests:
+    cpu: 10m
+    memory: 128Mi

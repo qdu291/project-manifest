@@ -1,0 +1,27 @@
+replicaCount: 1
+configMapFailurePolicy: Fail
+podsFailurePolicy: Fail
+secretsFailurePolicy: Fail
+env:
+  VAULT_AGENT: "false"
+  VAULT_AUTH_METHOD: "kubernetes"
+  VAULT_PATH: "demo"
+  VAULT_ROLE: "demo-app"
+  VAULT_ENV_CPU_REQUEST: "10m"
+  VAULT_ENV_MEMORY_REQUEST: "64Mi"
+namespaceSelector:
+  matchLabels:
+    sidecar-injector: enabled
+serviceAccount:
+  create: true
+  name: vault
+podDisruptionBudget:
+  enabled: true
+  minAvailable: null
+  maxUnavailable: 3
+tolerations:
+  - key: platform
+    value: "true"
+    effect: NoSchedule
+nodeSelector:
+  platform: "true"

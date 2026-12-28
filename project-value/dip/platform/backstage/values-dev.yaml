@@ -1,0 +1,28 @@
+global:
+  imageRegistry: ""
+  imagePullSecrets: []
+ingress:
+  enabled: true
+  className: "nginx"
+  host: backstage.dip-dev.vnsilicon.cloud
+backstage:
+  replicas: 1
+  revisionHistoryLimit: 1
+service:
+  type: ClusterIP
+  ports:
+    backend: 7007
+    name: http-backend
+    targetPort: backend
+postgresql:
+  enabled: true
+  image:
+    registry: 574205321059.dkr.ecr.ap-southeast-1.amazonaws.com
+    repository: postgresql
+    tag: 17.5.0-debian-12-r3
+  auth:
+    username: backstage
+    password: 9llmzdarjn
+  architecture: standalone
+serviceAccount:
+  create: true

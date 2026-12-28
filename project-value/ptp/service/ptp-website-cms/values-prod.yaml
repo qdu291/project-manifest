@@ -1,0 +1,47 @@
+serviceName: ptp-website-cms
+vaultEnvFromPaths:
+  - ptp/data/service/website-cms
+image:
+  repository: 495456316963.dkr.ecr.ap-southeast-7.amazonaws.com/ptp-prod-website-cms
+  tag: v1.1.0-hf-cicd
+
+podLabels:
+  metrics_scraping: "false"
+
+service:
+  enabled: true
+  type: ClusterIP
+  port: 3000
+  containerPort: 3000
+  targetPort: 3000
+  protocol: TCP
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+  rules:
+    - host: e-trace.doa.go.th
+      paths:
+        - path: /fe/cms
+          pathType: Prefix
+    - host: propass.doa.go.th
+      paths:
+        - path: /fe/cms
+          pathType: Prefix
+    - host: e-trace.bks.com
+      paths:
+        - path: /fe/cms
+          pathType: Prefix
+configmap:
+  enabled: false
+externalSecret:
+  enabled: false
+nodeSelector:
+  kubernetes.io/arch: "arm64"
+tolerations:
+- key: "architecture"
+  operator: "Equal"
+  value: "arm64"
+  effect: "NoSchedule"

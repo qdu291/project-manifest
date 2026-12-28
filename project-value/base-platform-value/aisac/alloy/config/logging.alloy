@@ -1,0 +1,162 @@
+discovery.relabel "pod_logs" {
+    targets = discovery.kubernetes.pods.targets
+
+    rule {
+        source_labels = ["__meta_kubernetes_namespace"]
+        action = "replace"
+        target_label = "namespace"
+    }
+
+    rule {
+        source_labels = ["__meta_kubernetes_pod_name"]
+        action = "replace"
+        target_label = "pod"
+    }
+
+    rule {
+        source_labels = ["__meta_kubernetes_pod_container_name"]
+        action = "replace"
+        target_label = "container"
+    }
+
+    rule {
+        source_labels = ["__meta_kubernetes_pod_label_app_kubernetes_io_name"]
+        action = "replace"
+        target_label = "app"
+    }
+
+    rule {
+        source_labels = ["__meta_kubernetes_namespace", "__meta_kubernetes_pod_container_name"]
+        action = "replace"
+        target_label = "job"
+        separator = "/"
+        replacement = "$1"
+    }
+
+    rule {
+        source_labels = ["__meta_kubernetes_pod_uid", "__meta_kubernetes_pod_container_name"]
+        action = "replace"
+        target_label = "__path__"
+        separator = "/"
+        replacement = "/var/log/pods/*$1/*.log"
+    }
+
+    rule {
+        source_labels = ["__meta_kubernetes_pod_container_id"]
+        action = "replace"
+        target_label = "container_runtime"
+        regex = "^(\\S+):\\/\\/.+$"
+        replacement = "$1"
+    }
+
+    rule {
+        source_labels = ["namespace"]
+        action = "keep"
+        regex = "sandbox|aisac|aidata|document-portal|karpenter|ingress-nginx.*"
+    }
+}
+
+loki.source.kubernetes "pods" {
+    targets    = discovery.relabel.pod_logs.output
+    forward_to = [loki.process.default.receiver]
+}
+
+loki.process "default" {
+    forward_to = [loki.write.loki.receiver]
+
+    stage.drop {
+        expression = "fargate.*"
+    }
+
+    stage.regex {
+        expression = "(?P<extracted_level>DEBUG|INFO|WARN|ERROR|FATAL|TRACE)"
+    }
+
+    stage.template {
+        source   = "level"
+        template = "{{ .extracted_level | ToLower }}"
+    }
+
+    stage.labels {
+        values = {
+            level = "level",
+        }
+    }
+
+    stage.regex {
+        expression = "(?P<temp_line>.*)"
+    }
+
+    stage.replace {
+        source     = "temp_line"
+        expression = "(\\x1b\\[[0-9;]*[a-zA-Z])"
+        replace    = ""
+    }
+
+    stage.regex {
+        source = "temp_line"
+        expression = "environment=(?P<environment>\\S+)"
+    }
+    stage.regex {
+        source = "temp_line"
+        expression = "client_ip=(?P<client_ip>\\S+)"
+    }
+    stage.regex {
+        source = "temp_line"
+        expression = "path=(?P<path>\\S+)"
+    }
+    stage.regex {
+        source = "temp_line"
+        expression = "query=(?P<query>\\S+)"
+    }
+    stage.regex {
+        source = "temp_line"
+        expression = "request_id=(?P<request_id>\\S+)"
+    }
+    stage.regex {
+        source = "temp_line"
+        expression = "trace_id=(?P<trace_id>\\S+)"
+    }
+    stage.regex {
+        source = "temp_line"
+        expression = "user_id=(?P<user_id>\\S+)"
+    }
+    stage.regex {
+        source = "temp_line"
+        expression = "version=(?P<version>\\S+)"
+    }
+
+    stage.regex {
+        source = "temp_line"
+        expression = "status_code=(?P<status_code>\\d+)"
+    }
+
+    stage.regex {
+        source = "temp_line"
+        expression = "user_agent=\"(?P<user_agent>[^\"]+)\""
+    }
+
+    stage.labels {
+        values = {
+            method      = "method",
+            status_code = "status_code",
+            service     = "service",
+            environment = "environment",
+        }
+    }
+
+    stage.structured_metadata {
+        values = {
+            client_ip   = "client_ip",
+            path        = "path",
+            query       = "query",
+            request_id  = "request_id",
+            trace_id    = "trace_id",
+            user_id     = "user_id",
+            user_agent  = "user_agent",
+            version     = "version",
+            status_code = "status_code",
+            environment = "environment",
+        }
+    }
+}

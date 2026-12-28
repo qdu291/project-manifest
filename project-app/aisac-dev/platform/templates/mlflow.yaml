@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-mlflow
+  namespace: argocd
+spec:
+  destination:
+    namespace: mlflow
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  sources:
+    - repoURL: https://community-charts.github.io/helm-charts
+      chart: mlflow
+      targetRevision: 1.6.2
+      helm:
+        releaseName: mlflow
+        valueFiles:
+          - $values/project-value/base-platform-value/aisac/mlflow/values.yaml
+          - $values/project-value/aisac/{{ $.Values.spec.destination.folder }}/mlflow/values-dev.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      ref: values
+  syncPolicy:
+    managedNamespaceMetadata:
+      labels:
+        sidecar-injector: enabled
+    {{- toYaml .Values.spec.syncPolicy | nindent 4 }}

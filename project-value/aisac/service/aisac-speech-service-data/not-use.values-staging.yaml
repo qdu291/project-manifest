@@ -1,0 +1,91 @@
+serviceName: aisac-speech-service-data
+
+vaultEnvFromPaths:
+  - aisac/data/common/service/aidata/speech-service
+
+image:
+  repository: 873579225208.dkr.ecr.ap-southeast-1.amazonaws.com/aisac-staging-aidata-speech-service-data
+  tag: "1120751"
+
+serviceAccount:
+  create: true
+  name: aisac-speech-service-data
+
+service:
+  port: 8001
+  containerPort: 8001
+  targetPort: 8001
+
+additionalPorts:
+- containerPort: 8000
+  name: http-only
+  protocol: TCP
+
+updateStrategy:
+  type: Recreate
+  rollingUpdate: null
+
+# ingress:
+#   enabled: true
+#   ingressClassName: nginx
+#   annotations:
+#     external-dns.alpha.kubernetes.io/exclude: 'true'
+#     nginx.ingress.kubernetes.io/proxy-body-size: 15m
+#     nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+#   rules:
+#     - host: speech.aisac-staging.vnsilicon.cloud
+#       paths:
+#         - path: /
+#           pathType: Prefix
+
+persistentVolumes:
+  - name: aisac-speech-service-data-models-pv
+    capacity: 5Gi
+    accessModes:
+      - ReadWriteMany
+    storageClassName: ""
+    claimRef:
+      namespace: aidata
+      name: aisac-speech-service-data-models-pvc
+    mountOptions:
+      - region ap-southeast-1
+      - prefix speech_service/model_checkpoints/
+    csi:
+      driver: s3.csi.aws.com
+      volumeHandle: aisac-speech-service-data-models-pv
+      volumeAttributes:
+        bucketName: aisac-staging-aidata-artifacts
+persistentVolumeClaims:
+  - name: aisac-speech-service-data-models-pvc
+    namespace: aidata
+    accessModes:
+      - ReadWriteMany
+    storageClassName: ""
+    resources:
+      requests:
+        storage: 5Gi
+    volumeName: aisac-speech-service-data-models-pv
+extraVolumes:
+  - name: model-checkpoints
+    persistentVolumeClaim:
+      claimName: aisac-speech-service-data-models-pvc
+extraVolumeMounts:
+  - name: model-checkpoints
+    mountPath: /app/model_checkpoints/
+    readOnly: false
+
+nodeSelector:
+  workload: gpu
+
+tolerations:
+  - key: "workload"
+    operator: "Equal"
+    effect: "NoSchedule"
+    value: "gpu"
+
+resources:
+  requests:
+    cpu: 500m
+    memory: 2Gi
+  limits:
+    nvidia.com/gpu: 1

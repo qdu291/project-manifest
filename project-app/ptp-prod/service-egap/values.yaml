@@ -1,0 +1,61 @@
+spec:
+  project: ptp-prod
+  destination:
+    server: https://15E4FACDA04D9C7A3928204F88E241F8.yl4.ap-southeast-7.eks.amazonaws.com
+    project: ptp-prod
+    folder: service-egap
+    namespace: egap
+  source:
+    repoURL: git@github.com:Vietnam-Silicon/project-manifest.git
+    branch: master
+    targetRevision: master
+project:
+  ptp-egap-prod:
+    ptp-egap-core-be:
+      enabled: true
+      autoSync: false
+    ptp-egap-directus:
+      enabled: true
+      autoSync: false
+    ptp-egap-gateway-be:
+      enabled: true
+      autoSync: false
+    ptp-egap-m-client:
+      enabled: true
+      autoSync: false
+    ptp-egap-s3-proxy:
+      enabled: true
+      autoSync: false
+    ptp-egap-lkagent-data:
+      enabled: true
+      autoSync: false
+    ptp-egap-dashboard:
+      enabled: true
+      autoSync: false
+    ptp-egap-gpass-website:
+      enabled: true
+      autoSync: false
+    ptp-egap-central-lab-be:
+      enabled: true
+      autoSync: false
+    ptp-egap-central-lab-fe:
+      enabled: false
+      autoSync: false
+    ptp-egap-line-central-lab:
+      enabled: false
+      autoSync: false
+    ptp-egap-community-backend:
+      enabled: true
+      autoSync: false
+    ptp-iam-auth:
+      enabled: true
+      autoSync: false
+    ptp-egap-media-comm-be:
+      enabled: true
+      autoSync: false
+    ptp-egap-marketplace-be:
+      enabled: true
+      autoSync: false
+    ptp-egap-green-passport-web:
+      enabled: true
+      autoSync: false

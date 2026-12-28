@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-nvdp
+  namespace: argocd
+spec:
+  destination:
+    namespace: kube-system
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  sources:
+    - repoURL: https://nvidia.github.io/k8s-device-plugin
+      chart: nvidia-device-plugin
+      targetRevision: 0.18.0
+      helm:
+        releaseName: nvdp
+        # valueFiles:
+          # - $values/project-value/base-platform-value/dip/nvdp/values.yaml
+          # - $values/project-value/dip/{{ .Values.spec.destination.folder }}/nvdp/values-dev.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      ref: values
+  syncPolicy:
+    {{- toYaml .Values.spec.syncPolicy | nindent 4 }}

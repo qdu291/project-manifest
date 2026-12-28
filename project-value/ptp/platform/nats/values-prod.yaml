@@ -1,0 +1,36 @@
+config:
+  monitor:
+    enabled: true
+  jetstream:
+    fileStore:
+      pvc:
+        size: 20Gi
+
+container:
+  env:
+    NATS_USERNAME:
+      valueFrom:
+        secretKeyRef:
+          name: nats-creds
+          key: username
+    NATS_PASSWORD:
+      valueFrom:
+        secretKeyRef:
+          name: nats-creds
+          key: password
+
+podDisruptionBudget:
+  enabled: false
+
+podTemplate:
+  merge:
+    spec:
+      nodeSelector:
+        topology.kubernetes.io/zone: "ap-southeast-7a"
+
+natsBox:
+  podTemplate:
+    merge:
+      spec:
+        nodeSelector:
+          topology.kubernetes.io/zone: "ap-southeast-7a"

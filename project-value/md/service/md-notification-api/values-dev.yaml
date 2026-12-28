@@ -1,0 +1,76 @@
+serviceName: md-notification-api
+vaultEnvFromPaths:
+  - "md/data/service/notification-api"
+  - "md/data/base/postgres-md-auth"
+  - "md/data/common/service/notification-api"
+image:
+  repository: 312983086047.dkr.ecr.ap-southeast-1.amazonaws.com/md-dev-notification-api
+  tag: "d634e33"
+configmap:
+  enabled: false
+externalSecret:
+  enabled: true
+  secrets:
+    - remoteRef:
+        key: "service/notification-api"
+        property: FCM_CREDENTIALS
+      secretKey: fcm-credentials.json
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: clustersecretstore-vault
+extraVolumes:
+  - name: fcm-credentials
+    secret:
+      secretName: md-notification-api
+extraVolumeMounts:
+  - name: fcm-credentials
+    mountPath: /tmp
+    readOnly: false
+cronjobs:
+  - name: md-notification-cronjob
+    enabled: true
+    image: curlimages/curl:latest
+    schedule: "* * * * *"
+    command:
+      - /bin/sh
+      - -c
+      - "curl -X POST http://md-notification-api:8080/jobs/schedule_trigger"
+    restartPolicy: OnFailure
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+# extraConfigmap:
+#   - name: md-notification-api-vault-template
+#     data:
+#       config.hcl: |
+#         vault {
+#           retry {
+#             backoff = "1s"
+#           }
+#         }
+#         auto_auth {
+#           method "kubernetes" {
+#             mount_path = "auth/md"
+#             config = {
+#               role = "md-app"
+#             }
+#           }
+#           sink "file" {
+#             config = {
+#               path = "/vault/.vault-token"
+#             }
+#           }
+#         }
+#         template {
+#           contents = <<EOH
+#             {{"{{-"}} with secret "md/data/service/notification-api" {{"}}"}}
+#             {{"{{"}} .Data.data.FCM_CREDENTIALS{{"}}"}}
+#             {{"{{"}} end {{"}}"}}
+#           EOH
+#           destination = "/vault/secrets/fcm-credentials.json"
+#         }
+resources:
+  requests:
+    cpu: 5m
+    memory: 32Mi

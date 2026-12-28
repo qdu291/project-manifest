@@ -1,0 +1,30 @@
+serviceName: aisac-multi-agents-tools
+vaultEnvFromPaths:
+  - aisac/data/sandbox/service/aidata/multi-agents-tools
+  - aisac/data/common/service/aidata/multi-agents-tools
+image:
+  repository: 873579225208.dkr.ecr.ap-southeast-1.amazonaws.com/aisac-staging-multi-agents-tools
+  tag: v0.4.0
+service:
+  port: 8000
+  containerPort: 8000
+  targetPort: 8000
+resources:
+  requests:
+    cpu: 100m
+    memory: 300Mi
+  limits:
+    cpu: 500m
+    memory: 1Gi
+tolerations:
+  - effect: NoSchedule
+    key: sandbox-aidata-ds
+    operator: Equal
+    value: "true"
+nodeSelector:
+  sandbox-aidata-ds: "true"
+  kubernetes.io/arch: amd64
+resources:
+  requests:
+    cpu: 10m
+    memory: 256Mi

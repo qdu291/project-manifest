@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-redpanda
+  namespace: argocd
+spec:
+  destination:
+    namespace: redpanda
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  sources:
+    - repoURL: https://charts.redpanda.com
+      chart: redpanda
+      targetRevision: 5.10.2
+      helm:
+        releaseName: redpanda
+        valueFiles:
+          - $values/project-value/base-platform-value/aisac/redpanda/values.yaml
+          - $values/project-value/aisac/{{ .Values.spec.destination.folder }}/redpanda/values-dev.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      ref: values
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      path: project-value/aisac/{{ .Values.spec.destination.folder }}/redpanda/templates-dev
+  syncPolicy:
+    managedNamespaceMetadata:
+      labels:
+        sidecar-injector: enabled
+    {{- toYaml .Values.spec.syncPolicy | nindent 4 }}

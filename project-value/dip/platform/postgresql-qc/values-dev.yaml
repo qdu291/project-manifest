@@ -1,0 +1,22 @@
+global:
+  security:
+    allowInsecureImages: true
+  postgresql:
+    auth:
+      postgresPassword: "n8n"
+      username: "n8n"
+      password: "n8n"
+      database: "n8n"
+image:
+  registry: 574205321059.dkr.ecr.ap-southeast-1.amazonaws.com
+  repository: postgresql
+  tag: 17.5.0-debian-12-r3
+
+primary:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+  
+  pdb:
+    create: false

@@ -1,0 +1,11 @@
+prometheus.exporter.postgres "ptp_postgres" {
+    data_source_names = ["postgresql://" + sys.env("POSTGRES_EXPORTER_USERNAME") + ":" + sys.env("POSTGRES_EXPORTER_PASSWORD") + "@" + sys.env("DB_HOST") + "/directus?sslmode=disable"]
+    autodiscovery {
+        enabled = false
+    }
+}
+
+prometheus.scrape "ptp_postgres" {
+    targets = prometheus.exporter.postgres.ptp_postgres.targets
+    forward_to = [prometheus.remote_write.mimir.receiver]
+}

@@ -1,0 +1,53 @@
+{{- if .Values.persistentVolumes }}
+{{- $ReleaseService := .Release.Service }}
+{{- range .Values.persistentVolumes }}
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: {{ .name | quote }}
+  labels:
+    app.kubernetes.io/name: {{ .name | quote }}
+    app.kubernetes.io/managed-by: {{ $ReleaseService | quote }}
+    {{- with .labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  {{- with .annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  capacity:
+    storage: {{ .capacity | quote }}
+  {{- if .volumeMode }}
+  volumeMode: {{ .volumeMode | quote }}
+  {{- end }}
+  accessModes:
+    {{- range .accessModes }}
+    - {{ . | quote }}
+    {{- end }}
+  {{- if .persistentVolumeReclaimPolicy }}
+  persistentVolumeReclaimPolicy: {{ .persistentVolumeReclaimPolicy | quote }}
+  {{- end }}
+  {{- if hasKey . "storageClassName" }}
+  storageClassName: {{ .storageClassName | quote }}
+  {{- end }}
+  {{- if .mountOptions }}
+  mountOptions:
+    {{- range .mountOptions }}
+    - {{ . }}
+    {{- end }}
+  {{- end }}
+  {{- if .claimRef }}
+  claimRef:
+    namespace: {{ .claimRef.namespace | quote }}
+    name: {{ .claimRef.name | quote }}
+  {{- end }}
+  {{- if .csi }}
+  csi:
+    driver: {{ .csi.driver | quote }}
+    volumeHandle: {{ .csi.volumeHandle | quote }}
+    volumeAttributes: {{- toYaml .csi.volumeAttributes | nindent 6 }}
+  {{- end }}
+{{- end }}
+{{- end }}

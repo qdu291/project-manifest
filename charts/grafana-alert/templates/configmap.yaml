@@ -1,0 +1,59 @@
+{{- range $alertGroup := .Values.alertGroups }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $alertGroup.name | lower | replace " " "-" | replace "(" "" | replace ")" "" }}
+  labels:
+    grafana_alert: "1"
+  annotations:
+data:
+  {{ $alertGroup.name | lower | replace " " "-" | replace "(" "" | replace ")" "" }}.yaml: |
+    apiVersion: 1
+    groups:
+      - orgId: {{ default (default 1 $.Values.global.orgId) $alertGroup.orgId }}
+        name: {{ $alertGroup.name }}
+        folder: {{ $alertGroup.folder }}
+        interval: {{ $alertGroup.interval | default "1m" }}
+        rules:
+        {{- range $alert := $alertGroup.alerts }}
+          {{- range $severity := $alert.severities }}
+          - uid: {{ $alert.uid }}-{{ $severity.level }}
+            title: {{ $alert.title }}{{ $severity.level | title }}
+            condition: A
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: {{ $.Values.global.timeRange.from | default 300 }}
+                  to: {{ $.Values.global.timeRange.to | default 0 }}
+                datasourceUid: {{ default $.Values.global.datasourceUid $alert.datasourceUid }}
+                model:
+                  expr: {{ $severity.expr }}
+                  instant: {{ $alert.instant | default true }}
+                  interval: {{ $alert.intervalQuery | default "" }}
+                  intervalMs: {{ $alert.intervalMs | default 60000 }}
+                  maxDataPoints: {{ $alert.maxDataPoints | default 1440 }}
+                  {{- if $alert.refId }}
+                  refId: {{ $alert.refId }}
+                  {{- end }}
+            noDataState: {{ $alert.noDataState | default "OK" }}
+            execErrState: {{ $alert.execErrState | default "Error" }}
+            {{- if $severity.for }}
+            for: {{ $severity.for }}
+            {{- else if $alert.for }}
+            for: {{ $alert.for }}
+            {{- end }}
+            annotations:
+              description: {{ $severity.description }}
+              runbook_url: {{ $.Values.global.runbookUrl | default "https://runbook_url.com" }}
+              summary: {{ $severity.summary | default $severity.description }}
+            labels:
+              alert_type: {{ $alert.alertType }}
+              severity: {{ $severity.level }}
+              {{- range $key, $value := $alert.extraLabels }}
+              {{ $key }}: {{ $value }}
+              {{- end }}
+            isPaused: {{ $alert.isPaused | default false }}
+          {{- end }}
+        {{- end }}
+{{- end }} 

@@ -1,0 +1,136 @@
+image:
+  repository: 873579225208.dkr.ecr.ap-southeast-1.amazonaws.com/ory
+  tag: v1.3.1
+  pullPolicy: IfNotPresent
+kratos:
+  config:
+    courier:
+      templates:
+        login_code:
+          valid:
+            sms:
+              body:
+                plaintext: "base64://WW91ciBsb2dpbiBjb2RlIGlzOiB7eyAuTG9naW5Db2RlIH19"
+            email:
+              body:
+                plaintext: "base64://WW91ciBsb2dpbiBjb2RlIGlzOiB7eyAuTG9naW5Db2RlIH19"
+        verification_code:
+          valid:
+            sms:
+              body:
+                plaintext: "base64://WW91ciB2ZXJpZmljYXRpb24gY29kZSBpczoge3sgLlZlcmlmaWNhdGlvbkNvZGUgfX0="
+            email:
+              body:
+                plaintext: "base64://WW91ciB2ZXJpZmljYXRpb24gY29kZSBpczoge3sgLlZlcmlmaWNhdGlvbkNvZGUgfX0="
+        recovery_code:
+          valid:
+            sms:
+              body:
+                plaintext: "base64://WW91ciByZWNvdmVyeSBjb2RlIGlzOiB7eyAuUmVjb3ZlcnlDb2RlIH19"
+            email:
+              body:
+                plaintext: "base64://WW91ciByZWNvdmVyeSBjb2RlIGlzOiB7eyAuUmVjb3ZlcnlDb2RlIH19"
+        registration_code:
+          valid:
+            email:
+              body:
+                plaintext: "base64://WW91ciByZWdpc3RyYXRpb24gY29kZSBpczoge3sgLlJlZ2lzdHJhdGlvbkNvZGUgfX0="
+      message_retries: 0
+      smtp:
+        connection_uri: smtp://localhost:2525
+      channels:
+        - id: sms
+          type: http
+          request_config:
+            url: http://aisac-auth-backend.sandbox:8000/internal/sms/send
+            method: POST
+            headers:
+              Content-Type: application/json
+            body: file:///etc/kratos/sms.jsonnet
+            auth:
+              type: basic_auth
+              config:
+                user: courier
+                password: courier
+
+  automigration:
+    enabled: true
+  identitySchemas:
+    "identity.default.schema.json": |
+      {
+        "$id": "https://aisac.local/schemas/identity.default.schema.json",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "title": "Default Identity Traits",
+        "type": "object",
+        "properties": {
+          "traits": {
+            "type": "object",
+            "properties": {
+              "phone": {
+                "type": "string",
+                "pattern": "^\\+?[1-9]\\d{1,14}$",
+                "description": "E.164 phone number (e.g., +84901234567)",
+                "ory.sh/kratos": {
+                  "credentials": {
+                    "code": {
+                      "identifier": true,
+                      "via": "sms"
+                    }
+                  }
+                }
+              }
+            },
+            "required": ["phone"]
+          }
+        }
+      }
+
+deployment:
+  nodeSelector:
+    sandbox: "true"
+  tolerations:
+    - key: "sandbox"
+      operator: "Equal"
+      value: "true"
+      effect: "NoSchedule"
+  extraEnv:
+    - name: DSN
+      value: vault:aisac/data/sandbox/platform/ory#DSN
+    - name: SECRETS_DEFAULT
+      value: vault:aisac/data/sandbox/platform/ory#SECRETS_DEFAULT
+    - name: SECRETS_COOKIE
+      value: vault:aisac/data/sandbox/platform/ory#SECRETS_COOKIE
+    - name: SECRETS_CIPHER
+      value: vault:aisac/data/sandbox/platform/ory#SECRETS_CIPHER
+    - name: SERVE_PUBLIC_PORT
+      value: "4433"
+    - name: SERVE_ADMIN_PORT
+      value: "4434"
+
+job:
+  nodeSelector:
+    sandbox: "true"
+  tolerations:
+    - key: "sandbox"
+      operator: "Equal"
+      value: "true"
+      effect: "NoSchedule"
+  podMetadata:
+    annotations:
+      vault.security.banzaicloud.io/vault-env-from-path: "aisac/data/sandbox/platform/ory"
+
+statefulSet:
+  nodeSelector:
+    sandbox: "true"
+  tolerations:
+    - key: "sandbox"
+      operator: "Equal"
+      value: "true"
+      effect: "NoSchedule"
+
+cronjob:
+  cleanup:
+    extraEnv:
+    - name: DSN
+      value: vault:aisac/data/sandbox/platform/ory#DSN
+

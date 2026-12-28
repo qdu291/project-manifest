@@ -1,0 +1,39 @@
+controller:
+  electionID: ingress-controller-leader
+  allowSnippetAnnotations: true
+    
+  service:
+    external:
+      enabled: false
+    externalTrafficPolicy: Cluster
+    internal:
+      annotations:
+        service.beta.kubernetes.io/aws-load-balancer-additional-resource-tags: AWSAccount=107597587604,AWSRegion=ap-southeast-1,ContactEmail=anh.diep@vnsilicon.net,CostCenter=VNS,Environment=dev,ManagedBy=DevOps,PMO=Anh Diep Yen - Jenny,ProjectName=AISAC,ProjectOwner=Pornthep Treechorvitaya - Dream
+        service.beta.kubernetes.io/aws-load-balancer-backend-protocol: tcp
+        service.beta.kubernetes.io/aws-load-balancer-cross-zone-load-balancing-enabled: "true"
+        service.beta.kubernetes.io/aws-load-balancer-nlb-target-type: ip
+        service.beta.kubernetes.io/aws-load-balancer-proxy-protocol-per-target-group: "80, 443"
+        service.beta.kubernetes.io/aws-load-balancer-scheme: internal
+        service.beta.kubernetes.io/aws-load-balancer-type: nlb-ip
+        service.beta.kubernetes.io/aws-load-balancer-ssl-cert: arn:aws:acm:ap-southeast-1:107597587604:certificate/067978a2-957d-4b48-9749-9c5d3c6375f5,arn:aws:acm:ap-southeast-1:107597587604:certificate/b28ca59f-7819-448c-b80d-f8809c5d2bd8
+        service.beta.kubernetes.io/aws-load-balancer-ssl-ports: "https"
+        service.beta.kubernetes.io/aws-load-balancer-name: aisac-private-ingress-nginx
+        service.beta.kubernetes.io/aws-load-balancer-security-groups: sg-0ad0a679de1e7ca37, sg-0a3f78d629ce68f82, sg-020e969d3cb042dcb
+        service.beta.kubernetes.io/aws-load-balancer-alpn-policy: HTTP2Preferred
+      enabled: true
+    type: LoadBalancer
+
+  ingressClass: nginx-private
+  ingressClassResource:
+    controllerValue: k8s.io/ingress-nginx-private
+    name: nginx-private
+
+  config:
+    use-proxy-protocol: "true"
+
+tcp:
+  "7687": "neo4j/neo4j:7687"
+  "7688": "neo4j-kg-search/neo4j-kg-search:7687"
+  "19530": "milvus/milvus:19530"
+  # grpc
+  "8001": "aidata/aisac-speech-service-data:8001"

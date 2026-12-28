@@ -1,0 +1,99 @@
+revisionHistoryLimit: 2
+serviceName: vns-techradar
+# vaultEnvFromPaths:
+#   - dip/data/service/vns-techradar
+serviceAccount:
+  create: true
+  # Must match the IRSA trust policy subject (sts:sub)
+  name: vns-techradar-sa
+  annotations:
+    # Must match the actual role_name created in devops/tf-skeleton for this env/region:
+    # "${stack_name}-${region}-vns-techradar-sa-role" => "dip-prod-ap-southeast-7-vns-techradar-sa-role"
+    eks.amazonaws.com/role-arn: arn:aws:iam::782483304189:role/dip-prod-ap-southeast-7-vns-techradar-sa-role
+podAnnotations:
+  reloader.staketer.com/auto: "true"
+extraVolumes:
+  - name: radar-files
+    emptyDir: {}
+extraVolumeMounts:
+  - name: radar-files
+    mountPath: /opt/build-your-own-radar/files
+    readOnly: false
+initContainers:
+  - name: fetch-radar-data
+    image: amazon/aws-cli:2.17.7   # or your standard awscli image
+    command: ["sh", "-c"]
+    args:
+      # Bucket name in devops/tf-skeleton is "${stack_name}-vns-techradar-bucket" => "dip-prod-vns-techradar-bucket"
+      - aws s3 cp s3://dip-prod-vns-techradar-bucket/vns-techradar.csv /opt/build-your-own-radar/files/vns-techradar.csv;
+    volumeMounts:
+      - name: radar-files
+        mountPath: /opt/build-your-own-radar/files
+replicaCount: 1
+image:
+  repository: 782483304189.dkr.ecr.ap-southeast-7.amazonaws.com/vns-techradar
+  tag: v1.1
+  pullPolicy: IfNotPresent
+service:
+  enabled: true
+  type: ClusterIP
+  port: 80
+  containerPort: 80
+  targetPort: 80
+  protocol: TCP
+scaledObject:
+  enabled: false
+  cooldownPeriod: 300
+  maxReplicaCount: 1
+  minReplicaCount: 1
+  pollingInterval: 60
+  behavior:
+    scaleDown:
+      policies:
+        - periodSeconds: 300
+          type: Pods
+          value: 1
+      stabilizationWindowSeconds: 300
+    scaleUp:
+      policies:
+        - periodSeconds: 60
+          type: Pods
+          value: 1
+      stabilizationWindowSeconds: 60
+  triggers:
+    - metadata:
+        value: "60"
+      metricType: Utilization
+      type: cpu
+    - metadata:
+        value: "60"
+      metricType: Utilization
+      type: memory
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/hostname: techradar.dip-prod.vnsilicon.cloud
+  rules:
+    - host: techradar.dip-prod.vnsilicon.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+extraIngress:
+  - name: vns-techradar-status
+    ingressClassName: nginx
+    annotations:
+      external-dns.alpha.kubernetes.io/hostname: techradar.vnsilicon.cloud
+      # Use permanent-redirect with an unencoded query string (no % characters) to satisfy webhook validation
+      nginx.ingress.kubernetes.io/permanent-redirect: "https://techradar.dip-prod.vnsilicon.cloud/?documentId=https://techradar.dip-prod.vnsilicon.cloud/files/vns-techradar.csv"
+    rules:
+      - host: techradar.vnsilicon.cloud
+        paths:
+          - path: /
+            pathType: ImplementationSpecific
+configmap:
+  enabled: true
+  data:
+    SERVER_NAMES: "techradar.dip-prod.vnsilicon.cloud"
+externalSecret:
+  enabled: false

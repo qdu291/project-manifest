@@ -1,0 +1,75 @@
+input:
+  label: ""
+  redpanda:
+    seed_brokers: 
+      - redpanda-0.redpanda.redpanda.svc.cluster.local:9093
+    client_id: benthos
+    tls:
+      enabled: false
+      skip_cert_verify: false
+      enable_renegotiation: false
+      client_certs: []
+    sasl:
+      - mechanism: SCRAM-SHA-512
+        password: ${REDPANDA_CDC_PASS}
+        username: superuser
+    topics: ["ptp-dev.public.event"]
+    consumer_group: dt-be-event-to-s3
+    regexp_topics: false
+    auto_replay_nacks: true
+
+pipeline:
+  processors:
+    - bloblang: |
+        let p = this.payload
+        root = {
+          "before":      $p.before.string(),
+          "after":       $p.after.string(),
+          "source":      $p.source.string(),
+          "transaction": $p.transaction.string(),
+          "op":          $p.op,
+          "ts_ms":       $p.ts_ms,
+          "ts_us":       $p.ts_us,
+          "ts_ns":       $p.ts_ns
+        }
+
+    - unarchive:
+        format: json_array
+
+output:
+  aws_s3:
+    bucket: ${BRONZE_BUCKET}
+    path: 'be/event/${!now().ts_strftime("%Y-%m-%d","Asia/Ho_Chi_Minh")}/${!counter()}-${!timestamp_unix_nano()}.parquet'
+    region: ${AWS_REGION}
+    content_type: application/x-parquet
+    batching:
+      count: 1000
+      period: 10s
+      processors:
+        - parquet_encode:
+            schema:
+              - name: "after"
+                type: UTF8
+                optional: true
+              - name: "before"
+                type: UTF8
+                optional: true
+              - name: "op"
+                type: UTF8
+                optional: true
+              - name: "source"
+                type: UTF8
+                optional: true
+              - name: "transaction"
+                type: UTF8
+                optional: true
+              - name: "ts_ms"
+                type: INT64
+                optional: true
+              - name: "ts_ns"
+                type: INT64
+                optional: true
+              - name: "ts_us"
+                type: INT64
+                optional: true
+            default_compression: zstd

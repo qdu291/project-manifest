@@ -1,0 +1,49 @@
+serviceName: ptp-notification-api
+vaultEnvFromPaths:
+  - ptp/data/service/notification-api
+  - ptp/data/common/service/notification-api
+  - ptp/data/base/mongodb/log
+  - ptp/data/base/mongodb/notification
+  - ptp/data/base/mongodb/template
+  - ptp/data/base/common
+  - ptp/data/base/postgres/master
+image:
+  repository: 235494779130.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-staging-notification-api
+  tag: v0.0.15-hf-arm
+# ingress:
+#   enabled: true
+#   ingressClassName: nginx
+#   annotations:
+#     external-dns.alpha.kubernetes.io/exclude: "true"
+#     nginx.ingress.kubernetes.io/rewrite-target: /$2
+#     nginx.ingress.kubernetes.io/use-regex: "true"
+#     nginx.ingress.kubernetes.io/proxy-body-size: 15m
+#   rules:
+#     - host: dt-staging.bks.com
+#       paths:
+#         - path: /api/notification(/|$)(.*)
+#           pathType: ImplementationSpecific
+extraIngress:
+  - name: ptp-notification-api-private
+    ingressClassName: nginx-private
+    annotations:
+      external-dns.alpha.kubernetes.io/hostname: notification-api.i.ptp-staging.io
+      nginx.ingress.kubernetes.io/proxy-body-size: 15m
+    rules:
+      - host: notification-api.i.ptp-staging.io
+        paths:
+          - path: /
+            pathType: Prefix
+configmap:
+  enabled: false
+externalSecret:
+  enabled: false
+nodeSelector:
+  kubernetes.io/arch: "arm64"
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 200m

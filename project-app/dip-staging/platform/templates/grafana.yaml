@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-grafana
+  namespace: argocd
+spec:
+  destination:
+    namespace: grafana
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  sources:
+    - repoURL: https://grafana.github.io/helm-charts
+      chart: grafana
+      targetRevision: 8.11.1
+      helm:
+        releaseName: grafana
+        valueFiles:
+          - $values/project-value/base-platform-value/dip/grafana/values.yaml
+          - $values/project-value/dip/{{ .Values.spec.destination.folder }}/grafana/values-staging.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      ref: values
+  syncPolicy:
+    {{- toYaml .Values.spec.syncPolicy | nindent 8 }}

@@ -1,0 +1,26 @@
+serviceName: aisac-intent-search-data
+vaultEnvFromPaths:
+  - aisac/data/sandbox/service/aidata/intent-search-data
+  - aisac/data/common/service/aidata/intent-search-data
+image:
+  repository: 873579225208.dkr.ecr.ap-southeast-1.amazonaws.com/aisac-staging-aidata-intent-search-data
+  tag: v1.0.4
+service:
+  enabled: true
+  type: ClusterIP
+  port: 8000
+  containerPort: 8000
+  targetPort: 8000
+  protocol: TCP
+resources:
+  requests:
+    cpu: 50m
+    memory: 1.2Gi
+tolerations:
+  - effect: NoSchedule
+    key: sandbox-aidata-ds
+    operator: Equal
+    value: "true"
+nodeSelector:
+  sandbox-aidata-ds: "true"
+  kubernetes.io/arch: amd64

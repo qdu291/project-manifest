@@ -1,0 +1,175 @@
+prometheus.exporter.cloudwatch "cloudwatch_ptp_postgres" {
+    sts_region = "ap-southeast-1"
+    discovery {
+        type    = "AWS/RDS"
+        regions = ["ap-southeast-1"]
+        metric {
+            name       = "CPUUtilization"
+            statistics = ["Average"]
+            period     = "5m"
+        }
+        metric {
+            name       = "ReadLatency"
+            statistics = ["Average"]
+            period     = "5m"
+        }
+        metric {
+            name       = "WriteLatency"
+            statistics = ["Average"]
+            period     = "5m"
+        }
+        metric {
+            name       = "DBLoad"
+            statistics = ["Average"]
+            period     = "5m"
+        }
+        metric {
+            name       = "FreeableMemory"
+            statistics = ["Average"]
+            period     = "5m"
+        }
+        metric {
+            name       = "ReplicaLag"
+            statistics = ["Average"]
+            period     = "5m"
+        }
+        metric {
+            name       = "FreeStorageSpace"
+            statistics = ["Average"]
+            period     = "5m"
+        }
+        metric {
+            name       = "DatabaseConnections"
+            statistics = ["Average"]
+            period     = "5m"
+        }
+        metric {
+            name       = "NetworkTransmitThroughput"
+            statistics = ["Average"]
+            period     = "5m"
+        }
+    }
+}
+
+prometheus.scrape "cloudwatch_ptp_postgres" {
+    targets = prometheus.exporter.cloudwatch.cloudwatch_ptp_postgres.targets
+    forward_to = [prometheus.remote_write.mimir.receiver]
+}
+
+prometheus.exporter.cloudwatch "cloudwatch_ptp_redis" {
+    sts_region = "ap-southeast-1"
+    discovery {
+        type    = "AWS/ElastiCache"
+        regions = ["ap-southeast-1"]
+
+        metric {
+            name       = "CPUUtilization"
+            statistics = ["Average"]
+            period     = "5m"
+        }
+        metric {
+            name       = "CurrConnections"
+            statistics = ["Average"]
+            period     = "5m"
+        }
+        metric {
+            name       = "FreeableMemory"
+            statistics = ["Average"]
+            period     = "5m"
+        }
+        metric {
+            name       = "CacheHitRate"
+            statistics = ["Average"]
+            period     = "5m"
+        }
+        metric {
+            name       = "CacheMisses"
+            statistics = ["Average"]
+            period     = "5m"
+        }
+        metric {
+            name       = "CacheMisses"
+            statistics = ["Average"]
+            period     = "5m"
+        }
+        metric {
+            name       = "DatabaseMemoryUsagePercentage"
+            statistics = ["Average"]
+            period     = "5m"
+        }
+        metric {
+            name       = "ReplicationLag"
+            statistics = ["Average"]
+            period     = "5m"
+        }
+    }
+}
+
+prometheus.scrape "cloudwatch_ptp_redis" {
+    targets = prometheus.exporter.cloudwatch.cloudwatch_ptp_redis.targets
+    forward_to = [prometheus.remote_write.mimir.receiver]
+}
+
+prometheus.exporter.cloudwatch "cloudwatch_ptp_alb" {
+    sts_region = "ap-southeast-1"
+    discovery {
+        type    = "AWS/ApplicationELB"
+        regions = ["ap-southeast-1"]
+
+        metric {
+            name       = "HTTPCode_Target_4XX_Count"
+            statistics = ["Sum"]
+            period     = "5m"
+        }
+        metric {
+            name       = "HTTPCode_Target_5XX_Count"
+            statistics = ["Sum"]
+            period     = "5m"
+        }
+        metric {
+            name      = "HTTPCode_ELB_4XX_Count"
+            statistics = ["Sum"]
+            period     = "5m"
+        }
+        metric {
+            name      = "HTTPCode_ELB_5XX_Count"
+            statistics = ["Sum"]
+            period     = "5m"
+        }
+        metric {
+            name       = "NewConnectionCount"
+            statistics = ["Sum"]
+            period     = "5m"
+        }
+        metric {
+            name       = "RejectedConnectionCount"
+            statistics = ["Sum"]
+            period     = "5m"
+        }
+        metric {
+            name       = "AnomalousHostCount"
+            statistics = ["Average"]
+            period     = "5m"
+        }
+        metric {
+            name       = "TargetConnectionErrorCount"
+            statistics = ["Sum"]
+            period     = "5m"
+        }
+    }
+}
+
+prometheus.scrape "cloudwatch_ptp_alb" {
+    targets = prometheus.exporter.cloudwatch.cloudwatch_ptp_alb.targets
+    forward_to = [prometheus.relabel.cloudwatch_ptp_alb.receiver]
+}
+
+prometheus.relabel "cloudwatch_ptp_alb" {
+    rule {
+        source_labels = ["dimension_AvailabilityZone"]
+        regex         = ".+"
+        action        = "drop"
+    }
+
+    forward_to = [prometheus.remote_write.mimir.receiver]
+}

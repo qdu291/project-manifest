@@ -1,0 +1,55 @@
+serviceName: ptp-egap-gpass-website
+vaultEnvFromPaths:
+  - ptp/data/service/egap/gpass-website
+image:
+  repository: 495456316963.dkr.ecr.ap-southeast-7.amazonaws.com/ptp-egap-prod-gpass-website
+  tag: v1.4.4-hf-arm
+
+podLabels:
+  metrics_scraping: "false"
+
+service:
+  enabled: true
+  type: ClusterIP
+  port: 3000
+  containerPort: 3000
+  targetPort: 3000
+  protocol: TCP
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+  rules:
+    - host: gpass.e-trace.bks.com
+      paths:
+        - path: /api/change-locale
+          pathType: Exact
+        - path: /
+          pathType: Prefix
+    - host: gpass.doa.go.th
+      paths:
+        - path: /api/change-locale
+          pathType: Exact
+        - path: /
+          pathType: Prefix
+    - host: gpass.bks.com
+      paths:
+        - path: /api/change-locale
+          pathType: Exact
+        - path: /
+          pathType: Prefix
+configmap:
+  enabled: false
+resources:
+  requests:
+    cpu: 30m
+    memory: 350Mi
+nodeSelector:
+  kubernetes.io/arch: "arm64"
+tolerations:
+  - key: "architecture"
+    operator: "Equal"
+    value: "arm64"
+    effect: "NoSchedule"

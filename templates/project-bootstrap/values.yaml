@@ -1,0 +1,4 @@
+vnsilicon-argocd:
+  spec:
+    project: []
+    application: []

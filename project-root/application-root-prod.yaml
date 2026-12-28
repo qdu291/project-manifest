@@ -1,0 +1,19 @@
+# kubectl apply -f application-root-prod.yaml on DIP prod cluster
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: application-root
+  namespace: argocd
+spec:
+  project: default
+  destination:
+    server: "https://kubernetes.default.svc"
+    namespace: argocd
+  source:
+    repoURL: git@github.com:Vietnam-Silicon/project-manifest.git
+    targetRevision: master
+    path: project-bootstrap/prod
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: false

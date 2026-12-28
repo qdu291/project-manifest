@@ -1,0 +1,52 @@
+# openssl rand -base64 64
+secretKeyBase: 6aNSnsK/WI2KFVRoRJwDIG+k+D3ENU9BvRgsH0SzYRSV1mZFRRlKcofIn7HRbYhzoWWPWWoCLiJ4DIjyqYlz+Q==
+# openssl rand -base64 32
+vaultKey: SAgw+3h/iLjLwH9eyieoaT+JzE35yox82QTze0bd2mc=
+
+nodeSelector:
+  platform: "true"
+
+tolerations:
+  - key: platform
+    operator: Equal
+    value: "true"
+    effect: NoSchedule
+
+service:
+  type: ClusterIP
+
+ingress:
+  enabled: true
+  ingressClassName: nginx-private
+  hostname: sequinstream.e-trace.bks.com
+
+image:
+  tag: v0.13.19
+  repository: sequin/sequin
+
+postgresql:
+  enabled: false
+
+externalDatabase:
+  host: postgres.i.ptp-prod.io
+  port: 5432
+  user: cdc_sequin
+  password: aS2bFf0iknSPA0BG
+  database: sequin
+
+redis:
+  enabled: false
+
+externalRedis:
+  host: redis.i.ptp-prod.io
+  port: 6379
+
+# resourcesPreset: "medium"
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 512Mi
+  limits:
+    cpu: 100m
+### existingConfigmap: sequinstream-cm

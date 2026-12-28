@@ -1,0 +1,50 @@
+{{ range $projectName, $applicationNames := .Values.project }}
+{{- range $applicationName, $applicationOption := $applicationNames }}
+{{- if $applicationOption.enabled }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: {{ $applicationName }}-sandbox-apps
+  namespace: argocd
+spec:
+  generators:
+    - list:
+        elements:
+          - applicationName: {{ $applicationName }}-sandbox
+  template:
+    metadata:
+      name: {{ $applicationName }}-sandbox
+      annotations:
+    spec:
+      project: {{ $.Values.spec.project }}
+      sources:
+        - repoURL: {{ $.Values.spec.source.repoURL }}
+          targetRevision: {{ $.Values.spec.source.targetRevision }}
+          path: charts/vnsilicon-service
+          helm:
+            valueFiles:
+              - $values/project-value/base-service-value/aisac/values-sandbox.yaml
+              - $values/project-value/aisac/{{ $.Values.spec.destination.folder }}/{{ $applicationName }}/values-sandbox.yaml
+        - repoURL: {{ $.Values.spec.source.repoURL }}
+          targetRevision: {{ $.Values.spec.source.targetRevision }}
+          ref: values
+      destination:
+        namespace: {{ $.Values.spec.destination.namespace }}
+        server: {{ $.Values.spec.destination.server }}
+      {{- if $applicationOption.autoSync }}
+      syncPolicy:
+        automated:
+          prune: false
+        syncOptions:
+          - CreateNamespace=true
+      {{- end }}
+      ignoreDifferences:
+      - group: apps
+        kind: Deployment
+        namespace: sandbox
+        jsonPointers:
+        - /spec/replicas
+{{- end }}
+{{- end }}
+{{- end }}

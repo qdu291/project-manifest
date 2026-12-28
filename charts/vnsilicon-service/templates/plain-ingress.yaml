@@ -1,0 +1,8 @@
+{{- if .Values.ingressYaml.enabled }}
+{{- $files := .Files }}
+{{- range .Values.ingressYaml.content}}
+---
+{{- . }}
+{{- end }}
+{{- end }}
+

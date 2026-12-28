@@ -1,0 +1,35 @@
+vnsilicon-argocd:
+  spec:
+    project:
+      - name: md-dev
+      - name: ptp-dev
+      - name: dip-dev
+    application:
+      - name: md-service-dev
+        project: md-dev
+        source:
+          path: project-app/md-dev/service
+      - name: md-platform-dev
+        project: md-dev
+        source:
+          path: project-app/md-dev/platform
+      - name: ptp-service-dev
+        project: ptp-dev
+        source:
+          path: project-app/ptp-dev/service
+      - name: ptp-platform-dev
+        project: ptp-dev
+        source:
+          path: project-app/ptp-dev/platform
+      - name: dip-platform-dev
+        project: dip-dev
+        source:
+          path: project-app/dip-dev/platform
+      - name: dip-service-dev
+        project: dip-dev
+        source:
+          path: project-app/dip-dev/service
+      - name: ptp-egap-service-dev
+        project: ptp-dev
+        source:
+          path: project-app/ptp-dev/service-egap

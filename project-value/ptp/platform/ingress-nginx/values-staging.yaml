@@ -1,0 +1,8 @@
+controller:
+  containerPort:
+    http: 80
+    https: 80
+  config:
+    allow-snippet-annotations: "true"
+    annotations-risk-level: Critical
+    use-forwarded-headers: true

@@ -1,0 +1,75 @@
+apiVersion: debezium.io/v1alpha1
+kind: DebeziumServer
+metadata:
+  name: debezium-postgres
+spec:
+  image: quay.io/debezium/server:nightly
+  quarkus:
+    config:
+      kubernetes-config.enabled: true
+      # kubernetes-config.secrets: postgresql-credentials
+  runtime:
+    api:
+      enabled: true
+  sink:
+    type: kafka
+    config:
+      producer.bootstrap.servers: redpanda-0.redpanda.redpanda.svc.cluster.local:9093
+      producer.key.serializer: org.apache.kafka.common.serialization.StringSerializer
+      producer.value.serializer: org.apache.kafka.common.serialization.StringSerializer
+      producer.security.protocol: SASL_PLAINTEXT
+      producer.sasl.mechanism: SCRAM-SHA-512
+      producer.sasl.jaas.config: org.apache.kafka.common.security.scram.ScramLoginModule required username=ptp_app password=NxKyE6unt4OMYenlBZlLq;
+      producer.max.request.size: 2097152
+  source:
+    class: io.debezium.connector.postgresql.PostgresConnector
+    offset:
+      memory: { }
+    schemaHistory:
+      memory: { }
+    config:
+      database.dbname: directus
+      database.hostname: postgres.i.ptp-dev.io
+      database.password: mzg0YVR!ynr_xgz5cgd
+      database.port: 5432
+      database.server.name: ptp-dev
+      database.user: cdc_debezium
+      plugin.name: pgoutput
+      table.include.list: public.event
+      topic.prefix: ptp-dev
+      # errors.log.enable: true
+      # errors.log.include.messages: true
+      # errors.max.retries: 3
+      # errors.retry.delay.max.ms: 500
+      # errors.retry.timeout.ms: 30000
+      # errors.tolerance: all
+      # heartbeat.interval.ms: 0
+      # include.query": "false"
+      # include.schema.changes": "true"
+      # key.converter: org.apache.kafka.connect.json.JsonConverter
+      # key.converter.schemas.enable: true
+      # max.batch.size: 2048
+      # max.queue.size: 16384
+      # poll.interval.ms: 1000
+      # schema.include.list: public
+      # snapshot.delay.ms: 0
+      # snapshot.fetch.size: 1024
+      # snapshot.locking.mode: none
+      # snapshot.mode: initial
+      # table.include.list: public.event
+      # tasks.max: 1
+      # topic.creation.cdc_group.include: public.*
+      # topic.creation.cdc_group.partitions: 1
+      # topic.creation.cdc_group.replication.factor: 1
+      # topic.creation.default.partitions: 1
+      # topic.creation.default.replication.factor: 1
+      # topic.creation.enable: true
+      # topic.creation.groups: cdc_group
+      # topic.prefix: event
+      # value.converter: org.apache.kafka.connect.json.JsonConverter
+      # value.converter.schemas.enable: true
+# CREATE ROLE "cdc_debezium" WITH LOGIN PASSWORD 'mzg0YVR!ynr_xgz5cgd';
+# GRANT rds_replication to cdc_debezium;
+# GRANT CREATE ON DATABASE directus TO cdc_debezium;
+# GRANT rds_superuser TO cdc_debezium;
+# GRANT SELECT ON ALL TABLES IN SCHEMA public to cdc_debezium;

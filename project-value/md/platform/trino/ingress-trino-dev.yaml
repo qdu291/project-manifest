@@ -1,0 +1,35 @@
+kind: Ingress
+apiVersion: networking.k8s.io/v1
+metadata:
+  name: trino-test
+  namespace: trino
+  annotations:
+    alb.ingress.kubernetes.io/backend-protocol: HTTP
+    alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:ap-southeast-1:312983086047:certificate/0a247729-7efb-42f8-99a1-f6960be7681c
+    alb.ingress.kubernetes.io/healthcheck-healthy-threshold-count: "2"
+    alb.ingress.kubernetes.io/healthcheck-interval-seconds: "5"
+    alb.ingress.kubernetes.io/healthcheck-path: /v1/info
+    alb.ingress.kubernetes.io/healthcheck-port: "8080"
+    alb.ingress.kubernetes.io/healthcheck-protocol: HTTP
+    alb.ingress.kubernetes.io/healthcheck-timeout-seconds: "3"
+    alb.ingress.kubernetes.io/healthcheck-unhealthy-threshold-count: "3"
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS": 443}]'
+    alb.ingress.kubernetes.io/load-balancer-attributes: deletion_protection.enabled=true,routing.http.preserve_host_header.enabled=true,idle_timeout.timeout_seconds=120
+    alb.ingress.kubernetes.io/load-balancer-name: trino-temp
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/security-groups: 'sg-0a9cb4f02044dfef3, sg-08eb74ee9f282489b, sg-0f7b9ad8e9e388a24, sg-0f19b8c2d52bf36e1'
+    alb.ingress.kubernetes.io/ssl-redirect: "443"
+    alb.ingress.kubernetes.io/target-type: "ip"
+spec:
+  rules:
+    - host: trino-test.md-dev.vnsilicon.cloud
+      http:
+        paths:
+          - pathType: Prefix
+            path: /
+            backend:
+              service:
+                name: trino
+                port:
+                  number: 8080
+  ingressClassName: alb

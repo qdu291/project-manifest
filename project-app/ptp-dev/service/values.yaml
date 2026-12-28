@@ -1,0 +1,88 @@
+spec:
+  project: ptp-dev
+  destination:
+    server: https://B7B4DFC4CAE9C9B05FDF70DFE775F68C.gr7.ap-southeast-1.eks.amazonaws.com
+    project: ptp-dev
+    folder: service
+    namespace: ptp
+  source:
+    repoURL: git@github.com:Vietnam-Silicon/project-manifest.git
+    branch: master
+    targetRevision: master
+project:
+  ptp-dev:
+    ptp-controller-be:
+      enabled: true
+      autoSync: true
+    ptp-core-publisher:
+      enabled: true
+      autoSync: true
+    ptp-dashboard-webapp:
+      enabled: true
+      autoSync: true
+    ptp-directus:
+      enabled: true
+      autoSync: true
+    ptp-edge-be:
+      enabled: true
+      autoSync: true
+    ptp-ephyto-be:
+      enabled: true
+      autoSync: true
+    ptp-ephyto-crawler:
+      enabled: true
+      autoSync: true
+    ptp-linebot-be:
+      enabled: true
+      autoSync: true
+    ptp-m-client-webapp:
+      enabled: true
+      autoSync: true
+    ptp-notification-api:
+      enabled: true
+      autoSync: true
+    ptp-notification-batcher:
+      enabled: true
+      autoSync: true
+    ptp-notification-sender:
+      enabled: true
+      autoSync: true
+    ptp-packaging-house-web:
+      enabled: true
+      autoSync: true
+    ptp-portal-fe:
+      enabled: true
+      autoSync: true
+    ptp-rule-engine-be:
+      enabled: true
+      autoSync: true
+    ptp-s3-proxy:
+      enabled: true
+      autoSync: true
+    ptp-worker-process-event-be:
+      enabled: true
+      autoSync: true
+    ptp-internal-fe:
+      enabled: true
+      autoSync: true
+    ptp-internal-be:
+      enabled: true
+      autoSync: true
+    ptp-linesupporter-backend:
+      enabled: true
+      autoSync: true
+    ptp-core-api:
+      enabled: true
+      autoSync: true
+    ptp-propass-website:
+      enabled: true
+      autoSync: true
+    ptp-mail-relay-backend:
+      enabled: true
+      autoSync: true
+    ptp-website-cms:
+      enabled: true
+      autoSync: true
+    # ptp-iam-auth:
+    #   enabled: true
+    #   autoSync: true

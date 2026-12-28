@@ -1,0 +1,40 @@
+serviceName: ptp-egap-central-lab-be
+vaultEnvFromPaths:
+  - ptp/data/service/egap/central-lab-be
+  - ptp/data/common/service/egap/central-lab-be
+  - ptp/data/base/egap
+  - ptp/data/base/postgres/egap
+  - ptp/data/base/common
+image:
+  repository: 235494779130.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-egap-staging-central-lab-be
+  tag: "v1.0.9"
+ingress:
+  ingressClassName: nginx-private
+  rules:
+    - host: central-lab-egap.i.ptp-staging.io
+      paths:
+        - path: /
+          pathType: Prefix
+
+configmap:
+  enabled: true
+  data:
+    DIRECTUS_TOKEN: vault:ptp/data/service/egap/directus#ADMIN_TOKEN
+externalSecret:
+  enabled: false
+# nodeSelector:
+#   Component: GPASS
+# tolerations:
+#   - key: app
+#     value: gpass
+#     effect: NoSchedule
+
+nodeSelector:
+  kubernetes.io/arch: "arm64"
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 256Mi
+  limits:
+    cpu: 100m

@@ -1,0 +1,37 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: public-ingress-nginx
+  namespace: ingress-nginx
+  annotations:
+    alb.ingress.kubernetes.io/load-balancer-name: ptp-prod-public-ingress-nginx
+    alb.ingress.kubernetes.io/group.name: ptp-prod-alb-public-group
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS": 443}]'
+    alb.ingress.kubernetes.io/ssl-redirect: '443'
+    alb.ingress.kubernetes.io/healthcheck-protocol: HTTP
+    alb.ingress.kubernetes.io/healthcheck-path: /healthz
+    alb.ingress.kubernetes.io/healthcheck-port: '10254'
+    alb.ingress.kubernetes.io/healthcheck-interval-seconds: '30'
+    alb.ingress.kubernetes.io/healthcheck-timeout-seconds: '5'
+    alb.ingress.kubernetes.io/healthcheck-healthy-threshold-count: '2'
+    alb.ingress.kubernetes.io/healthcheck-unhealthy-threshold-count: '3'
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/security-groups: sg-00f3171771898ef3a, sg-0de321edc9d9320e1, sg-0fe7adce0cb572de7, sg-0b0865c1bc1bc14d8
+    alb.ingress.kubernetes.io/load-balancer-attributes: 'deletion_protection.enabled=true,routing.http.preserve_host_header.enabled=true'
+    alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:ap-southeast-7:495456316963:certificate/433facbd-e3c1-4315-9ca1-d534f4fe50db, arn:aws:acm:ap-southeast-7:495456316963:certificate/ce6bd921-0171-4c6c-af9f-59f358d73d4c, arn:aws:acm:ap-southeast-7:495456316963:certificate/34f98344-e096-4334-9545-bece1d319f66, arn:aws:acm:ap-southeast-7:495456316963:certificate/abf45ed5-db92-4a8e-ac31-9d98aa764613, arn:aws:acm:ap-southeast-7:495456316963:certificate/7f91b385-54cf-4252-a416-6faeb058e468, arn:aws:acm:ap-southeast-7:495456316963:certificate/dde1b99f-149a-4f2c-9e7e-d19c72a33722, arn:aws:acm:ap-southeast-7:495456316963:certificate/e06340b3-25d8-430c-a068-1f910966f9dc
+    alb.ingress.kubernetes.io/backend-protocol: 'HTTP'
+    alb.ingress.kubernetes.io/tags: AWSAccount=495456316963,AWSRegion=ap-southeast-7,ContactEmail=giap.le@vnsilicon.net,CostCenter=VNS,Environment=prod,ManagedBy=DevOps,PMO=Giap Le - Kevin,ProjectName=PTP,ProjectOwner=Giap Le - Kevin
+    external-dns.alpha.kubernetes.io/hostname: sandbox.e-trace.bks.com, gpass.e-trace.bks.com, sandbox-gpass.e-trace.bks.com, gpass.bks.com, health-check-sandbox.e-trace.bks.com, health-check-sandbox-gpass.e-trace.bks.com, ory-oathkeeper-sandbox.e-trace.bks.com, market-sandbox.greenpassport.co
+spec:
+  ingressClassName: alb
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: ingress-nginx-controller
+                port:
+                  number: 80

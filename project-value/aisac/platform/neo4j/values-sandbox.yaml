@@ -1,0 +1,20 @@
+disableLookups: true
+neo4j:
+  name: "neo4j"
+  password: "${vault:aisac/data/sandbox/platform/aidata/neo4j#PASSWORD}"
+  edition: "community"
+  acceptLicenseAgreement: "no"
+
+podSpec:
+  nodeSelector:
+    sandbox: "true"
+    Component: "AIDATA"
+  tolerations:
+  - key: sandbox
+    operator: Equal
+    value: "true"
+    effect: NoSchedule
+  - key: app
+    operator: Equal
+    value: "aidata"
+    effect: NoSchedule

@@ -1,0 +1,6 @@
+node:
+  serviceAccount:
+    create: true
+    name: s3-csi-driver-sa
+    annotations:
+      eks.amazonaws.com/role-arn: "arn:aws:iam::312983086047:role/md-dev-ap-southeast-1-s3-csi-driver-role"

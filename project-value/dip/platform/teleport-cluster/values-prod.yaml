@@ -1,0 +1,18 @@
+clusterName: "teleport.dip-prod.vnsilicon.cloud"
+kubeClusterName: "dip-prod"
+aws:
+  region: "ap-southeast-7"
+  sessionRecordingBucket: "dip-prod-teleport-session-bucket"
+annotations:
+  serviceAccount:
+    eks.amazonaws.com/role-arn: "arn:aws:iam::782483304189:role/dip-prod-ap-southeast-7-teleport-role"
+  ingress:
+    external-dns.alpha.kubernetes.io/hostname: teleport.dip-prod.vnsilicon.cloud
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/backend-protocol: HTTPS
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/load-balancer-attributes: idle_timeout.timeout_seconds=350
+    alb.ingress.kubernetes.io/healthcheck-protocol: HTTPS
+    alb.ingress.kubernetes.io/success-codes: 200,301,302
+    alb.ingress.kubernetes.io/certificate-arn: "arn:aws:acm:ap-southeast-7:782483304189:certificate/a6bb7e04-629e-4a08-9cd7-07092b2124d9"
+    alb.ingress.kubernetes.io/inbound-cidrs: "210.245.10.76/32,58.186.37.180/32,43.209.50.228/32,43.210.104.228/32,43.209.128.200/32,43.209.183.166/32,43.210.166.214/32,43.209.92.54/32"

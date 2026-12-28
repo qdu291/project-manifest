@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: md-ory-vars
+  namespace: sandbox
+  annotations:
+    reloader.stakater.com/auto: "true"
+    vault.security.banzaicloud.io/vault-addr: "https://vault-internal.dip-staging.vnsilicon.cloud"
+    vault.security.banzaicloud.io/vault-role: md-k8s
+    vault.security.banzaicloud.io/vault-path: md
+data:
+  DSN: "vault:md/data/sandbox/platform/ory#DSN"
+  COURIER_SMTP_CONNECTION_URI: "vault:md/data/sandbox/platform/ory#COURIER_SMTP_CONNECTION_URI"
+  SECRETS_DEFAULT: "vault:md/data/sandbox/platform/ory#secretsDefault"
+  SECRETS_COOKIE: "vault:md/data/sandbox/platform/ory#secretsCookie"
+  SECRETS_CIPHER: "vault:md/data/sandbox/platform/ory#secretsCipher"

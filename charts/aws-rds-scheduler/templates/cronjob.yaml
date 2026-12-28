@@ -1,0 +1,153 @@
+{{- range .Values.rds.instances }}
+{{- if .enabled }}
+
+{{- if .shutdown.enabled }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "aws-rds-scheduler.fullname" $ }}-shutdown-{{ .name }}
+  namespace: {{ $.Values.namespace | default $.Release.Namespace }}
+  labels:
+    {{- include "aws-rds-scheduler.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: shutdown
+    rds-instance: {{ .name }}
+  {{- with $.Values.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  schedule: {{ .shutdown.schedule | quote }}
+  successfulJobsHistoryLimit: {{ $.Values.cronjob.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ $.Values.cronjob.failedJobsHistoryLimit }}
+  ttlSecondsAfterFinished: 30   # Delete job + pod 30s after it finishes
+  concurrencyPolicy: {{ $.Values.cronjob.concurrencyPolicy }}
+  jobTemplate:
+    spec:
+      backoffLimit: {{ $.Values.cronjob.backoffLimit }}
+      template:
+        metadata:
+          labels:
+            {{- include "aws-rds-scheduler.selectorLabels" $ | nindent 12 }}
+            app.kubernetes.io/component: shutdown
+            rds-instance: {{ .name }}
+        spec:
+          restartPolicy: {{ $.Values.cronjob.restartPolicy }}
+          serviceAccountName: {{ $.Values.serviceAccount.name }}
+          containers:
+          - name: aws-cli
+            image: "{{ $.Values.image.repository }}:{{ $.Values.image.tag }}"
+            imagePullPolicy: {{ $.Values.image.pullPolicy }}
+            command:
+            - /bin/sh
+            - -c
+            - |
+              echo "=========================================="
+              echo "RDS Shutdown Job"
+              echo "=========================================="
+              echo "Timestamp: $(date)"
+              echo "Instance: ${RDS_INSTANCE_ID}"
+              echo "Region: ${AWS_REGION}"
+              echo "=========================================="
+              
+              # Stop the RDS instance
+              echo "Stopping RDS instance..."
+              aws rds stop-db-instance \
+                --db-instance-identifier ${RDS_INSTANCE_ID} \
+                --region ${AWS_REGION}
+              
+              EXIT_CODE=$?
+              
+              if [ $EXIT_CODE -eq 0 ]; then
+                echo "✓ Successfully initiated shutdown for RDS instance: ${RDS_INSTANCE_ID}"
+                exit 0
+              else
+                echo "✗ Failed to stop RDS instance: ${RDS_INSTANCE_ID}"
+                echo "Exit code: $EXIT_CODE"
+                exit 1
+              fi
+            env:
+            - name: RDS_INSTANCE_ID
+              value: {{ .instanceId | quote }}
+            - name: AWS_REGION
+              value: {{ .region | quote }}
+            resources:
+              {{- toYaml $.Values.resources | nindent 14 }}
+{{- end }}
+
+{{- if .start.enabled }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "aws-rds-scheduler.fullname" $ }}-start-{{ .name }}
+  namespace: {{ $.Values.namespace | default $.Release.Namespace }}
+  labels:
+    {{- include "aws-rds-scheduler.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: start
+    rds-instance: {{ .name }}
+  {{- with $.Values.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  schedule: {{ .start.schedule | quote }}
+  successfulJobsHistoryLimit: {{ $.Values.cronjob.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ $.Values.cronjob.failedJobsHistoryLimit }}
+  concurrencyPolicy: {{ $.Values.cronjob.concurrencyPolicy }}
+  jobTemplate:
+    spec:
+      backoffLimit: {{ $.Values.cronjob.backoffLimit }}
+      template:
+        metadata:
+          labels:
+            {{- include "aws-rds-scheduler.selectorLabels" $ | nindent 12 }}
+            app.kubernetes.io/component: start
+            rds-instance: {{ .name }}
+        spec:
+          restartPolicy: {{ $.Values.cronjob.restartPolicy }}
+          serviceAccountName: {{ $.Values.serviceAccount.name }}
+          containers:
+          - name: aws-cli
+            image: "{{ $.Values.image.repository }}:{{ $.Values.image.tag }}"
+            imagePullPolicy: {{ $.Values.image.pullPolicy }}
+            command:
+            - /bin/sh
+            - -c
+            - |
+              echo "=========================================="
+              echo "RDS Start Job"
+              echo "=========================================="
+              echo "Timestamp: $(date)"
+              echo "Instance: ${RDS_INSTANCE_ID}"
+              echo "Region: ${AWS_REGION}"
+              echo "=========================================="
+              
+              # Start the RDS instance
+              echo "Starting RDS instance..."
+              aws rds start-db-instance \
+                --db-instance-identifier ${RDS_INSTANCE_ID} \
+                --region ${AWS_REGION}
+              
+              EXIT_CODE=$?
+              
+              if [ $EXIT_CODE -eq 0 ]; then
+                echo "✓ Successfully initiated start for RDS instance: ${RDS_INSTANCE_ID}"
+                exit 0
+              else
+                echo "✗ Failed to start RDS instance: ${RDS_INSTANCE_ID}"
+                echo "Exit code: $EXIT_CODE"
+                exit 1
+              fi
+            env:
+            - name: RDS_INSTANCE_ID
+              value: {{ .instanceId | quote }}
+            - name: AWS_REGION
+              value: {{ .region | quote }}
+            resources:
+              {{- toYaml $.Values.resources | nindent 14 }}
+{{- end }}
+
+{{- end }}
+{{- end }}
+

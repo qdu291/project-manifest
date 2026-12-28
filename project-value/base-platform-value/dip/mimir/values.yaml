@@ -1,0 +1,137 @@
+serviceAccount:
+  create: true
+  name: mimir-sa
+mimir:
+  structuredConfig:
+    memberlist:
+      cluster_label: "mimir"
+      cluster_label_verification_disabled: false
+    server:
+      log_level: info
+      grpc_server_max_recv_msg_size: 104857600
+      grpc_server_max_send_msg_size: 104857600
+      grpc_server_max_concurrent_streams: 1000
+    limits:
+      max_label_names_per_series: 120
+      max_global_series_per_user: 12000000
+      ingestion_burst_size: 200000
+      ingestion_rate: 150000
+      max_global_series_per_metric: 200000000
+      compactor_blocks_retention_period: 120h # 5 days retention
+      out_of_order_time_window: 2d
+    blocks_storage:
+      backend: s3
+      s3: 
+        endpoint: s3.ap-southeast-1.amazonaws.com
+        insecure: false
+    query_scheduler:
+      max_outstanding_requests_per_tenant: 100000
+    distributor:
+      ha_tracker:
+        enable_ha_tracker: true
+        kvstore:
+          store: memberlist
+    ingester:
+      ring:
+        replication_factor: 1
+    store_gateway:
+      sharding_ring:
+        replication_factor: 1
+    
+runtimeConfig:
+  ingester_limits: # limits that each ingester replica enforces
+    max_ingestion_rate: 20000000
+    max_series: 1500000
+    max_tenants: 1000
+    max_inflight_push_requests: 30000
+  distributor_limits: # limits that each distributor replica enforces
+    max_ingestion_rate: 20000000
+    max_inflight_push_requests: 30000
+    max_inflight_push_requests_bytes: 314572800
+
+ingester:
+  resources:
+    requests:
+      memory: 3Gi
+  persistentVolume:
+    size: 50Gi
+  topologySpreadConstraints: []
+  zoneAwareReplication:
+    enabled: false
+  nodeSelector:
+    karpenter.k8s.aws/instance-category: r
+  podDisruptionBudget: null
+
+distributor:
+  enabled: true
+  replicas: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+  podDisruptionBudget: null
+  topologySpreadConstraints: []
+
+minio:
+  enabled: false
+
+rollout_operator:
+  enabled: false
+
+ruler:
+  enabled: false
+  podDisruptionBudget: null
+  topologySpreadConstraints: []
+
+overrides_exporter:
+  enabled: false
+
+alertmanager:
+  enabled: false
+
+metadata-cache:
+  enabled: false
+
+results-cache:
+  enabled: false
+
+nginx:
+  enabled: true
+
+  ingress:
+    enabled: true
+    ingressClassName: nginx-private
+
+  basicAuth:
+    enabled: true
+    existingSecret: mimir-creds
+  podDisruptionBudget: null
+
+compactor:
+  podDisruptionBudget: null
+  topologySpreadConstraints: []
+  persistentVolume:
+    size: 20Gi
+
+querier:
+  replicas: 1
+  podDisruptionBudget: null
+  topologySpreadConstraints: []
+
+store_gateway:
+  persistentVolume:
+    size: 10Gi
+  topologySpreadConstraints: []
+  zoneAwareReplication:
+    enabled: false
+  podDisruptionBudget: null
+  topologySpreadConstraints: []
+
+query_frontend:
+  podDisruptionBudget: null
+  topologySpreadConstraints: []
+
+query_scheduler:
+  replicas: 1
+  podDisruptionBudget: null
+  topologySpreadConstraints: []

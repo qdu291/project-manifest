@@ -1,0 +1,28 @@
+serviceName: gotenberg
+image:
+  repository: docker.io/gotenberg/gotenberg
+  tag: 8.20
+  pullPolicy: IfNotPresent
+
+service:
+  enabled: true
+  port: 3000
+  containerPort: 3000
+  targetPort: 3000
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 128Mi
+
+command:
+  - "gotenberg"
+  - "--chromium-disable-javascript=true"
+  - "--chromium-auto-start=true"
+  - "--api-timeout=3600s"
+  - "--chromium-allow-list=file:///tmp/.*"
+  - "--libreoffice-auto-start=true"
+  - "--libreoffice-restart-after=100"
+  - "--libreoffice-start-timeout=60s"
+  - "--libreoffice-max-queue-size=50"
+  - "--log-level=info"

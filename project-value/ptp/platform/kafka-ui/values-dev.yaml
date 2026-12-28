@@ -1,0 +1,48 @@
+replicaCount: 1
+
+image:
+  registry: ghcr.io
+  repository: kafbat/kafka-ui
+  pullPolicy: IfNotPresent
+  tag: ""
+
+env:
+  - name: KAFKA_CLUSTERS_0_NAME
+    value: redpanda-cluster
+  - name: KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS
+    value: redpanda-0.redpanda.redpanda.svc.cluster.local:9093
+  - name: KAFKA_CLUSTERS_0_PROPERTIES_SECURITY_PROTOCOL
+    value: SASL_PLAINTEXT
+  - name: KAFKA_CLUSTERS_0_PROPERTIES_SASL_MECHANISM
+    value: SCRAM-SHA-512
+  - name: REDPANDA_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        key: password
+        name: redpanda-bootstrap-user
+  - name: KAFKA_CLUSTERS_0_PROPERTIES_SASL_JAAS_CONFIG
+    value: org.apache.kafka.common.security.scram.ScramLoginModule required username="superuser" password="$(REDPANDA_PASSWORD)";
+
+## @param resources Set Kafka-UI container requests and limits for different resources like CPU or memory (essential for production workloads)
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+
+service:
+  type: ClusterIP
+  port: 8080
+
+ingress:
+  enabled: true
+  ingressClassName: nginx-private
+  path: "/"
+  pathType: "Prefix"
+  host: kafka-ui.dt-dev.vnsilicon.cloud
+
+tolerations:
+  - key: platform
+    value: "true"
+    effect: NoSchedule
+nodeSelector:
+  platform: "true"

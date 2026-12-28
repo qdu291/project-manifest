@@ -1,0 +1,344 @@
+service:
+  courier:
+    enabled: true
+    port: 4434
+
+kratos:
+  config:
+    identity:
+      default_schema_id: md-dashboard
+      schemas:
+        # remove id: default when production
+        - id: default
+          url: file:///etc/config/identity.default.schema.json
+        - id: md-dashboard
+          url: file:///etc/config/identity.default.schema.json
+        - id: identity-v2
+          url: file:///etc/config/identity.schema.v2.json
+    selfservice:
+      default_browser_return_url: http://127.0.0.1:4455/
+      methods:
+        password:
+          enabled: true
+        profile:
+          enabled: true
+        totp:
+          config:
+            issuer: MD-Dashboard
+          enabled: true
+        code:
+          passwordless_enabled: true
+          enabled: true
+          # mfa_enabled: true enable mfa login
+          config:
+            lifespan: 15m
+      flows:
+        settings:
+          lifespan: 24h
+          required_aal: aal1
+          after:
+            password:
+              hooks:
+                - hook: revoke_active_sessions
+        verification:
+          enabled: true
+          lifespan: 15m
+          use: code
+        recovery:
+          enabled: true
+          lifespan: 15m
+          use: code
+          after:
+            hooks:
+              - hook: revoke_active_sessions
+    session:
+      lifespan: 24h
+      whoami:
+        # required_aal: aal1
+        required_aal: highest_available
+      cookie:
+        same_site: Strict
+    cookies:
+      same_site: Strict
+
+    courier:
+      templates:
+        verification_code:
+          valid:
+            email:
+              subject: "base64://WW91ciB2ZXJpZmljYXRpb24gY29kZSBmb3IgTUQgRGFzaGJvYXJk"
+              body:
+                html: "base64://PCFET0NUWVBFIGh0bWw+CjxodG1sPgo8aGVhZD4KICAgIDxtZXRhIGNoYXJzZXQ9InV0Zi04Ij4KICAgIDxtZXRhIG5hbWU9InZpZXdwb3J0IiBjb250ZW50PSJ3aWR0aD1kZXZpY2Utd2lkdGgsIGluaXRpYWwtc2NhbGU9MS4wIj4KICAgIDx0aXRsZT5FbWFpbCBWZXJpZmljYXRpb248L3RpdGxlPgogICAgPHN0eWxlPgogICAgICAgIGJvZHkgeyBmb250LWZhbWlseTogQXJpYWwsIHNhbnMtc2VyaWY7IGxpbmUtaGVpZ2h0OiAxLjY7IGNvbG9yOiAjMzMzOyBtYXgtd2lkdGg6IDYwMHB4OyBtYXJnaW46IDAgYXV0bzsgcGFkZGluZzogMjBweDsgfQogICAgICAgIC5oZWFkZXIgeyBiYWNrZ3JvdW5kLWNvbG9yOiAjZjhmOWZhOyBwYWRkaW5nOiAyMHB4OyB0ZXh0LWFsaWduOiBjZW50ZXI7IGJvcmRlci1yYWRpdXM6IDhweCA4cHggMCAwOyB9CiAgICAgICAgLmNvbnRlbnQgeyBiYWNrZ3JvdW5kLWNvbG9yOiAjZmZmZmZmOyBwYWRkaW5nOiAzMHB4OyBib3JkZXI6IDFweCBzb2xpZCAjZTllY2VmOyB9CiAgICAgICAgLmNvZGUgeyBiYWNrZ3JvdW5kLWNvbG9yOiAjZTNmMmZkOyBwYWRkaW5nOiAxNXB4OyBmb250LXNpemU6IDI0cHg7IGZvbnQtd2VpZ2h0OiBib2xkOyB0ZXh0LWFsaWduOiBjZW50ZXI7IGJvcmRlci1yYWRpdXM6IDRweDsgbWFyZ2luOiAyMHB4IDA7IGxldHRlci1zcGFjaW5nOiAycHg7IH0KICAgICAgICAuZm9vdGVyIHsgYmFja2dyb3VuZC1jb2xvcjogI2Y4ZjlmYTsgcGFkZGluZzogMTVweDsgdGV4dC1hbGlnbjogY2VudGVyOyBmb250LXNpemU6IDEycHg7IGNvbG9yOiAjNmM3NTdkOyBib3JkZXItcmFkaXVzOiAwIDAgOHB4IDhweDsgfQogICAgICAgIC53YXJuaW5nIHsgYmFja2dyb3VuZC1jb2xvcjogI2ZmZjNjZDsgYm9yZGVyOiAxcHggc29saWQgI2ZmZWFhNzsgcGFkZGluZzogMTBweDsgYm9yZGVyLXJhZGl1czogNHB4OyBtYXJnaW46IDE1cHggMDsgfQogICAgPC9zdHlsZT4KPC9oZWFkPgo8Ym9keT4KICAgIDxkaXYgY2xhc3M9ImhlYWRlciI+CiAgICAgICAgPGgxIHN0eWxlPSJtYXJnaW46IDA7IGNvbG9yOiAjNDk1MDU3OyI+TUQgRGFzaGJvYXJkPC9oMT4KICAgICAgICA8cCBzdHlsZT0ibWFyZ2luOiA1cHggMCAwIDA7IGNvbG9yOiAjNmM3NTdkOyI+RW1haWwgVmVyaWZpY2F0aW9uPC9wPgogICAgPC9kaXY+CiAgICA8ZGl2IGNsYXNzPSJjb250ZW50Ij4KICAgICAgICA8aDI+SGVsbG8hPC9oMj4KICAgICAgICA8cD5Zb3VyIHZlcmlmaWNhdGlvbiBjb2RlIGlzOjwvcD4KICAgICAgICA8ZGl2IGNsYXNzPSJjb2RlIj57eyAuVmVyaWZpY2F0aW9uQ29kZSB9fTwvZGl2PgogICAgICAgIDxkaXYgY2xhc3M9Indhcm5pbmciPgogICAgICAgICAgICA8c3Ryb25nPuKPsCBUaGlzIGNvZGUgd2lsbCBleHBpcmUgaW4gNSBtaW51dGVzLjwvc3Ryb25nPgogICAgICAgIDwvZGl2PgogICAgICAgIDxwPklmIHlvdSBkaWQgbm90IHJlcXVlc3QgdGhpcyB2ZXJpZmljYXRpb24sIHBsZWFzZSBpZ25vcmUgdGhpcyBlbWFpbC48L3A+CiAgICAgICAgPHA+QmVzdCByZWdhcmRzLDxicj5NRCBEYXNoYm9hcmQgVGVhbTwvcD4KICAgIDwvZGl2PgogICAgPGRpdiBjbGFzcz0iZm9vdGVyIj4KICAgICAgICA8cD5UaGlzIGlzIGFuIGF1dG9tYXRlZCBtZXNzYWdlLiBQbGVhc2UgZG8gbm90IHJlcGx5IHRvIHRoaXMgZW1haWwuPC9wPgogICAgPC9kaXY+CjwvYm9keT4KPC9odG1sPg=="
+        login_code:
+          valid:
+            email:
+              subject: "base64://WW91ciBsb2dpbiBjb2RlIGZvciBNRCBEYXNoYm9hcmQ="
+              body:
+                html: "base64://PCFET0NUWVBFIGh0bWw+CjxodG1sPgo8aGVhZD4KICAgIDxtZXRhIGNoYXJzZXQ9InV0Zi04Ij4KICAgIDxtZXRhIG5hbWU9InZpZXdwb3J0IiBjb250ZW50PSJ3aWR0aD1kZXZpY2Utd2lkdGgsIGluaXRpYWwtc2NhbGU9MS4wIj4KICAgIDx0aXRsZT5Mb2dpbiBDb2RlPC90aXRsZT4KICAgIDxzdHlsZT4KICAgICAgICBib2R5IHsgZm9udC1mYW1pbHk6IEFyaWFsLCBzYW5zLXNlcmlmOyBsaW5lLWhlaWdodDogMS42OyBjb2xvcjogIzMzMzsgbWF4LXdpZHRoOiA2MDBweDsgbWFyZ2luOiAwIGF1dG87IHBhZGRpbmc6IDIwcHg7IH0KICAgICAgICAuaGVhZGVyIHsgYmFja2dyb3VuZC1jb2xvcjogI2Y4ZjlmYTsgcGFkZGluZzogMjBweDsgdGV4dC1hbGlnbjogY2VudGVyOyBib3JkZXItcmFkaXVzOiA4cHggOHB4IDAgMDsgfQogICAgICAgIC5jb250ZW50IHsgYmFja2dyb3VuZC1jb2xvcjogI2ZmZmZmZjsgcGFkZGluZzogMzBweDsgYm9yZGVyOiAxcHggc29saWQgI2U5ZWNlZjsgfQogICAgICAgIC5jb2RlIHsgYmFja2dyb3VuZC1jb2xvcjogI2Q0ZWRkYTsgcGFkZGluZzogMTVweDsgZm9udC1zaXplOiAyNHB4OyBmb250LXdlaWdodDogYm9sZDsgdGV4dC1hbGlnbjogY2VudGVyOyBib3JkZXItcmFkaXVzOiA0cHg7IG1hcmdpbjogMjBweCAwOyBsZXR0ZXItc3BhY2luZzogMnB4OyB9CiAgICAgICAgLmZvb3RlciB7IGJhY2tncm91bmQtY29sb3I6ICNmOGY5ZmE7IHBhZGRpbmc6IDE1cHg7IHRleHQtYWxpZ246IGNlbnRlcjsgZm9udC1zaXplOiAxMnB4OyBjb2xvcjogIzZjNzU3ZDsgYm9yZGVyLXJhZGl1czogMCAwIDhweCA4cHg7IH0KICAgICAgICAud2FybmluZyB7IGJhY2tncm91bmQtY29sb3I6ICNmZmYzY2Q7IGJvcmRlcjogMXB4IHNvbGlkICNmZmVhYTc7IHBhZGRpbmc6IDEwcHg7IGJvcmRlci1yYWRpdXM6IDRweDsgbWFyZ2luOiAxNXB4IDA7IH0KICAgIDwvc3R5bGU+CjwvaGVhZD4KPGJvZHk+CiAgICA8ZGl2IGNsYXNzPSJoZWFkZXIiPgogICAgICAgIDxoMSBzdHlsZT0ibWFyZ2luOiAwOyBjb2xvcjogIzQ5NTA1NzsiPk1EIERhc2hib2FyZDwvaDE+CiAgICAgICAgPHAgc3R5bGU9Im1hcmdpbjogNXB4IDAgMCAwOyBjb2xvcjogIzZjNzU3ZDsiPkxvZ2luIENvZGU8L3A+CiAgICA8L2Rpdj4KICAgIDxkaXYgY2xhc3M9ImNvbnRlbnQiPgogICAgICAgIDxoMj5IZWxsbyE8L2gyPgogICAgICAgIDxwPllvdXIgbG9naW4gY29kZSBpczo8L3A+CiAgICAgICAgPGRpdiBjbGFzcz0iY29kZSI+e3sgLkxvZ2luQ29kZSB9fTwvZGl2PgogICAgICAgIDxkaXYgY2xhc3M9Indhcm5pbmciPgogICAgICAgICAgICA8c3Ryb25nPuKPsCBUaGlzIGNvZGUgd2lsbCBleHBpcmUgaW4gNSBtaW51dGVzLjwvc3Ryb25nPgogICAgICAgIDwvZGl2PgogICAgICAgIDxwPklmIHlvdSBkaWQgbm90IHJlcXVlc3QgdGhpcyBsb2dpbiwgcGxlYXNlIGlnbm9yZSB0aGlzIGVtYWlsLjwvcD4KICAgICAgICA8cD5CZXN0IHJlZ2FyZHMsPGJyPk1EIERhc2hib2FyZCBUZWFtPC9wPgogICAgPC9kaXY+CiAgICA8ZGl2IGNsYXNzPSJmb290ZXIiPgogICAgICAgIDxwPlRoaXMgaXMgYW4gYXV0b21hdGVkIG1lc3NhZ2UuIFBsZWFzZSBkbyBub3QgcmVwbHkgdG8gdGhpcyBlbWFpbC48L3A+CiAgICA8L2Rpdj4KPC9ib2R5Pgo8L2h0bWw+"
+        recovery_code:
+          valid:
+            email:
+              subject: "base64://UGFzc3dvcmQgcmVjb3ZlcnkgY29kZSBmb3IgTUQgRGFzaGJvYXJk"
+              body:
+                html: "base64://PCFET0NUWVBFIGh0bWw+CjxodG1sPgo8aGVhZD4KICAgIDxtZXRhIGNoYXJzZXQ9InV0Zi04Ij4KICAgIDxtZXRhIG5hbWU9InZpZXdwb3J0IiBjb250ZW50PSJ3aWR0aD1kZXZpY2Utd2lkdGgsIGluaXRpYWwtc2NhbGU9MS4wIj4KICAgIDx0aXRsZT5QYXNzd29yZCBSZWNvdmVyeTwvdGl0bGU+CiAgICA8c3R5bGU+CiAgICAgICAgYm9keSB7IGZvbnQtZmFtaWx5OiBBcmlhbCwgc2Fucy1zZXJpZjsgbGluZS1oZWlnaHQ6IDEuNjsgY29sb3I6ICMzMzM7IG1heC13aWR0aDogNjAwcHg7IG1hcmdpbjogMCBhdXRvOyBwYWRkaW5nOiAyMHB4OyB9CiAgICAgICAgLmhlYWRlciB7IGJhY2tncm91bmQtY29sb3I6ICNmOGY5ZmE7IHBhZGRpbmc6IDIwcHg7IHRleHQtYWxpZ246IGNlbnRlcjsgYm9yZGVyLXJhZGl1czogOHB4IDhweCAwIDA7IH0KICAgICAgICAuY29udGVudCB7IGJhY2tncm91bmQtY29sb3I6ICNmZmZmZmY7IHBhZGRpbmc6IDMwcHg7IGJvcmRlcjogMXB4IHNvbGlkICNlOWVjZWY7IH0KICAgICAgICAuY29kZSB7IGJhY2tncm91bmQtY29sb3I6ICNmOGQ3ZGE7IHBhZGRpbmc6IDE1cHg7IGZvbnQtc2l6ZTogMjRweDsgZm9udC13ZWlnaHQ6IGJvbGQ7IHRleHQtYWxpZ246IGNlbnRlcjsgYm9yZGVyLXJhZGl1czogNHB4OyBtYXJnaW46IDIwcHggMDsgbGV0dGVyLXNwYWNpbmc6IDJweDsgfQogICAgICAgIC5mb290ZXIgeyBiYWNrZ3JvdW5kLWNvbG9yOiAjZjhmOWZhOyBwYWRkaW5nOiAxNXB4OyB0ZXh0LWFsaWduOiBjZW50ZXI7IGZvbnQtc2l6ZTogMTJweDsgY29sb3I6ICM2Yzc1N2Q7IGJvcmRlci1yYWRpdXM6IDAgMCA4cHggOHB4OyB9CiAgICAgICAgLndhcm5pbmcgeyBiYWNrZ3JvdW5kLWNvbG9yOiAjZmZmM2NkOyBib3JkZXI6IDFweCBzb2xpZCAjZmZlYWE3OyBwYWRkaW5nOiAxMHB4OyBib3JkZXItcmFkaXVzOiA0cHg7IG1hcmdpbjogMTVweCAwOyB9CiAgICA8L3N0eWxlPgo8L2hlYWQ+Cjxib2R5PgogICAgPGRpdiBjbGFzcz0iaGVhZGVyIj4KICAgICAgICA8aDEgc3R5bGU9Im1hcmdpbjogMDsgY29sb3I6ICM0OTUwNTc7Ij5NRCBEYXNoYm9hcmQ8L2gxPgogICAgICAgIDxwIHN0eWxlPSJtYXJnaW46IDVweCAwIDAgMDsgY29sb3I6ICM2Yzc1N2Q7Ij5QYXNzd29yZCBSZWNvdmVyeTwvcD4KICAgIDwvZGl2PgogICAgPGRpdiBjbGFzcz0iY29udGVudCI+CiAgICAgICAgPGgyPkhlbGxvITwvaDI+CiAgICAgICAgPHA+WW91ciBwYXNzd29yZCByZWNvdmVyeSBjb2RlIGlzOjwvcD4KICAgICAgICA8ZGl2IGNsYXNzPSJjb2RlIj57eyAuUmVjb3ZlcnlDb2RlIH19PC9kaXY+CiAgICAgICAgPGRpdiBjbGFzcz0id2FybmluZyI+CiAgICAgICAgICAgIDxzdHJvbmc+4o+wIFRoaXMgY29kZSB3aWxsIGV4cGlyZSBpbiA1IG1pbnV0ZXMuPC9zdHJvbmc+CiAgICAgICAgPC9kaXY+CiAgICAgICAgPHA+SWYgeW91IGRpZCBub3QgcmVxdWVzdCBwYXNzd29yZCByZWNvdmVyeSwgcGxlYXNlIGlnbm9yZSB0aGlzIGVtYWlsLjwvcD4KICAgICAgICA8cD5CZXN0IHJlZ2FyZHMsPGJyPk1EIERhc2hib2FyZCBUZWFtPC9wPgogICAgPC9kaXY+CiAgICA8ZGl2IGNsYXNzPSJmb290ZXIiPgogICAgICAgIDxwPlRoaXMgaXMgYW4gYXV0b21hdGVkIG1lc3NhZ2UuIFBsZWFzZSBkbyBub3QgcmVwbHkgdG8gdGhpcyBlbWFpbC48L3A+CiAgICA8L2Rpdj4KPC9ib2R5Pgo8L2h0bWw+"
+
+    log:
+      level: debug
+      format: json
+      leak_sensitive_values: true
+
+  identitySchemas:
+    "identity.default.schema.json": |
+      {
+        "$id": "kratos/email-password/identity.schema.json",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "title": "Person",
+        "type": "object",
+        "properties": {
+          "traits": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string",
+                "format": "email",
+                "title": "E-Mail",
+                "minLength": 8,
+                "maxLength": 50, 
+                "ory.sh/kratos": {
+                  "credentials": {
+                    "password": {
+                      "identifier": false
+                    },
+                    "code": {
+                      "identifier": true,
+                      "via": "email"
+                    }
+                  },
+                  "verification": {
+                    "via": "email"
+                  },
+                  "recovery": {
+                    "via": "email"
+                  }
+                }
+              },
+              "username": {
+                "type": "string",
+                "format": "username",
+                "title": "User name",
+                "pattern": "^[a-zA-Z0-9][a-zA-Z0-9@_.-]{7,49}$",
+                "minLength": 8,
+                "maxLength": 50,
+                "ory.sh/kratos": {
+                  "credentials": {
+                    "password": {
+                      "identifier": true
+                    },
+                    "totp": {
+                      "account_name": true
+                    }
+                  }
+                }
+              },
+              "line": {
+                "type": "object",
+                "format": "line",
+                "title": "line",
+                "ory.sh/kratos": {
+                  "credentials": {
+                    "password": {
+                      "identifier": false
+                    }
+                  }
+                }
+              }
+            },
+            "required": ["username"],
+            "additionalProperties": false
+          }
+        }
+      }
+    "identity.schema.v2.json": |
+      {
+        "$id": "kratos/email-password/identity.schema.v2.json",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "title": "Person",
+        "type": "object",
+        "properties": {
+          "traits": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string",
+                "format": "email",
+                "title": "E-Mail",
+                "minLength": 3,
+                "ory.sh/kratos": {
+                  "credentials": {
+                    "password": {
+                      "identifier": true
+                    }
+                  }
+                }
+              },
+              "phone_number": {
+                "type": "string",
+                "title": "Phone number"
+              },
+              "name": {
+                "type": "object",
+                "properties": {
+                  "first": {
+                    "title": "First name",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "last": {
+                    "title": "Last name",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": ["first", "last"]
+              }
+            },
+            "required": [
+              "email", "name"
+            ],
+            "additionalProperties": true
+          }
+        }
+      }
+
+secret:
+  enabled: false
+  nameOverride: "md-ory-secrets"
+
+deployment:
+  extraEnv:
+    - name: DSN
+      value: vault:md/data/platform/ory#DSN
+    - name: COURIER_SMTP_CONNECTION_URI
+      value: vault:md/data/platform/ory#COURIER_SMTP_CONNECTION_URI
+    - name: SECRETS_DEFAULT
+      value: vault:md/data/platform/ory#secretsDefault
+    - name: SECRETS_COOKIE
+      value: vault:md/data/platform/ory#secretsCookie
+    - name: SECRETS_CIPHER
+      value: vault:md/data/platform/ory#secretsCipher
+    - name: IDENTITY
+      value: vault:md/data/platform/ory#KRATOS_IDENTITY
+    - name: SERVE
+      value: vault:md/data/platform/ory#KRATOS_SERVE
+    - name: SELFSERVICE
+      value: vault:md/data/platform/ory#KRATOS_SELFSERVICE
+    - name: COOKIES
+      value: vault:md/data/platform/ory#KRATOS_COOKIES
+    - name: SESSION_COOKIE
+      value: vault:md/data/platform/ory#KRATOS_SESSION_COOKIE
+  extraVolumes:
+    - name: kratos-user-recon-payload
+      configMap:
+        name: kratos-user-recon-payload
+  extraVolumeMounts:
+    - name: kratos-user-recon-payload
+      mountPath: /etc/custom/config
+      readOnly: true
+  automountServiceAccountToken: "true"
+
+statefulSet:
+  extraEnv:
+    - name: DSN
+      valueFrom:
+        configMapKeyRef:
+          name: md-ory-vars
+          key: DSN
+    - name: COURIER_SMTP_CONNECTION_URI
+      valueFrom:
+        configMapKeyRef:
+          name: md-ory-vars
+          key: COURIER_SMTP_CONNECTION_URI
+    - name: SECRETS_DEFAULT
+      valueFrom:
+        configMapKeyRef:
+          name: md-ory-vars
+          key: SECRETS_DEFAULT
+    - name: SECRETS_COOKIE
+      valueFrom:
+        configMapKeyRef:
+          name: md-ory-vars
+          key: SECRETS_COOKIE
+    - name: SECRETS_CIPHER
+      valueFrom:
+        configMapKeyRef:
+          name: md-ory-vars
+          key: SECRETS_CIPHER
+  extraVolumes:
+    - name: kratos-user-recon-payload
+      configMap:
+        name: kratos-user-recon-payload
+    # - name: vault-token-volume
+    #   emptyDir: {}
+    - name: kube-api-access
+      projected:
+        defaultMode: 420
+        sources:
+        - serviceAccountToken:
+            expirationSeconds: 3607
+            path: token
+        - configMap:
+            items:
+            - key: ca.crt
+              path: ca.crt
+            name: kube-root-ca.crt
+        - downwardAPI:
+            items:
+            - fieldRef:
+                apiVersion: v1
+                fieldPath: metadata.namespace
+              path: namespace
+  extraVolumeMounts:
+    - name: kratos-user-recon-payload
+      mountPath: /etc/custom/config
+      readOnly: true
+    # - name: vault-token-volume
+    #   mountPath: /vault/token
+    #   readOnly: false
+    - name: kube-api-access
+      mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      readOnly: true
+job:
+  podMetadata:
+    annotations:
+      vault.security.banzaicloud.io/vault-env-from-path: "md/data/platform/ory"
+      
+  extraEnv:
+    - name: DSN
+      valueFrom:
+        configMapKeyRef:
+          name: md-ory-vars
+          key: DSN
+  extraVolumes:
+    - name: kratos-user-recon-payload
+      configMap:
+        name: kratos-user-recon-payload
+    - name: vault-token-volume
+      emptyDir: {}
+  extraVolumeMounts:
+    - name: kratos-user-recon-payload
+      mountPath: /etc/custom/config
+      readOnly: true
+    - name: vault-token-volume
+      mountPath: /vault/token
+      readOnly: false
+
+  automountServiceAccountToken: "true"
+
+cronjob:
+  cleanup:
+    extraEnv:
+    - name: DSN
+      valueFrom:
+        configMapKeyRef:
+          name: md-ory-vars
+          key: DSN

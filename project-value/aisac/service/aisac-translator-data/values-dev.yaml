@@ -1,0 +1,35 @@
+serviceName: aisac-translator-data
+vaultEnvFromPaths:
+  - aisac/data/service/aidata/translator-data
+  - aisac/data/common/service/aidata/translator-data
+image:
+  repository: 107597587604.dkr.ecr.ap-southeast-1.amazonaws.com/aisac-dev-aidata-translator-data
+  tag: 789116b
+service:
+  enabled: true
+  type: ClusterIP
+  port: 8000
+  containerPort: 8000
+  targetPort: 8000
+  protocol: TCP
+ingress:
+  enabled: true
+  ingressClassName: nginx-private
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+  rules:
+    - host: api.i.aisac-dev.io
+      paths:
+        - path: /translator(/|$)(.*)
+          pathType: ImplementationSpecific
+  tls: [] # Removed TLS configuration as per the kustomize patch
+tolerations:
+  - key: "app"
+    operator: "Equal"
+    value: "aidata"
+    effect: "NoSchedule"
+nodeSelector:
+  Component: "AIDATA"
+  kubernetes.io/arch: amd64

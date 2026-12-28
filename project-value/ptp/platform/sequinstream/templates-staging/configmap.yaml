@@ -1,0 +1,48 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sequinstream-cm
+
+data:
+  config.yaml: |-
+    account:
+      name: "DT-STAGING"
+
+    users:
+      - email: "admin@dt-staging.bks.com"
+        password: "g7p9DhIrhUVQQkaH"
+
+    databases:
+      - name: "DT"
+        show_sensitive_data_on_connection_error: true
+        hostname: "postgres.i.ptp-staging.io"
+        port: 5432
+        ssl: false
+        ipv6: false
+        database: "directus"
+        username: "cdc_sequin"
+        password: "HG776LHYodjaMDIU"
+        slot_name: "sequin_slot"
+        publication_name: "sequin_pub"
+        pool_size: 10
+
+    sinks:
+      - name: "DT-meilisearch"
+        database: "DT"
+        source:
+          include_tables:
+            - "public.qr_codes"
+        status: "active"
+        actions:
+          - insert
+          - update
+          - delete
+        message_grouping: true
+        destination:
+          type: "meilisearch"
+          endpoint_url: http://meilisearch.meilisearch.svc.cluster.local:7700
+          index_name: "qr_codes"
+          primary_key: "id"
+          timeout_seconds: 5
+          api_key: d8da4310ac579a8737b97f81893291efe5c57a735929b59cdc068dd1c65fc8e5
+

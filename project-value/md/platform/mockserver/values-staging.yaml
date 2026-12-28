@@ -1,0 +1,8 @@
+ingress:
+  enabled: true
+  ingressClassName: nginx-private
+  rules:
+    - host: mockserver.i.md-staging.io
+      paths:
+        - path: /
+          pathType: Prefix

@@ -1,0 +1,5 @@
+env:
+  VAULT_ADDR: https://vault-internal.dip-staging.vnsilicon.cloud
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::127669645465:role/md-staging-bankvault-sa-role

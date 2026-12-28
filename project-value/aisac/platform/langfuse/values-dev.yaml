@@ -1,0 +1,58 @@
+langfuse:
+  auth:
+    disableUsernamePassword: true
+  #   providers:
+  #     azureAd:
+  #       clientId: "<YOUR CLIENT ID>"
+  #       clientSecret: "<YOUR CLIENT SECRET>"
+  #       tenantId: "<YOUR TENANT ID>"
+
+  nodeEnv: development
+
+  serviceAccount:
+    annotations:
+      eks.amazonaws.com/role-arn: arn:aws:iam::107597587604:role/aisac-dev-aidata-langfuse-role
+
+  ingress:
+    className: "nginx"
+    hosts:
+      - host: "langfuse.aisac-dev.vnsilicon.cloud"
+        paths:
+          - path: /
+            pathType: ImplementationSpecific
+
+  nextauth:
+    url: https://langfuse.aisac-dev.vnsilicon.cloud
+
+postgresql:
+  host: "postgres.i.aisac-dev.io"
+
+redis:
+  host: "redis.i.aisac-dev.io"
+
+s3:
+  bucket: "aisac-dev-aidata-langfuse"
+  region: "ap-southeast-1"
+  endpoint: "https://s3.ap-southeast-1.amazonaws.com"
+
+  eventUpload:
+    bucket: "aisac-dev-aidata-langfuse"
+    prefix: "events/"
+    region: "ap-southeast-1"
+    endpoint: "https://s3.ap-southeast-1.amazonaws.com"
+
+  batchExport:
+    enabled: true
+    bucket: "aisac-dev-aidata-langfuse"
+    prefix: "exports/"
+    region: "ap-southeast-1"
+    endpoint: "https://s3.ap-southeast-1.amazonaws.com"
+
+  mediaUpload:
+    enabled: true
+    bucket: "aisac-dev-aidata-langfuse"
+    prefix: "media/"
+    region: "ap-southeast-1"
+    endpoint: "https://s3.ap-southeast-1.amazonaws.com"
+    maxContentLength: 1000000000
+    downloadUrlExpirySeconds: 3600

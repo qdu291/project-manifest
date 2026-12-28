@@ -1,0 +1,37 @@
+controller:
+  serviceAccount:
+    create: true
+    name: ebs-csi-controller-sa
+    automountServiceAccountToken: true
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+        - matchExpressions:
+          - key: eks.amazonaws.com/compute-type
+            operator: NotIn
+            values:
+            - fargate
+            - auto
+            - hybrid
+    # podAntiAffinity:
+    #   requiredDuringSchedulingIgnoredDuringExecution:
+    #   - labelSelector:
+    #       matchExpressions:
+    #       - key: app
+    #         operator: In
+    #         values:
+    #         - ebs-csi-controller
+    #     topologyKey: kubernetes.io/hostname
+  tolerations:
+    - key: platform
+      value: "true"
+      effect: NoSchedule
+  nodeSelector:
+    platform: "true"
+
+node:
+  serviceAccount:
+    create: true
+    name: ebs-csi-node-sa
+    automountServiceAccountToken: true

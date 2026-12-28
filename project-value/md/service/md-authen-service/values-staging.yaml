@@ -1,0 +1,89 @@
+serviceName: md-authen-service
+vaultEnvFromPaths:
+  - "md/data/service/authen-service"
+  - "md/data/base/common"
+  - "md/data/base/postgres-md-auth"
+  - "md/data/common/service/authen-service"
+image:
+  repository: 127669645465.dkr.ecr.ap-southeast-1.amazonaws.com/md-staging-authen-service
+  tag: v0.4.0
+service:
+  port: 4480
+  containerPort: 4480
+  targetPort: 4480
+livenessProbe:
+  httpGet:
+    path: /health/livez
+    port: http
+readinessProbe:
+  httpGet:
+    path: /health/readyz
+    port: http
+ingress:
+  enabled: true
+  ingressClassName: nginx-private
+  annotations:
+  rules:
+    - host: authen.i.md-staging.io
+      paths:
+        - path: /
+          pathType: Prefix
+# scaledObject:
+#   enabled: true
+#   cooldownPeriod: 300
+#   maxReplicaCount: 3
+#   minReplicaCount: 1
+#   pollingInterval: 60
+#   behavior:
+#     scaleDown:
+#       policies:
+#         - periodSeconds: 300
+#           type: Pods
+#           value: 1
+#       stabilizationWindowSeconds: 300
+#     scaleUp:
+#       policies:
+#         - periodSeconds: 60
+#           type: Pods
+#           value: 1
+#       stabilizationWindowSeconds: 60
+#   triggers:
+#     - metadata:
+#         value: "60"
+#       metricType: Utilization
+#       type: cpu
+#     - metadata:
+#         value: "60"
+#       metricType: Utilization
+#       type: memory
+configmap:
+  enabled: true
+  data:
+    DB_HOST: vault:md/data/base/postgres#DB_SOURCE_HOST
+    DB_USER: vault:md/data/base/postgres#DB_SOURCE_USERNAME
+    DB_PASSWORD: vault:md/data/base/postgres#DB_SOURCE_PASSWORD
+externalSecret:
+  enabled: false
+scaledObject:
+  maxReplicaCount: 6
+# autoscaling:
+#   enabled: true
+#   minReplicas: 1
+#   maxReplicas: 6
+#   metrics:
+#     - type: Resource
+#       resource:
+#         name: cpu
+#         target:
+#           type: Utilization
+#           averageUtilization: 80
+#     - type: Resource
+#       resource:
+#         name: memory
+#         target:
+#           type: Utilization
+#           averageUtilization: 80
+resources:
+  requests:
+    cpu: 10m
+    memory: 128Mi

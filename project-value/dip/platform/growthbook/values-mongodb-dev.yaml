@@ -1,0 +1,12 @@
+global:
+  imageRegistry: "574205321059.dkr.ecr.ap-southeast-1.amazonaws.com"
+  security:
+    allowInsecureImages: true
+image:
+  registry: 574205321059.dkr.ecr.ap-southeast-1.amazonaws.com
+  repository: mongodb
+  tag: latest
+nodeSelector:
+  kubernetes.io/arch: "amd64"
+updateStrategy:
+  type: Recreate

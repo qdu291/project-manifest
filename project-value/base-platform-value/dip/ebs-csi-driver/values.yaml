@@ -1,0 +1,14 @@
+controller:
+  serviceAccount:
+    automountServiceAccountToken: true
+    create: true
+    name: ebs-csi-controller-sa
+  podDisruptionBudget:
+    enabled: false
+  replicaCount: 1
+
+node:
+  serviceAccount:
+    automountServiceAccountToken: true
+    create: true
+    name: ebs-csi-node-sa

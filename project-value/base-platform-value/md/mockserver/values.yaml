@@ -1,0 +1,66 @@
+serviceName: mockserver
+image:
+  repository: mockserver/mockserver
+  tag: mockserver-5.15.0
+
+podSecurityContext:
+  fsGroup: 65534
+
+serviceAccount:
+  create: true
+  name: default
+
+service:
+  enabled: true
+  port: 1080
+  containerPort: 1080
+  targetPort: 1080
+
+extraEnvFrom:
+  - configMapRef:
+      name: mockserver
+
+extraVolumes:
+  - name: config-volume
+    persistentVolumeClaim:
+      claimName: mockserver-config-pvc
+
+extraVolumeMounts:
+  - name: config-volume
+    mountPath: /config
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 128Mi
+
+tolerations:
+  - key: "app"
+    operator: "Equal"
+    value: "aidata"
+    effect: "NoSchedule"
+nodeSelector:
+  Component: "AIDATA"
+  kubernetes.io/arch: "amd64"
+
+configmap:
+  enabled: true
+  data:
+    MOCKSERVER_LOG_LEVEL: "INFO"
+    SERVER_PORT: "1080"
+    MOCKSERVER_PERSIST_EXPECTATIONS: "true"
+    MOCKSERVER_PERSISTED_EXPECTATIONS_PATH: "/config/mockserverInitialization.json"
+    MOCKSERVER_INITIALIZATION_JSON_PATH: "/config/mockserverInitialization.json"
+
+persistentVolumeClaims:
+  - name: mockserver-config-pvc
+    storageClassName: gp3
+    accessModes:
+      - ReadWriteOnce
+    resources:
+      requests:
+        storage: 1Gi
+
+updateStrategy:
+  type: Recreate
+  rollingUpdate: null

@@ -1,0 +1,7 @@
+featureflag:
+  enabled: false
+  name: featureflag-1
+featureflagsource:
+  enabled: false
+  name: featureflagsource-1
+      

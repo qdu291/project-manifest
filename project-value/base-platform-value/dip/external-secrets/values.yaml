@@ -1,0 +1,4 @@
+serviceAccount:
+  name: external-secrets-sa
+webhook:
+  port: 10250

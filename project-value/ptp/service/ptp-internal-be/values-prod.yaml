@@ -1,0 +1,32 @@
+serviceName: ptp-internal-be
+vaultEnvFromPaths:
+  - ptp/data/service/internal-be
+  - ptp/data/common/service/internal-be
+  - ptp/data/base/postgres/directusro
+  - ptp/data/base/mongodb/log
+  - ptp/data/base/mongodb/internal
+  - ptp/data/base/common
+image:
+  repository: 495456316963.dkr.ecr.ap-southeast-7.amazonaws.com/ptp-prod-internal-be
+  tag: v0.8.37-hf-arm
+scaledObject:
+  enabled: false
+ingress:
+  enabled: false
+configmap:
+  enabled: true
+  data:
+    DIRECTUS_TOKEN: vault:ptp/data/service/controller-be#DIRECTUS_TOKEN
+externalSecret:
+  enabled: false
+resources:
+  requests:
+    cpu: 10m
+    memory: 128Mi
+nodeSelector:
+  kubernetes.io/arch: "arm64"
+tolerations:
+  - key: "architecture"
+    operator: "Equal"
+    value: "arm64"
+    effect: "NoSchedule"

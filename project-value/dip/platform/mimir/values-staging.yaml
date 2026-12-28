@@ -1,0 +1,37 @@
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::292896548013:role/dip-staging-mimir-sa-role
+
+mimir:
+  structuredConfig:
+    blocks_storage:
+      s3: 
+        bucket_name: dip-staging-mimir-bucket
+
+runtimeConfig:
+  overrides:
+    md-staging:
+      out_of_order_time_window: 4h
+      compactor_blocks_retention_period: 30d
+    ptp-staging:
+      out_of_order_time_window: 4h
+    aisac-staging:
+      out_of_order_time_window: 4h
+    aidata-staging:
+      out_of_order_time_window: 4h
+      
+nginx:
+  ingress:
+    hosts:
+      - host: mimir.dip-staging.vnsilicon.cloud
+        paths:
+          - path: /
+            pathType: ImplementationSpecific
+    tls: []
+
+ingester:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 300m
+      memory: 1.5Gi

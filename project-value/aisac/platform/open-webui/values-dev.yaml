@@ -1,0 +1,36 @@
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::107597587604:role/aisac-dev-aidata-ap-southeast-1-open-webui-role
+    
+resources: 
+  requests:
+    cpu: 10m
+    memory: 1Gi
+
+commonEnvVars:
+   - name: ENABLE_TAGS_GENERATION
+     value: "false"
+   - name: ENABLE_FOLLOW_UP_GENERATION
+     value: "false"
+   - name: ENABLE_TITLE_GENERATION
+     value: "false"
+
+persistence:
+  enabled: true
+  size: 5Gi
+  accessModes:
+    - ReadWriteOnce
+  provider: local
+  # s3:
+  #   endpointUrl: "https://s3.ap-southeast-1.amazonaws.com"
+  #   region: "ap-southeast-1"
+  #   bucket: "aisac-dev-aidata-open-webui"
+
+tolerations:
+  - key: "app"
+    operator: "Equal"
+    value: "aidata"
+    effect: "NoSchedule"
+nodeSelector:
+  Component: "AIDATA"
+  kubernetes.io/arch: amd64

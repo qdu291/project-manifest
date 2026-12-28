@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: meilisearch-sandbox
+  namespace: argocd
+spec:
+  destination:
+    namespace: sandbox
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  source:
+    path: project-value/{{ .Values.spec.destination.project }}/{{ .Values.spec.destination.folder }}/meilisearch
+    repoURL: {{ .Values.spec.source.repoURL }}
+    targetRevision: {{ .Values.spec.source.targetRevision }}
+    helm:
+      releaseName: meilisearch-sandbox
+  syncPolicy:
+    {{- toYaml .Values.spec.syncPolicy | nindent 8 }}

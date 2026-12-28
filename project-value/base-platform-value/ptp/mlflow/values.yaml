@@ -1,0 +1,38 @@
+serviceAccount:
+  create: true
+  name: mlflow-sa
+
+service:
+  enabled: true
+  type: ClusterIP
+  port: 80
+  name: http
+  containerPort: 5000
+  containerPortName: mlflow
+
+backendStore:
+  databaseMigration: true
+  databaseConnectionCheck: true
+
+auth:
+  enabled: true
+  adminUsername: "vault:ptp/data/platform/aidata/mlflow#USERNAME"
+  adminPassword: "vault:ptp/data/platform/aidata/mlflow#PASSWORD"
+
+tolerations:
+- effect: NoSchedule
+  key: app
+  operator: Equal
+  value: aidata-ds
+affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: karpenter.sh/nodepool
+          operator: In
+          values:
+          - aidata-ds-amd-nodepool
+          - aidata-ds-arm-nodepool
+extraEnvVars:
+  MLFLOW_SERVER_ALLOWED_HOSTS: "*"

@@ -1,0 +1,88 @@
+proxyAddr: "teleport.dip-staging.vnsilicon.cloud:443"
+authToken: "7e769a2a3fa0304ee31e619ba170cb7b"
+databases:
+  - name: postgres-ptp-staging
+    uri: ptp-staging.cd4skiuaqmnn.ap-southeast-1.rds.amazonaws.com:5432
+    protocol: postgres
+    description: "ptp-staging postgres"
+    admin_user:
+      name: teleport-admin
+    aws:
+      region: "ap-southeast-1"
+    static_labels:
+      Project: PTP
+      Environment: staging
+      db: postgres
+  - name: postgres-ptp-egap-staging
+    uri: ptp-egap-staging.cd4skiuaqmnn.ap-southeast-1.rds.amazonaws.com:5432
+    protocol: postgres
+    description: "ptp-egap-staging postgres"
+    admin_user:
+      name: teleport-admin
+    aws:
+      region: "ap-southeast-1"
+    static_labels:
+      Project: PTP
+      Environment: staging
+      db: postgres
+apps:
+  - name: ptp-staging-directus-propass
+    uri: http://ptp-directus.ptp.svc.cluster.local:8055
+    labels:
+      Project: PTP
+      Environment: staging
+      directus: staging
+  - name: ptp-staging-airflow
+    uri: http://airflow-webserver.airflow.svc.cluster.local:8080
+    labels:
+      Project: PTP
+      Environment: staging
+  - name: ptp-staging-directus-gpass
+    uri: http://ptp-egap-directus.egap.svc.cluster.local:8055
+    labels:
+      Project: PTP
+      Environment: staging
+      directus: staging
+  # - name: kafka-ui-staging
+  #   uri: http://kafka-ui.redpanda.svc.cluster.local:8080
+  #   labels:
+  #     Project: PTP
+  #     Environment: staging
+  # - name: redpanda-console-staging
+  #   uri: http://redpanda-console.redpanda.svc.cluster.local:8080
+  #   labels:
+  #     Project: PTP
+  #     Environment: staging
+  - name: ptp-staging-meilisearch
+    uri: http://meilisearch.meilisearch.svc.cluster.local:7700
+    labels:
+      Project: PTP
+      Environment: staging
+  # - name: sequinstream-staging
+  #   uri: http://sequinstream.sequinstream.svc.cluster.local:80
+  #   labels:
+  #     Project: PTP
+  #     Environment: staging
+  - name: ptp-staging-mongodb
+    uri: tcp://mongodb-headless.mongodb.svc.cluster.local:27017
+    labels:
+      Project: PTP
+      Environment: staging
+  - name: ptp-staging-nats
+    uri: tcp://nats.nats.svc.cluster.local:4222
+    labels:
+      Project: PTP
+      Environment: staging
+  - name: ptp-staging-redis
+    uri: tcp://ptp-staging.ike9iy.ng.0001.apse1.cache.amazonaws.com:6379
+    labels:
+      Project: PTP
+      Environment: staging
+  - name: ptp-staging-redis-gpass
+    uri: tcp://ptp-egap-staging.ike9iy.ng.0001.apse1.cache.amazonaws.com:6379
+    labels:
+      Project: PTP
+      Environment: staging
+annotations:
+  serviceAccount:
+    eks.amazonaws.com/role-arn: arn:aws:iam::235494779130:role/ptp-staging-ap-southeast-1-teleport-role

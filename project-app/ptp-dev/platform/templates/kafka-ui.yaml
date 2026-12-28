@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-kafka-ui
+  namespace: argocd
+spec:
+  destination:
+    namespace: redpanda
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  sources:
+    - repoURL: https://kafbat.github.io/helm-charts
+      chart: kafka-ui
+      targetRevision: 1.5.1
+      helm:
+        releaseName: kafka-ui
+        valueFiles:
+          # - $values/project-value/base-platform-value/ptp/redpanda/values.yaml
+          - $values/project-value/ptp/{{ .Values.spec.destination.folder }}/kafka-ui/values-dev.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      ref: values
+  syncPolicy:
+    {{- toYaml .Values.spec.syncPolicy | nindent 4 }}

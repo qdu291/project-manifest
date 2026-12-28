@@ -1,0 +1,258 @@
+proxyAddr: "teleport.dip-dev.vnsilicon.cloud:443"
+authToken: "7611849dd46d9a3f06110c0c1bb23d91"
+databases:
+  - name: postgres-aisac-dev
+    uri: aisac-dev-db.c7a4e2g4w8ow.ap-southeast-1.rds.amazonaws.com:5432
+    protocol: postgres
+    description: "aisac-dev postgres"
+    admin_user:
+      name: teleport-admin
+    aws:
+      region: "ap-southeast-1"
+    static_labels:
+      Project: AISAC
+      Environment: dev
+      db: postgres
+apps:
+  - name: aisac-dev-airflow
+    uri: http://airflow-webserver.airflow.svc.cluster.local:8080
+    labels:
+      Project: AISAC
+      Environment: dev
+      DE: "true"
+  - name: aisac-dev-redis
+    uri: tcp://aisac-dev.um3k2c.ng.0001.apse1.cache.amazonaws.com:6379
+    labels:
+      Project: AISAC
+      Environment: dev
+      BE: "true"
+  - name: aisac-dev-milvus-ui
+    uri: http://milvus-attu.milvus.svc.cluster.local:3000
+    labels:
+      Project: AISAC
+      Environment: dev
+      DS: "true"
+      DE: "true"
+  - name: aisac-dev-milvus-api
+    uri: tcp://milvus.milvus.svc.cluster.local:19530
+    labels:
+      Project: AISAC
+      Environment: dev
+      DS: "true"
+      DE: "true"
+  - name: aisac-dev-neo4j-ui
+    uri: http://neo4j-lb-neo4j.neo4j.svc.cluster.local:7474/browser/
+    labels:
+      Project: AISAC
+      Environment: dev
+      DS: "true"
+      DE: "true"
+  - name: aisac-dev-neo4j-auth
+    uri: http://neo4j.neo4j.svc.cluster.local:7687
+    labels:
+      Project: AISAC
+      Environment: dev
+      DS: "true"
+      DE: "true"
+  - name: aisac-dev-neo4j-bolt
+    uri: tcp://neo4j.neo4j.svc.cluster.local:7687
+    labels:
+      Project: AISAC
+      Environment: dev
+      DS: "true"
+      DE: "true"
+  - name: aisac-dev-neo4j-kg-search-ui
+    uri: http://neo4j-kg-search-lb-neo4j.neo4j-kg-search.svc.cluster.local:7474/browser/
+    labels:
+      Project: AISAC
+      Environment: dev
+      DS: "true"
+      DE: "true"
+  - name: aisac-dev-neo4j-kg-search-auth
+    uri: http://neo4j-kg-search.neo4j-kg-search.svc.cluster.local:7687
+    labels:
+      Project: AISAC
+      Environment: dev
+      DS: "true"
+      DE: "true"
+  - name: aisac-dev-neo4j-kg-search-bolt
+    uri: tcp://neo4j-kg-search.neo4j-kg-search.svc.cluster.local:7687
+    labels:
+      Project: AISAC
+      Environment: dev
+      DS: "true"
+      DE: "true"
+  - name: aisac-dev-neo4j-iins-ui
+    uri: http://neo4j-iins-lb-neo4j.neo4j-iins.svc.cluster.local:7474/browser/
+    labels:
+      Project: AISAC
+      Environment: dev
+      DS: "true"
+      DE: "true"
+  - name: aisac-dev-neo4j-iins-auth
+    uri: http://neo4j-iins.neo4j-iins.svc.cluster.local:7687
+    labels:
+      Project: AISAC
+      Environment: dev
+      DS: "true"
+      DE: "true"
+  - name: aisac-dev-neo4j-iins-bolt
+    uri: tcp://neo4j-iins.neo4j-iins.svc.cluster.local:7687
+    labels:
+      Project: AISAC
+      Environment: dev
+      DS: "true"
+      DE: "true"
+  - name: aisac-dev-multi-agents-api
+    uri: http://aisac-multi-agents-tools.aidata.svc.cluster.local:8000
+    labels:
+      Project: AISAC
+      Environment: dev
+      DS: "true"
+      DE: "true"
+  - name: aisac-dev-meilisearch
+    uri: http://meilisearch.meilisearch.svc.cluster.local:7700
+    labels:
+      Project: AISAC
+      Environment: dev
+      DS: "true"
+  - name: aisac-dev-mlflow-ui
+    uri: http://mlflow.mlflow.svc.cluster.local:80
+    labels:
+      Project: AISAC
+      Environment: dev
+      DS: "true"
+  - name: aisac-dev-redpanda-ui
+    uri: http://redpanda-console.redpanda.svc.cluster.local:8080
+    labels:
+      Project: AISAC
+      Environment: dev
+      BE: "true"
+  - name: aisac-dev-classifiers-data-api
+    uri: http://aisac-classifiers-data.aidata.svc.cluster.local:8000
+    labels:
+      Project: AISAC
+      Environment: dev
+      DE: "true"
+      DS: "true"
+  - name: aisac-dev-document-indexer-data-api
+    uri: http://aisac-document-indexer-data.aidata.svc.cluster.local:8000
+    labels:
+      Project: AISAC
+      Environment: dev
+      DE: "true"
+      DS: "true"
+  - name: aisac-dev-document-parser-data-api
+    uri: http://aisac-document-parser-data.aidata.svc.cluster.local:8000
+    labels:
+      Project: AISAC
+      Environment: dev
+      DE: "true"
+      DS: "true"
+  - name: aisac-dev-intent-search-data-api
+    uri: http://aisac-intent-search-data.aidata.svc.cluster.local:8000
+    labels:
+      Project: AISAC
+      Environment: dev
+      DE: "true"
+      DS: "true"
+  - name: aisac-dev-translator-data-api
+    uri: http://aisac-translator-data.aidata.svc.cluster.local:8000
+    labels:
+      Project: AISAC
+      Environment: dev
+      DE: "true"
+      DS: "true"
+  - name: aisac-dev-open-webui-ui
+    uri: http://open-webui.open-webui.svc.cluster.local:80
+    labels:
+      Project: AISAC
+      Environment: dev
+      DE: "true"
+      DS: "true"
+  - name: aisac-dev-rabbitmq-ui
+    uri: https://b-843ca7de-3922-4efc-92ca-cb099ac6e196.mq.ap-southeast-1.on.aws
+    labels:
+      Project: AISAC
+      Environment: dev
+      DE: "true"
+      DS: "true"
+  - name: aisac-dev-rabbitmq-api
+    uri: tcp://b-843ca7de-3922-4efc-92ca-cb099ac6e196.mq.ap-southeast-1.on.aws:5671
+    labels:
+      Project: AISAC
+      Environment: dev
+      DE: "true"
+      DS: "true"
+  - name: aisac-dev-kg-search-data-api
+    uri: http://aisac-kg-search-data.aidata.svc.cluster.local:8000
+    labels:
+      Project: AISAC
+      Environment: dev
+      DE: "true"
+      DS: "true"
+  - name: aisac-dev-fastapi
+    uri: http://aisac-fastapi.aidata.svc.cluster.local:8080
+    labels:
+      Project: AISAC
+      Environment: dev
+      BE: "true"
+      DE: "true"
+      DS: "true"
+  - name: aisac-dev-formfiller-service-data-api
+    uri: http://aisac-formfiller-service-data.aidata.svc.cluster.local:8080
+    labels:
+      Project: AISAC
+      Environment: dev
+      BE: "true"
+      DE: "true"
+      DS: "true"
+  - name: aisac-dev-trino-ui
+    uri: http://trino.trino.svc.cluster.local:8080
+    labels:
+      Project: AISAC
+      Environment: dev
+      DE: "true"
+      DS: "true"
+  - name: aisac-dev-trino
+    uri: tcp://trino.aisac-dev.vnsilicon.cloud:443
+    public_addr: trino.aisac-dev.vnsilicon.cloud
+    labels:
+      Project: AISAC
+      Environment: dev
+      DE: "true"
+      DS: "true"
+  - name: aisac-dev-ory-kratos-admin
+    uri: http://ory-kratos-admin.aisac.svc.cluster.local:80
+    labels:
+      Project: AISAC
+      Environment: dev
+      BE: "true"
+  - name: aisac-dev-ory-kratos-public
+    uri: http://ory-kratos-admin.aisac.svc.cluster.local:80
+    labels:
+      Project: AISAC
+      Environment: dev
+      BE: "true"
+  - name: aisac-dev-portkey-gateway
+    uri: tcp://portkey-gateway.portkey-gateway.svc.cluster.local:8787
+    labels:
+      Project: AISAC
+      Environment: dev
+      DS: "true"
+  - name: aisac-dev-ai-service
+    uri: http://aisac-ai-service.aidata.svc.cluster.local:8000
+    labels:
+      Project: AISAC
+      Environment: dev
+      DS: "true"
+      DE: "true"
+annotations:
+  serviceAccount:
+    eks.amazonaws.com/role-arn: arn:aws:iam::107597587604:role/aisac-dev-ap-southeast-1-teleport-role
+tolerations:
+  - key: platform
+    value: "true"
+    effect: NoSchedule
+nodeSelector:
+  platform: "true"

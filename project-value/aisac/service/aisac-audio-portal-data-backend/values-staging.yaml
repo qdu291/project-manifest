@@ -1,0 +1,25 @@
+serviceName: aisac-audio-portal-data-backend
+vaultEnvFromPaths:
+  - aisac/data/service/aidata/audio-portal-data-backend
+  - aisac/data/base/postgres-audio-portal-data
+  - aisac/data/common/service/aidata/audio-portal-data-backend
+image:
+  repository: 873579225208.dkr.ecr.ap-southeast-1.amazonaws.com/aisac-staging-audio-portal-data-backend
+  tag: v1.0.0
+serviceAccount:
+  create: true
+  name: aisac-audio-portal-data
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::873579225208:role/aisac-staging-audio-portal-data-role
+resources:
+  requests:
+    cpu: 10m
+    memory: 125Mi
+tolerations:
+  - key: "app"
+    operator: "Equal"
+    value: "aidata"
+    effect: "NoSchedule"
+nodeSelector:
+  Component: "AIDATA"
+  kubernetes.io/arch: amd64

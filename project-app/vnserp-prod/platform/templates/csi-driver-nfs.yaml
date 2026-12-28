@@ -1,0 +1,29 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-csi-driver-nfs
+  namespace: argocd
+spec:
+  destination:
+    namespace: kube-system
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  source:
+    path: project-value/{{ .Values.spec.destination.project }}/{{ .Values.spec.destination.folder }}/csi-driver-nfs
+    repoURL: {{ .Values.spec.source.repoURL }}
+    targetRevision: {{ .Values.spec.source.targetRevision }}
+    helm:
+      releaseName: csi-driver-nfs
+    # - repoURL: https://raw.githubusercontent.com/kubernetes-csi/csi-driver-nfs/master/charts
+    #   chart: csi-driver-nfs
+    #   targetRevision: 4.11.0
+    #   helm:
+    #     releaseName: csi-driver-nfs
+    #     valueFiles:
+    #       # - $values/project-value/base-platform-value/vnserp/csi-driver-nfs/values.yaml
+    #       - $values/project-value/vnserp/{{ .Values.spec.destination.folder }}/csi-driver-nfs/values-dev.yaml
+    # - repoURL: {{ .Values.spec.source.repoURL }}
+    #   targetRevision: {{ .Values.spec.source.targetRevision }}
+    #   ref: values
+  syncPolicy:
+    {{- toYaml .Values.spec.syncPolicy | nindent 8 }}

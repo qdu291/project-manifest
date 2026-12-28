@@ -1,0 +1,294 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: eks-metric-api-server
+  labels:
+  annotations:
+data:
+  eks-metric-api-server.json: |
+{{ .Files.Get "grafana-dashboard/eks-metric-api-server.json" | indent 4 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: eks-metric-coredns
+  labels:
+  annotations:
+data:
+  eks-metric-coredns.json: |
+{{ .Files.Get "grafana-dashboard/eks-metric-coredns.json" | indent 4 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: eks-metric-global
+  labels:
+  annotations:
+data:
+  eks-metric-global.json: |
+{{ .Files.Get "grafana-dashboard/eks-metric-global.json" | indent 4 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: eks-metric-namespaces
+  labels:
+  annotations:
+data:
+  eks-metric-namespaces.json: |
+{{ .Files.Get "grafana-dashboard/eks-metric-namespaces.json" | indent 4 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: eks-metric-pods
+  labels:
+  annotations:
+data:
+  eks-metric-pods.json: |
+{{ .Files.Get "grafana-dashboard/eks-metric-pods.json" | indent 4 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: eks-metric-view-node
+  labels:
+  annotations:
+data:
+  eks-metric-view-node.json: |
+{{ .Files.Get "grafana-dashboard/eks-metric-view-node.json" | indent 4 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: eks-metric-deployment
+  labels:
+  annotations:
+data:
+  eks-metric-deployment.json: |
+{{ .Files.Get "grafana-dashboard/eks-metric-deployment.json" | indent 4 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: eks-metric-statefulset
+  labels:
+  annotations:
+data:
+  eks-metric-statefulset.json: |
+{{ .Files.Get "grafana-dashboard/eks-metric-statefulset.json" | indent 4 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: eks-metric-node-exporter
+  labels:
+  annotations:
+data:
+  eks-metric-node-exporter.json: |
+{{ .Files.Get "grafana-dashboard/eks-metric-node-exporter.json" | indent 4 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-log
+  labels:
+  annotations:
+data:
+  app-log.json: |
+{{ .Files.Get "grafana-dashboard/app-log.json" | indent 4 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-status
+  labels:
+  annotations:
+data:
+  app-status.json: |
+{{ .Files.Get "grafana-dashboard/app-status.json" | indent 4 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-metric-overview
+  labels:
+  annotations:
+data:
+  app-metric-overview.json: |
+{{ .Files.Get "grafana-dashboard/app-metric-overview.json" | indent 4 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-metric-resource-usage
+  labels:
+  annotations:
+data:
+  app-metric-resource-usage.json: |
+{{ .Files.Get "grafana-dashboard/app-metric-resource-usage.json" | indent 4 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-metric-traffic-analyzer
+  labels:
+  annotations:
+data:
+  app-metric-traffic-analyzer.json: |
+{{ .Files.Get "grafana-dashboard/app-metric-traffic-analyzer.json" | indent 4 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: eks-metric-dashboard
+  labels:
+  annotations:
+data:
+  eks-metric-dashboard.json: |
+{{ .Files.Get "grafana-dashboard/eks-metric-dashboard.json" | indent 4 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: eks-metric-nginx
+  labels:
+  annotations:
+data:
+  eks-metric-nginx.json: |
+{{ .Files.Get "grafana-dashboard/eks-metric-nginx.json" | indent 4 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: eks-metric-nats
+  labels:
+  annotations:
+data:
+  eks-metric-nats.json: |
+{{ .Files.Get "grafana-dashboard/eks-metric-nats.json" | indent 4 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: eks-metric-nats-jetstream
+  labels:
+  annotations:
+data:
+  eks-metric-nats-jetstream.json: |
+{{ .Files.Get "grafana-dashboard/eks-metric-nats-jetstream.json" | indent 4 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: eks-metric-blackbox
+  labels:
+  annotations:
+data:
+  eks-metric-blackbox.json: |
+{{ .Files.Get "grafana-dashboard/eks-metric-blackbox.json" | indent 4 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: trino-dashboard
+  labels:
+  annotations:
+data:
+  trino-dashboard.json: |
+{{ .Files.Get "grafana-dashboard/trino-dashboard.json" | indent 4 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rds-metric-postgres
+  labels:
+  annotations:
+data:
+  trino-dashboard.json: |
+{{ .Files.Get "grafana-dashboard/rds-metric-postgres.json" | indent 4 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: elasticache-metric-redis
+  labels:
+  annotations:
+data:
+  trino-dashboard.json: |
+{{ .Files.Get "grafana-dashboard/elasticache-metric-redis.json" | indent 4 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-md-metric
+  labels:
+  annotations:
+data:
+  app-md-metric.json: |
+{{ .Files.Get "grafana-dashboard/app-md-metric.json" | indent 4 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: forecast-engine
+  labels:
+  annotations:
+data:
+  forecast-engine.json: |
+{{ .Files.Get "grafana-dashboard/forecast-engine.json" | indent 4 }}
+---
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: md-ai-service
+  labels:
+  annotations:
+data:
+  md-ai-service.json: |
+{{ .Files.Get "grafana-dashboard/md-ai-service.json" | indent 4 }}
+---
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ptp-egap-lkagent-data-service
+  labels:
+  annotations:
+data:
+  ptp-egap-lkagent-data-service.json: |
+{{ .Files.Get "grafana-dashboard/ptp-egap-lkagent-data-service.json" | indent 4 }}
+---
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-aisac-go-metrics
+  labels:
+  annotations:
+data:
+  app-aisac-go-metrics.json: |
+{{ .Files.Get "grafana-dashboard/app-aisac-go-metrics.json" | indent 4 }}
+---
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-aisac-k8s-metrics
+  labels:
+  annotations:
+data:
+  app-aisac-k8s-metrics.json: |
+{{ .Files.Get "grafana-dashboard/app-aisac-k8s-metrics.json" | indent 4 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aisac-service-overview
+  labels:
+  annotations:
+data:
+  aisac-service-overview.json: |
+{{ .Files.Get "grafana-dashboard/aisac-service-overview.json" | indent 4 }}
+---

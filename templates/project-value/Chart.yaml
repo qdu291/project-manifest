@@ -1,0 +1,12 @@
+apiVersion: v2
+name: ${MODULE_NAME}
+description: A Helm chart for ${MODULE_NAME}
+type: application
+
+version: ${CHART_VERSION}
+appVersion: "${APP_VERSION}"
+
+dependencies:
+  - name: vnsilicon-service
+    version: 1.0.0
+    repository: file://../../../../charts/vnsilicon-service/

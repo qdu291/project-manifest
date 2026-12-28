@@ -1,0 +1,17 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: teleport-private-ingress
+spec:
+  ingressClassName: nginx-private
+  rules:
+    - host: teleport-internal.dip-prod.vnsilicon.cloud
+      http:
+        paths:
+          - pathType: Prefix
+            path: /
+            backend:
+              service:
+                name: teleport-cluster
+                port:
+                  number: 443

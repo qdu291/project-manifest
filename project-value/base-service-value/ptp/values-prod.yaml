@@ -1,0 +1,53 @@
+revisionHistoryLimit: 2
+podAnnotations:
+  reloader.stakater.com/auto: "true"
+image:
+  pullPolicy: IfNotPresent
+replicaCount: 0
+updateStrategy:
+  rollingUpdate:
+    maxSurge: 50%
+    maxUnavailable: 0%
+service:
+  enabled: true
+  type: ClusterIP
+  port: 8080
+  containerPort: 8080
+  targetPort: 8080
+  protocol: TCP
+resources:
+  requests:
+    cpu: 50m
+    memory: 256Mi
+scaledObject:
+  enabled: true
+  cooldownPeriod: 300
+  maxReplicaCount: 5
+  minReplicaCount: 0
+  pollingInterval: 60
+  behavior:
+    scaleDown:
+      policies:
+        - periodSeconds: 300
+          type: Pods
+          value: 1
+      stabilizationWindowSeconds: 300
+    scaleUp:
+      policies:
+        - periodSeconds: 60
+          type: Pods
+          value: 1
+      stabilizationWindowSeconds: 60
+  triggers:
+    - metadata:
+        value: "80"
+      metricType: Utilization
+      type: cpu
+    - metadata:
+        value: "80"
+      metricType: Utilization
+      type: memory
+
+nodeSelector:
+  topology.kubernetes.io/zone: "ap-southeast-7a"
+  kubernetes.io/arch: "amd64"

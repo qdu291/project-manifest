@@ -1,0 +1,42 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: public-ingress-nginx
+  namespace: ingress-nginx
+  annotations:
+    alb.ingress.kubernetes.io/load-balancer-name: ptp-staging-public-ingress-nginx
+    alb.ingress.kubernetes.io/group.name: ptp-staging-alb-public-group
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS": 443}]'
+    alb.ingress.kubernetes.io/ssl-redirect: '443'
+    alb.ingress.kubernetes.io/healthcheck-protocol: HTTP
+    alb.ingress.kubernetes.io/healthcheck-path: /healthz
+    alb.ingress.kubernetes.io/healthcheck-port: '10254'
+    alb.ingress.kubernetes.io/healthcheck-interval-seconds: '30'
+    alb.ingress.kubernetes.io/healthcheck-timeout-seconds: '5'
+    alb.ingress.kubernetes.io/healthcheck-healthy-threshold-count: '2'
+    alb.ingress.kubernetes.io/healthcheck-unhealthy-threshold-count: '3'
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/wafv2-acl-arn: arn:aws:wafv2:ap-southeast-1:235494779130:regional/webacl/ptp-staging-waf/e2f35430-4843-461a-ac98-fee9695e6bff
+    alb.ingress.kubernetes.io/security-groups: sg-04802f48dc2cc9ef7, sg-09ba956103d7c4e69, sg-064bede0b3894ac51, sg-06947b4c1d97392bf
+    alb.ingress.kubernetes.io/load-balancer-attributes: 'deletion_protection.enabled=true,routing.http.preserve_host_header.enabled=true'
+    alb.ingress.kubernetes.io/certificate-arn: >
+      arn:aws:acm:ap-southeast-1:235494779130:certificate/6e19bc4e-6d6e-42ae-9092-c412a03c14be,
+      arn:aws:acm:ap-southeast-1:235494779130:certificate/2feaaeeb-b160-4f30-966b-63dff20a7d38,
+      arn:aws:acm:ap-southeast-1:235494779130:certificate/2bb14290-38dd-4a5c-811c-0124b49c91ed
+    alb.ingress.kubernetes.io/backend-protocol: 'HTTP'
+    alb.ingress.kubernetes.io/tags: AWSAccount=235494779130,AWSRegion=ap-southeast-1,ContactEmail=giap.le@vnsilicon.net,CostCenter=VNS,Environment=staging,ManagedBy=DevOps,PMO=Giap Le - Kevin,ProjectName=PTP,ProjectOwner=Giap Le - Kevin
+    # external-dns.alpha.kubernetes.io/exclude: "true"
+    external-dns.alpha.kubernetes.io/hostname: egap.dt-staging.bks.com, ory-oathkeeper.dt-staging.bks.com, community.dt-staging.bks.com, green-passport.dt-staging.bks.com, market-staging.greenpassport.co
+spec:
+  ingressClassName: alb
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: ingress-nginx-controller
+                port:
+                  number: 80

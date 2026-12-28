@@ -1,0 +1,11 @@
+controller:
+  serviceAccount:
+    name: efs-csi-controller-sa
+    annotations:
+      eks.amazonaws.com/role-arn: arn:aws:iam::574205321059:role/dip-dev-efs-csi-role
+
+node:
+  serviceAccount:
+    name: efs-csi-node-sa
+    annotations:
+      eks.amazonaws.com/role-arn: arn:aws:iam::574205321059:role/dip-dev-efs-csi-role

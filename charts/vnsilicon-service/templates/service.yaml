@@ -1,0 +1,29 @@
+{{- if .Values.service.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "vnsilicon.name" . }}
+  labels:
+    {{- include "vnsilicon.labels" . | nindent 4 }}
+  {{- with .Values.service.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+    - port: {{ .Values.service.port }}
+      targetPort: {{ .Values.service.containerPort}}
+      protocol: TCP
+      name: http
+  {{- if .Values.additionalPorts }}
+    {{- range .Values.additionalPorts }}
+    - port: {{ .containerPort }}
+      targetPort: {{ .containerPort}}
+      protocol: {{ .protocol | default "TCP" }}
+      name: {{ .name }}
+    {{- end }}
+  {{- end }}
+  selector:
+    {{- include "vnsilicon.selectorLabels" . | nindent 4 }}
+{{- end }}

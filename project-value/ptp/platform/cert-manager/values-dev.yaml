@@ -1,0 +1,28 @@
+nodeSelector:
+  platform: "true"
+
+tolerations:
+  - key: platform
+    operator: Equal
+    value: "true"
+    effect: NoSchedule
+
+cainjector:
+  nodeSelector:
+    platform: "true"
+
+  tolerations:
+    - key: platform
+      operator: Equal
+      value: "true"
+      effect: NoSchedule
+
+webhook:
+  nodeSelector:
+    platform: "true"
+
+  tolerations:
+    - key: platform
+      operator: Equal
+      value: "true"
+      effect: NoSchedule

@@ -1,0 +1,6 @@
+replicaCount: 0
+kratos:
+  automigration:
+    enabled: true
+courier:
+  enabled: false

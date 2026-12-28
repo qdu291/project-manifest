@@ -1,0 +1,29 @@
+environment:
+  # -- Deactivates analytics
+  MEILI_NO_ANALYTICS: true
+  
+auth:
+  # Use an existing Kubernetes secret for the MEILI_MASTER_KEY
+  existingMasterKeySecret: "meilisearch-creds"
+
+ingress:
+  enabled: true
+  className: nginx-private
+  annotations: {}
+  path: /
+  hosts:
+    - meilisearch.dt-staging.bks.com
+  tls: []
+
+persistence:
+  enabled: true
+  size: 10Gi
+
+nodeSelector:
+  platform: "true"
+
+tolerations:
+  - key: platform
+    operator: Equal
+    value: "true"
+    effect: NoSchedule

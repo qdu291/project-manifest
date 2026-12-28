@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: meltano
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: meltano
+  namespace: meltano
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::312983086047:role/md-dev-aidata-meltano-role

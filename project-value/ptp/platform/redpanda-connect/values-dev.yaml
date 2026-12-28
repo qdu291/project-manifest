@@ -1,0 +1,9 @@
+serviceAccount:
+  create: true
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::061051247257:role/ptp-dev-aidata-de-redpanda-role
+  name: "redpanda-connect"
+
+env:
+  - name: BRONZE_BUCKET
+    value: ptp-dev-aidata-bronze

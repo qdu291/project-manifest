@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-debezium
+  namespace: argocd
+spec:
+  destination:
+    namespace: debezium
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  sources:
+    - repoURL: https://charts.debezium.io
+      chart: debezium-operator
+      targetRevision: 3.2.2
+      helm:
+        releaseName: debezium-operator
+        valueFiles:
+          #- $values/project-value/base-platform-value/ptp/debezium/values.yaml
+          - $values/project-value/ptp/{{ .Values.spec.destination.folder }}/debezium/values-dev.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      ref: values
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      path: project-value/ptp/{{ .Values.spec.destination.folder }}/debezium/templates-dev
+  syncPolicy:
+    {{- toYaml .Values.spec.syncPolicy | nindent 4 }}

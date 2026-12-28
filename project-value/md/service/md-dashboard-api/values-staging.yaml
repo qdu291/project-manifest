@@ -1,0 +1,42 @@
+serviceName: md-dashboard-api
+vaultEnvFromPaths:
+  - "md/data/service/dashboard-api"
+  - "md/data/common/service/dashboard-api"
+  - "md/data/base/postgres-md-auth"
+image:
+  repository: 127669645465.dkr.ecr.ap-southeast-1.amazonaws.com/md-staging-dashboard-api
+  tag: v1.2.50
+configmap:
+  enabled: true
+  data:
+    DB_AUTH_SOURCE_HOST: "vault:md/data/base/postgres-md-auth#DB_SOURCE_HOST"
+    DB_AUTH_SOURCE_USERNAME: "vault:md/data/base/postgres-md-auth#DB_SOURCE_USERNAME"
+    DB_AUTH_SOURCE_PASSWORD: "vault:md/data/base/postgres-md-auth#DB_SOURCE_PASSWORD"
+    DB_AUTH_SOURCE_PORT: "vault:md/data/base/postgres-md-auth#DB_SOURCE_PORT"
+    DB_AUTH_SOURCE_DATABASE: "vault:md/data/base/postgres-md-auth#DB_SOURCE_DATABASE"
+    DB_AUTH_SOURCE_SSL_MODE: "vault:md/data/base/postgres-md-auth#DB_SOURCE_SSL_MODE"
+externalSecret:
+  enabled: false
+scaledObject:
+  maxReplicaCount: 6
+# autoscaling:
+#   enabled: true
+#   minReplicas: 1
+#   maxReplicas: 6
+#   metrics:
+#     - type: Resource
+#       resource:
+#         name: cpu
+#         target:
+#           type: Utilization
+#           averageUtilization: 80
+#     - type: Resource
+#       resource:
+#         name: memory
+#         target:
+#           type: Utilization
+#           averageUtilization: 80
+resources:
+  requests:
+    cpu: 200m
+    memory: 1Gi

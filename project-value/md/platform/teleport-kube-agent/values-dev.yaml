@@ -1,0 +1,210 @@
+proxyAddr: "teleport.dip-dev.vnsilicon.cloud:443"
+authToken: "693b678259b2004569f5162cfd8c380d"
+databases:
+  - name: postgres-md-dev
+    uri: md-dev-auth-db.c9uguoe6gsba.ap-southeast-1.rds.amazonaws.com:5432
+    protocol: postgres
+    description: "md-dev postgres"
+    admin_user:
+      name: teleport-admin
+    aws:
+      region: "ap-southeast-1"
+    static_labels:
+      Project: MD
+      Environment: dev
+      db: postgres
+      BE: "true"
+  - name: postgres-md-dev-aidata-ds
+    uri: md-dev-aidata-ds-db.c9uguoe6gsba.ap-southeast-1.rds.amazonaws.com:5432
+    protocol: postgres
+    description: "md-dev-aidata-ds postgres"
+    admin_user:
+      name: teleport-admin
+    aws:
+      region: "ap-southeast-1"
+    static_labels:
+      Project: MD
+      Environment: dev
+      db: postgres
+      DS: "true"
+apps:
+  - name: md-dev-airflow
+    uri: http://airflow-webserver.airflow.svc.cluster.local:8080
+    labels:
+      Project: MD
+      Environment: dev
+      DE: "true"
+      DS: "true"
+  - name: md-dev-milvus-ui
+    uri: http://milvus-attu.milvus.svc.cluster.local:3000
+    labels:
+      Project: MD
+      Environment: dev
+      DS: "true"
+  - name: md-dev-milvus-api
+    uri: tcp://milvus.milvus.svc.cluster.local:19530
+    labels:
+      Project: MD
+      Environment: dev
+      DS: "true"
+  - name: md-dev-mockserver
+    uri: tcp://mockserver.mockserver.svc.cluster.local:1080
+    labels:
+      Project: MD
+      Environment: dev
+      DE: "true"
+  - name: md-dev-superset
+    uri: http://superset.superset.svc.cluster.local:8088
+    labels:
+      Project: MD
+      Environment: dev
+      BE: "true"
+      DE: "true"
+      DS: "true"
+      DA: "true"
+  - name: md-dev-trino-ui
+    uri: http://trino.trino.svc.cluster.local:8080
+    labels:
+      Project: MD
+      Environment: dev
+      BE: "true"
+      DE: "true"
+      DS: "true"
+      DA: "true"
+      DP: "true"
+  - name: md-dev-trino
+    uri: tcp://trino.md-dev.vnsilicon.cloud:443
+    public_addr: trino.md-dev.vnsilicon.cloud
+    labels:
+      Project: MD
+      Environment: dev
+      BE: "true"
+      DE: "true"
+      DS: "true"
+      DA: "true"
+      DP: "true"
+  - name: md-dev-redis
+    uri: tcp://md-dev.uzspfq.ng.0001.apse1.cache.amazonaws.com:6379
+    labels:
+      Project: MD
+      Environment: dev
+      BE: "true"
+      DE: "true"
+      DS: "true"
+  - name: md-dev-aidata-redis
+    uri: tcp://md-dev-aidata.uzspfq.ng.0001.apse1.cache.amazonaws.com:6379
+    labels:
+      Project: MD
+      Environment: dev
+      DE: "true"
+      DS: "true"
+  - name: md-dev-kratos-admin
+    uri: tcp://ory-kratos-admin.md.svc.cluster.local:80
+    labels:
+      Project: MD
+      Environment: dev
+      BE: "true"
+  - name: md-dev-keto-write
+    uri: tcp://ory-keto-write.md.svc.cluster.local:80
+    labels:
+      Project: MD
+      Environment: dev
+      BE: "true"
+  - name: md-dev-oathkeeper-api
+    uri: tcp://ory-oathkeeper-api.md.svc.cluster.local:4456
+    labels:
+      Project: MD
+      Environment: dev
+      BE: "true"
+      DS: "true"
+  - name: md-dev-authen-service
+    uri: tcp://md-authen-service.md.svc.cluster.local:4480
+    labels:
+      Project: MD
+      Environment: dev
+      BE: "true"
+  - name: md-dev-dashboard-api
+    uri: tcp://md-dashboard-api.md.svc.cluster.local:8080
+    labels:
+      Project: MD
+      Environment: dev
+      BE: "true"
+      DS: "true"
+  - name: md-dev-sphere-docs
+    uri: http://md-sphere-docs.md.svc.cluster.local:8080
+    labels:
+      Project: MD
+      Environment: dev
+      FE: "true"
+      BE: "true"
+      DS: "true"
+  - name: md-dev-fastapi
+    uri: tcp://md-fastapi.aidata.svc.cluster.local:8000
+    labels:
+      Project: MD
+      Environment: dev
+      FE: "true"
+      BE: "true"
+      DS: "true"
+      DA: "true"
+  - name: md-dev-notification-api
+    uri: tcp://md-notification-api.md.svc.cluster.local:8080
+    labels:
+      Project: MD
+      Environment: dev
+      BE: "true"
+  - name: md-dev-litellm
+    uri: http://litellm.md-dev.vnsilicon.cloud
+    labels:
+      Project: MD
+      Environment: dev
+      DS: "true"
+      BE-Leader: "true"
+  - name: md-dev-litellm-api
+    uri: tcp://litellm.md-dev.vnsilicon.cloud:443
+    public_addr: litellm.md-dev.vnsilicon.cloud
+    labels:
+      Project: MD
+      Environment: dev
+      DS: "true"
+      BE-Leader: "true"
+      FE: "true"
+  - name: md-dev-langfuse
+    uri: http://langfuse-web.langfuse.svc.cluster.local:3000
+    labels:
+      Project: MD
+      Environment: dev
+      DS: "true"
+      BE-Leader: "true"
+  - name: md-dev-langfuse-api
+    uri: tcp://langfuse.md-dev.vnsilicon.cloud:443
+    public_addr: langfuse.md-dev.vnsilicon.cloud
+    labels:
+      Project: MD
+      Environment: dev
+      DS: "true"
+      BE-Leader: "true"
+  - name: md-dev-ai-voice-api
+    uri: tcp://md-ai-voice.aidata.svc.cluster.local:8000
+    labels:
+      Project: MD
+      Environment: dev
+      FE: "true"
+      DS: "true"
+  - name: md-dev-hospital-demo-ssh
+    uri: tcp://10.2.4.227:22
+    labels:
+      Project: MD
+      Environment: dev
+      FE: "true"
+      BE: "true"
+  - name: md-dev-hospital-demo-v2
+    uri: http://10.2.4.227:8989
+    labels:
+      Project: MD
+      Environment: dev
+      FE: "true"
+      BE: "true"
+annotations:
+  serviceAccount:
+    eks.amazonaws.com/role-arn: arn:aws:iam::312983086047:role/md-dev-ap-southeast-1-teleport-role

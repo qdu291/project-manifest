@@ -1,0 +1,41 @@
+serviceName: aisac-ai-service
+vaultEnvFromPaths:
+  - aisac/data/sandbox/service/aidata/ai-service
+  - aisac/data/base/common
+  - aisac/data/common/service/aidata/ai-service
+image:
+  repository: 873579225208.dkr.ecr.ap-southeast-1.amazonaws.com/aisac-sandbox-aidata-ai-service
+  tag: v0.4.0
+serviceAccount:
+  create: true
+  name: aisac-ai-service
+service:
+  enabled: true
+  type: ClusterIP
+  port: 8000
+  containerPort: 8000
+  targetPort: 8000
+  protocol: TCP
+resources:
+  requests:
+    cpu: 50m
+    memory: 256Mi
+tolerations:
+  - key: app
+    operator: Equal
+    value: aidata
+    effect: NoSchedule
+  - key: sandbox
+    operator: Equal
+    value: "true"
+    effect: NoSchedule
+            
+nodeSelector:
+  sandbox: "true"
+  kubernetes.io/arch: amd64
+  Component: AIDATA
+
+resources:
+  requests:
+    cpu: 400m
+    memory: 128Mi

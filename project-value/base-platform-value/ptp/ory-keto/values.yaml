@@ -1,0 +1,49 @@
+global:
+  podMetadata:
+    labels:
+      metrics_scraping: "false"
+
+deployment:
+  podMetadata:
+    annotations:
+      vault.security.banzaicloud.io/vault-env-from-path: "ptp/data/platform/ory"
+
+  tolerations:
+    - key: platform
+      value: "true"
+      effect: NoSchedule
+  nodeSelector:
+    platform: "true"
+
+  extraEnv:
+    - name: DSN
+      value: vault:ptp/data/platform/ory#DSN
+
+keto:
+  automigration:
+    enabled: false
+  config:
+    dsn: env://DSN
+
+    log:
+      level: debug
+      format: json
+      leak_sensitive_values: true
+
+    serve:
+      read:
+        host: 0.0.0.0
+        port: 4466
+      write:
+        host: 0.0.0.0
+        port: 4467
+
+    namespaces:
+      - id: 0
+        name: users
+      - id: 1
+        name: groups
+      - id: 2
+        name: roles
+      - id: 3
+        name: apps

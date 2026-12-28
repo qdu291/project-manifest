@@ -1,0 +1,19 @@
+serviceName: ptp-notification-batcher
+vaultEnvFromPaths:
+  - ptp/data/service/notification-batcher
+  - ptp/data/common/service/notification-batcher
+  - ptp/data/base/mongodb/log
+  - ptp/data/base/mongodb/notification
+  - ptp/data/base/postgres/master
+  - ptp/data/base/common
+  - ptp/data/base/temporal
+  - ptp/data/base/mongodb/gpass
+image:
+  repository: 061051247257.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-dev-notification-batcher
+  tag: "890789c"
+configmap:
+  enabled: false
+externalSecret:
+  enabled: false
+nodeSelector:
+  kubernetes.io/arch: "arm64"

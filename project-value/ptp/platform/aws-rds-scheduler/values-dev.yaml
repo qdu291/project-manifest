@@ -1,0 +1,87 @@
+# RDS Instance Configuration
+namespace: "karpenter"
+rds:
+  instances:
+    - name: "ptp-egap-community-dev"
+      instanceId: "ptp-egap-community-dev"
+      enabled: true
+      region: "ap-southeast-1"
+      
+      shutdown:
+        enabled: true
+        schedule: "30 14 * * *" #Shutdown: 21:30  Bangkok time
+      
+      start:
+        enabled: true
+        schedule: "30 23 * * *" #Start: 6:30 AM Bangkok time
+    
+    - name: "ptp-dev"
+      instanceId: "ptp-dev"
+      enabled: true
+      region: "ap-southeast-1"
+      
+      shutdown:
+        enabled: true
+        schedule: "30 14 * * *" #Shutdown: 21:30 PM Bangkok time
+      
+      start:
+        enabled: true
+        schedule: "30 23 * * *" #Start: 6:30 AM Bangkok time
+    
+    - name: "ptp-dev-replica"
+      instanceId: "ptp-dev-replica"
+      enabled: true
+      region: "ap-southeast-1"
+      
+      shutdown:
+        enabled: true
+        schedule: "30 14 * * *" #Shutdown: 21:30 PM Bangkok time
+      
+      start:
+        enabled: true
+        schedule: "30 23 * * *" #Start: 6:30 AM Bangkok time
+    
+    - name: "ptp-egap-dev"
+      instanceId: "ptp-egap-dev"
+      enabled: true
+      region: "ap-southeast-1"
+      
+      shutdown:
+        enabled: true
+        schedule: "30 14 * * *" #Shutdown: 21:30 PM Bangkok time
+      
+      start:
+        enabled: true
+        schedule: "30 23 * * *" #Start: 6:30 AM Bangkok time
+
+
+# ServiceAccount
+serviceAccount:
+  create: true
+  name: "aws-rds-scheduler"
+  annotations: 
+    eks.amazonaws.com/role-arn: arn:aws:iam::061051247257:role/ptp-dev-aws-rds-scheduler-role
+
+# Image configuration
+image:
+  repository: amazon/aws-cli
+  tag: latest
+  pullPolicy: IfNotPresent
+
+# Resource limits
+resources:
+  requests:
+    memory: "64Mi"
+    cpu: "100m"
+  limits:
+    memory: "128Mi"
+    cpu: "200m"
+
+# CronJob configuration
+cronjob:
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  concurrencyPolicy: Forbid
+  backoffLimit: 2
+  restartPolicy: OnFailure
+

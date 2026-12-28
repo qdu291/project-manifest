@@ -1,0 +1,106 @@
+server:
+  workers: 2
+  node:
+    # server.node.environment -- Supports templating with `tpl`.
+    environment: production
+    dataDir: /data/trino
+    pluginDir: /usr/lib/trino/plugin
+  log:
+    trino:
+      level: DEBUG
+      
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::615443371200:role/aisac-prod-aidata-ap-southeast-7-trino-role
+
+coordinator:
+  resources:
+    requests:
+      cpu: "1.5"
+      memory: "2.5Gi"
+
+ingress:
+  className: nginx-private
+  annotations:
+  hosts:
+    - host: trino.aisac.vnsilicon.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+          backend:
+            service:
+              name: trino
+              port:
+                number: 8080
+
+additionalCatalogs:
+  glue_dp: |
+    connector.name=iceberg
+    iceberg.catalog.type=glue
+    iceberg.file-format=PARQUET
+    fs.native-s3.enabled=true
+    hive.metastore.glue.region=ap-southeast-7
+    hive.metastore.glue.catalogid=797051843292
+    hive.metastore.glue.iam-role=arn:aws:iam::797051843292:role/dp-prod-trino-role
+    hive.metastore.glue.use-web-identity-token-credentials-provider=false
+    s3.iam-role=arn:aws:iam::797051843292:role/dp-prod-trino-role
+    s3.region=ap-southeast-7
+    s3.sts.endpoint=https://sts.ap-southeast-7.amazonaws.com
+    s3.sts.region=ap-southeast-7
+    s3.path-style-access=true
+    s3.endpoint=https://s3.ap-southeast-7.amazonaws.com
+    hive.metastore.glue.endpoint-url=https://glue.ap-southeast-7.amazonaws.com
+    
+accessControl:
+  type: configmap
+  refreshPeriod: 60s
+  configFile: "rules.json"
+  rules:
+    rules.json: |-
+      {
+        "catalogs": [
+          {
+            "user": "admin",
+            "catalog": "system",
+            "allow": "all"
+          },
+          {
+            "user": "admin",
+            "catalog": ".*",
+            "allow": "all"
+          },
+          {
+            "user": "de",
+            "catalog": "glue_dp",
+            "allow": "all"
+          },
+          {
+            "catalog": "system",
+            "allow": "read-only"
+          }
+        ],
+        "schemas": [
+          {
+            "user": "admin",
+            "schema": ".*",
+            "owner": true
+          },
+          {
+            "user": "de",
+            "schema": ".*",
+            "owner": false
+          }
+        ],
+        "tables": [
+          {
+            "user": "admin",
+            "table": ".*",
+            "privileges": ["SELECT", "INSERT", "UPDATE", "DELETE", "OWNERSHIP"]
+          },
+          {
+            "user": "de",
+            "table": ".*",
+            "privileges": ["SELECT", "INSERT", "UPDATE"]
+          }
+        ]
+      }

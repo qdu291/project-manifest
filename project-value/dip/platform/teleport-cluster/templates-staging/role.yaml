@@ -1,0 +1,233 @@
+---
+apiVersion: resources.teleport.dev/v5
+kind: TeleportRole
+metadata:
+  name: backend-ptp
+spec:
+  options:
+    create_db_user_mode: keep
+  allow:
+    app_labels:
+      Project: ['shared', 'PTP']
+    db_labels:
+      db: postgres
+      Project: PTP
+    db_names: ["directus", "ory", "marketplace"]
+    db_roles:
+    - backend
+---
+apiVersion: resources.teleport.dev/v5
+kind: TeleportRole
+metadata:
+  name: devops
+spec:
+  options:
+    create_db_user_mode: keep
+  allow:
+    app_labels:
+      '*': '*'
+    db_labels:
+      db: postgres
+    db_names:
+    - '*'
+    db_roles:
+    - backend
+---
+apiVersion: resources.teleport.dev/v5
+kind: TeleportRole
+metadata:
+  name: qc-ptp
+spec:
+  allow:
+    app_labels:
+      'directus': 'staging'
+      Project: PTP
+---
+apiVersion: resources.teleport.dev/v5
+kind: TeleportRole
+metadata:
+  name: backend-ocr
+spec:
+  options:
+    create_db_user_mode: keep
+  allow:
+    db_labels:
+      db: postgres
+      Project: AA-OCR
+    db_names: ["ocr"]
+    db_roles:
+    - backend
+---
+apiVersion: resources.teleport.dev/v5
+kind: TeleportRole
+metadata:
+  name: backend-md
+spec:
+  options:
+    create_db_user_mode: keep
+  allow:
+    app_labels:
+      Project: MD
+      BE: "true"
+    db_labels:
+      Project: MD
+      db: postgres
+      BE: "true"
+    db_names:
+    - md_auth
+    - md_dashboard
+    - md_notification
+    db_roles:
+    - backend
+---
+apiVersion: resources.teleport.dev/v5
+kind: TeleportRole
+metadata:
+  name: de-md
+spec:
+  options:
+    create_db_user_mode: keep
+  allow:
+    app_labels:
+      Project: MD
+      DE: "true"
+---
+apiVersion: resources.teleport.dev/v5
+kind: TeleportRole
+metadata:
+  name: ds-md
+spec:
+  options:
+    create_db_user_mode: keep
+  allow:
+    app_labels:
+      Project: MD
+      DS: "true"
+    db_labels:
+      Project: MD
+      db: postgres
+      DS: "true"
+    db_names:
+    - md
+    db_roles:
+    - backend
+---
+apiVersion: resources.teleport.dev/v5
+kind: TeleportRole
+metadata:
+  name: frontend-md
+spec:
+  options:
+    create_db_user_mode: keep
+  allow:
+    app_labels:
+      Project: MD
+      FE: "true"
+---
+apiVersion: resources.teleport.dev/v5
+kind: TeleportRole
+metadata:
+  name: backend-leader
+spec:
+  options:
+    create_db_user_mode: keep
+  allow:
+    app_labels:
+      Project: MD
+      BE-Leader: "true"
+---
+apiVersion: resources.teleport.dev/v5
+kind: TeleportRole
+metadata:
+  name: backend-aisac
+spec:
+  options:
+    create_db_user_mode: keep
+  allow:
+    app_labels:
+      Project: AISAC
+      BE: "true"
+    db_labels:
+      Project: AISAC
+      db: postgres
+    db_names:
+    - aisac
+    - weather_backend
+    - notification_db
+    - auth_db
+    - aisac_farm
+    - marketprice
+    - formfiller
+    - weather_backend_sandbox
+    - notification_db_sandbox
+    - auth_db_sandbox
+    - aisac_farm_sandbox
+    - marketprice_sandbox
+    db_roles:
+    - backend
+---
+apiVersion: resources.teleport.dev/v5
+kind: TeleportRole
+metadata:
+  name: de-aisac
+spec:
+  options:
+    create_db_user_mode: keep
+  allow:
+    app_labels:
+      Project: AISAC
+      DE: "true"
+    db_labels:
+      Project: AISAC
+      db: postgres
+    db_names:
+    - aisac
+    - audio_portal
+    - weather_backend
+    - marketprice
+    - formfiller
+    - weather_backend_sandbox
+    - marketprice_sandbox
+    db_roles:
+    - backend
+---
+apiVersion: resources.teleport.dev/v5
+kind: TeleportRole
+metadata:
+  name: ds-aisac
+spec:
+  options:
+    create_db_user_mode: keep
+  allow:
+    app_labels:
+      Project: AISAC
+      DS: "true"
+    db_labels:
+      Project: AISAC
+      db: postgres
+    db_names:
+    - aisac
+    - audio_portal
+    - kg_ledger
+    - formfiller
+    db_roles:
+    - backend
+---
+apiVersion: resources.teleport.dev/v5
+kind: TeleportRole
+metadata:
+  name: qc-md
+spec:
+  options:
+    create_db_user_mode: keep
+  allow:
+    app_labels:
+      Project: MD
+    db_labels:
+      Project: MD
+      db: postgres
+    db_names:
+    - md_auth
+    - md_notification
+    db_roles:
+    - qc

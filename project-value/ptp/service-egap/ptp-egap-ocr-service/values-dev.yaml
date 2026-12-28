@@ -1,0 +1,60 @@
+serviceName: ptp-egap-ocr-service
+vaultEnvFromPaths:
+  - ptp/data/service/egap/ocr-service
+podAnnotations:
+  reloader.stakater.com/auto: "true"
+  secrets-reloader.security.bank-vaults.io/reload-on-secret-change: "true"
+image:
+  repository: 061051247257.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-egap-dev-ocr-service
+  tag: 6408b6f
+
+podLabels:
+  metrics_scraping: "false"
+
+serviceAccount:
+  create: true
+  name: ptp-egap-ocr-service
+service:
+  port: 8000
+  containerPort: 8000
+  targetPort: 8000
+ingress:
+  enabled: false
+resources:
+  requests:
+    cpu: 10m
+    memory: 256Mi
+configmap:
+  enabled: false
+  data:
+  # DIRECTUS_TOKEN: vault:ptp/data/service/egap/directus#ADMIN_TOKEN
+externalSecret:
+  enabled: true
+  secrets:
+    - remoteRef:
+        key: "service/egap/ocr-service"
+        property: GCP_CREDENTIALS_JSON
+      secretKey: gcp-credentials.json
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: clustersecretstore-vault
+extraVolumes:
+  - name: gcp-credentials
+    secret:
+      secretName: ptp-egap-ocr-service
+extraVolumeMounts:
+  - name: gcp-credentials
+    mountPath: /cred
+    readOnly: false
+# nodeSelector:
+#   Component: GPASS
+# tolerations:
+#   - key: app
+#     value: gpass
+#     effect: NoSchedule
+#   - key: "cpu-optimized"
+#     value: "true"
+#     effect: "NoSchedule"
+
+nodeSelector: 
+  kubernetes.io/arch: "arm64"

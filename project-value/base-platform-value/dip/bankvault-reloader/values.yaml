@@ -1,0 +1,7 @@
+env:
+  VAULT_ADDR: http://vault.vault:8200
+  VAULT_PATH: dip
+  VAULT_ROLE: dip-app
+  VAULT_AUTH_METHOD: kubernetes
+collectorSyncPeriod: 1m
+reloaderRunPeriod: 1m

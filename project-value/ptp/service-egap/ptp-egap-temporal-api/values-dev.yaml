@@ -1,0 +1,31 @@
+serviceName: ptp-egap-temporal-api
+vaultEnvFromPaths:
+  - ptp/data/service/egap/temporal-api
+  - ptp/data/base/temporal
+  - ptp/data/common/service/egap/temporal-api
+image:
+  repository: 061051247257.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-egap-dev-temporal-api
+  tag: "eb458d5"
+ingress:
+  enabled: false
+resources:
+  requests:
+    cpu: 200m
+    memory: 256Mi
+configmap:
+  enabled: false
+externalSecret:
+  enabled: false
+# nodeSelector:
+#   instance-type: cpu-optimized
+#   Component: GPASS
+# tolerations:
+#   - key: app
+#     value: gpass
+#     effect: NoSchedule
+#   - key: "cpu-optimized"
+#     value: "true"
+#     effect: "NoSchedule"
+
+nodeSelector: 
+  kubernetes.io/arch: "amd64"

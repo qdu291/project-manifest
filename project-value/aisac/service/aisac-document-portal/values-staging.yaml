@@ -1,0 +1,56 @@
+serviceName: aisac-document-portal
+vaultEnvFromPaths:
+  - aisac/data/common/service/document-portal
+  - aisac/data/service/document-portal
+image:
+  repository: 873579225208.dkr.ecr.ap-southeast-1.amazonaws.com/aisac-staging-document-portal
+  tag: v1.0.0
+updateStrategy:
+  rollingUpdate: null
+  type: Recreate
+service:
+  port: 8000
+  containerPort: 8000
+  targetPort: 8000
+resources:
+  requests:
+    memory: "768Mi"
+    cpu: "50m"
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+  rules:
+    - host: document-portal.aisac-staging.vnsilicon.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+persistentVolumeClaims:
+  - name: data
+    storageClassName: gp3
+    accessModes:
+      - ReadWriteOnce
+    resources:
+      requests:
+        storage: 50Gi
+  - name: media
+    storageClassName: gp3
+    accessModes:
+      - ReadWriteOnce
+    resources:
+      requests:
+        storage: 100Gi
+extraVolumeMounts:
+  - name: data
+    mountPath: /usr/src/paperless/data
+  - name: media
+    mountPath: /usr/src/paperless/media
+extraVolumes:
+  - name: data
+    persistentVolumeClaim:
+      claimName: data
+  - name: media
+    persistentVolumeClaim:
+      claimName: media

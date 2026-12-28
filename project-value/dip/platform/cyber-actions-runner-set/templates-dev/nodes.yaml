@@ -1,0 +1,115 @@
+apiVersion: karpenter.k8s.aws/v1
+kind: EC2NodeClass
+metadata:
+  name: cyber-actions-runner-set
+spec:
+  amiSelectorTerms:
+  - alias: bottlerocket@latest
+  blockDeviceMappings:
+  - deviceName: /dev/xvdb
+    ebs:
+      volumeSize: 40Gi
+      volumeType: gp3
+  kubelet:
+    evictionHard:
+      memory.available: 3%
+      nodefs.available: 15%
+      nodefs.inodesFree: 5%
+    evictionSoft:
+      memory.available: 300Mi
+      nodefs.available: 10%
+      nodefs.inodesFree: 10%
+    evictionSoftGracePeriod:
+      memory.available: 1m
+      nodefs.available: 1m30s
+      nodefs.inodesFree: 2m
+    kubeReserved:
+      cpu: 400m
+      ephemeral-storage: 3Gi
+      memory: 400Mi
+    maxPods: 110
+    systemReserved:
+      cpu: 400m
+      ephemeral-storage: 1Gi
+      memory: 400Mi
+  metadataOptions:
+    httpEndpoint: enabled
+    httpProtocolIPv6: disabled
+    httpPutResponseHopLimit: 1
+    httpTokens: required
+  role: dip-dev-node-role
+  associatePublicIPAddress: true
+  securityGroupSelectorTerms:
+  - tags:
+      karpenter.sh/discovery: dip-dev
+  subnetSelectorTerms:
+  - tags:
+      kubernetes.io/role/elb: "1"
+  tags:
+    AWSAccount: "574205321059"
+    AWSRegion: ap-southeast-1
+    Component: DIP
+    ContactEmail: du.ngo@vnsilicon.net
+    CostCenter: VNS
+    Environment: dev
+    ManagedBy: DevOps
+    PMO: Du Ngo - Daniel
+    ProjectName: DIP
+    ProjectOwner: Du Ngo - Daniel
+    karpenter.sh/discovery: dip-dev
+---
+apiVersion: karpenter.sh/v1
+kind: NodePool
+metadata:
+  name: cyber-actions-runner-set
+spec:
+  disruption:
+    budgets:
+    - nodes: 100%
+    consolidateAfter: 5m
+    consolidationPolicy: WhenEmptyOrUnderutilized
+  template:
+    metadata:
+      labels:
+        team: cybersec
+    spec:
+      expireAfter: 720h
+      nodeClassRef:
+        group: karpenter.k8s.aws
+        kind: EC2NodeClass
+        name: cyber-actions-runner-set
+      requirements:
+      - key: karpenter.k8s.aws/instance-family
+        operator: In
+        values:
+        - t3
+        - t3a
+        - m5
+        - m5a
+        - m6a
+        - m6i
+        - c6a
+        - c6i
+        - c5
+        - c5a
+        - c7i
+        - c7i-flex
+        - m7i
+        - m7i-flex
+      - key: karpenter.k8s.aws/instance-size
+        operator: In
+        values:
+        - large
+        - xlarge
+      - key: karpenter.sh/capacity-type
+        operator: In
+        values:
+        - spot
+      - key: topology.kubernetes.io/zone
+        operator: In
+        values:
+        - ap-southeast-1a
+      taints:
+      - effect: NoSchedule
+        key: team
+        value: cybersec

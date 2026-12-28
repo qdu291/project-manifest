@@ -1,0 +1,35 @@
+serviceName: ptp-dashboard-webapp
+vaultEnvFromPaths:
+  - ptp/data/service/dashboard-webapp
+  - ptp/data/base/firebase
+  - ptp/data/base/common
+image:
+  repository: 061051247257.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-dev-dashboard-webapp
+  tag: "19bee286"
+
+podLabels:
+  metrics_scraping: "false"
+
+service:
+  enabled: true
+  type: ClusterIP
+  port: 3000
+  containerPort: 3000
+
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+  rules:
+    - host: dt-dev.vnsilicon.cloud
+      paths:
+        - path: /fe/dashboard
+          pathType: Prefix
+configmap:
+  enabled: false
+externalSecret:
+  enabled: false
+nodeSelector: 
+  kubernetes.io/arch: "arm64"

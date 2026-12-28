@@ -1,0 +1,166 @@
+global:
+  security:
+    allowInsecureImages: true
+
+# MySQL configurations for helm dependency
+# you can find more details about this here https://artifacthub.io/packages/helm/bitnami/mysql
+mysql:
+  enabled: false
+
+# OpenSearch Helm Dependency
+# you can find more details about this here https://artifacthub.io/packages/helm/opensearch-project-helm-charts/opensearch/2.12.2
+opensearch:
+  enabled: true
+  image:
+    repository: opensearchproject/opensearch
+    tag: 2.19.3
+    pullPolicy: "IfNotPresent"
+  clusterName: opensearch
+  fullnameOverride: opensearch
+  imagePullPolicy: Always
+  opensearchJavaOpts: "-Xmx2g -Xms1g"
+  persistence:
+    size: 30Gi
+  protocol: http
+  httpPort: 9200
+  config:
+    opensearch.yml: |
+      plugins.security.disabled: true
+      indices.query.bool.max_clause_count: 4096
+  singleNode: true
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "2Gi"
+    limits:
+      cpu: "500m"
+      memory: "3Gi"
+
+# Airflow configurations for helm dependency
+# you can find more details about this here https://github.com/airflow-helm/charts
+airflow:
+  enabled: true
+  airflow:
+    image:
+      repository: docker.getcollate.io/openmetadata/ingestion
+      tag: 1.10.14
+      pullPolicy: "IfNotPresent"
+    executor: "KubernetesExecutor"
+    fernetKey: "${vault:dp/data/platform/openmetadata#FERNET_KEY}"
+    podAnnotations:
+      reloader.stakater.com/auto: "true"
+      secrets-reloader.security.bank-vaults.io/reload-on-secret-change: "true"
+      vault.security.banzaicloud.io/vault-env-from-path: "dp/data/platform/openmetadata"
+    config:
+      # This is required for OpenMetadata UI to fetch status of DAGs
+      AIRFLOW__API__AUTH_BACKENDS: "airflow.api.auth.backend.session,airflow.api.auth.backend.basic_auth"
+      # OpenMetadata Airflow Apis Plugin DAGs Configuration
+      AIRFLOW__OPENMETADATA_AIRFLOW_APIS__DAG_GENERATED_CONFIGS: "/opt/airflow/dags"
+      # Kubernetes Executor Configuration for increased watch timeout to avoid scheduler pod restarts
+      AIRFLOW__KUBERNETES_EXECUTOR__KUBERNETES_WATCH_TIMEOUT_SECONDS: "600"
+    users:
+    - username: admin
+      password: "${vault:dp/data/platform/openmetadata#AIRFLOW_PASSWORD}"
+      role: Admin
+      email: admin@example.com
+      firstName: Admin
+      lastName: User
+    extraPipPackages:
+      - openmetadata-ingestion[glue]==1.11.6.2
+      - openmetadata-ingestion[trino]==1.11.6.2
+      - openmetadata-ingestion==1.11.6.2
+      - openmetadata_managed_apis==1.11.6.2
+      - apache-airflow-providers-trino==6.0.0
+    extraEnv: []
+    nodeSelector: {}
+    tolerations: []
+    # extraVolumes:
+    #   - name: airflow-local
+    #     persistentVolumeClaim:
+    #       claimName: airflow-local-pvc
+    # extraVolumeMounts:
+    #   - name: airflow-local
+    #     mountPath: /home/airflow/.local
+    # defaultSecurityContext:
+    #   fsGroup: 50000
+  web:
+    replicas: 1
+    service:
+      type: ClusterIP
+      externalPort: 8080
+    extraVolumes:
+    - name: pod-template
+      configMap:
+        name: openmetadata-pod-template
+        defaultMode: 420
+    extraVolumeMounts:
+      - name: pod-template
+        readOnly: true
+        subPath: pod_template.yaml
+        mountPath: /opt/airflow/pod_templates/pod_template.yaml
+    readinessProbe:
+      enabled: true
+      initialDelaySeconds: 60
+      periodSeconds: 30
+      timeoutSeconds: 10
+      failureThreshold: 10
+    livenessProbe:
+      enabled: true
+      initialDelaySeconds: 60
+      periodSeconds: 30
+      timeoutSeconds: 10
+      failureThreshold: 10
+    resources:
+      requests:
+        cpu: 200m
+        memory: 1.5Gi
+      limits:
+        cpu: 500m
+        memory: 3Gi
+  postgresql:
+    enabled: false
+  redis:
+    enabled: false
+  externalDatabase:
+    type: postgres
+    host: "${vault:dp/data/platform/openmetadata#DB_HOST}"
+    port: 5432
+    database: airflow_om
+    user: airflow_user
+    passwordSecret: openmetadata-creds
+    passwordSecretKey: AIRFLOW_DB_PASSWORD
+  serviceAccount:
+    create: true
+    name: "airflow"
+    annotations:
+      eks.amazonaws.com/role-arn: arn:aws:iam::797051843292:role/dp-prod-open-metadata-role
+  scheduler:
+    logCleanup:
+      enabled: false
+    resources:
+      requests:
+        cpu: 350m
+        memory: 1.5Gi
+      limits:
+        cpu: 1
+        memory: 2Gi
+  triggerer:
+    enabled: false
+  dags:
+    persistence:
+      enabled: true
+      # NOTE: "" means cluster-default
+      storageClass: "efs-rwx"
+      size: 1Gi
+      accessMode: ReadWriteMany
+  logs:
+    persistence:
+      enabled: true
+      # empty string means cluster-default
+      storageClass: "efs-rwx"
+      accessMode: ReadWriteMany
+      size: 1Gi
+      cleanup:
+        enabled: false
+        schedule: "0 4 * * *"
+        retainDays: 180

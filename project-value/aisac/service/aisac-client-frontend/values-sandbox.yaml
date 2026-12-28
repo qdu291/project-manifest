@@ -1,0 +1,35 @@
+serviceName: aisac-client-frontend
+vaultEnvFromPaths:
+  - aisac/data/common/service/client-frontend
+  - aisac/data/sandbox/service/client-frontend
+  - aisac/data/base/common
+image:
+  repository: 873579225208.dkr.ecr.ap-southeast-1.amazonaws.com/aisac-sandbox-client-frontend
+  tag: "v1.3.5"
+service:
+  port: 3000
+  containerPort: 3000
+  targetPort: 3000
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+  rules:
+    - host: agri.aisac-sandbox.vnsilicon.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+resources:
+  requests:
+    cpu: 10m
+    memory: 150Mi
+tolerations:
+  - effect: NoSchedule
+    key: sandbox
+    operator: Equal
+    value: "true"
+nodeSelector:
+  sandbox: "true"
+  kubernetes.io/arch: amd64

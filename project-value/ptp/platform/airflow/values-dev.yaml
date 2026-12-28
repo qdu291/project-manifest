@@ -1,0 +1,38 @@
+images:
+  airflow:
+    repository: 061051247257.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-dev-aidata-airflow
+    tag: 9311dd1-202602100355-12410
+    digest: ~
+    pullPolicy: Always
+airflowPodAnnotations:
+  vault.security.banzaicloud.io/vault-addr: "https://vault-internal.dip-dev.vnsilicon.cloud:443"
+workers:
+  serviceAccount:
+    create: true
+    automountServiceAccountToken: true
+    annotations:
+      eks.amazonaws.com/role-arn: arn:aws:iam::061051247257:role/ptp-dev-aidata-airflow-role
+webserver:
+  serviceAccount:
+    create: false
+    name: airflow-worker
+    annotations:
+      eks.amazonaws.com/role-arn: arn:aws:iam::061051247257:role/ptp-dev-aidata-airflow-role
+    automountServiceAccountToken: true
+config:
+  secrets:
+    backend_kwargs: '{"connections_path": "platform/aidata/airflow/connections", "variables_path": "platform/aidata/airflow/variables", "mount_point": "ptp", "auth_type": "kubernetes", "kubernetes_role": "ptp-app", "url": "https://vault-internal.dip-dev.vnsilicon.cloud", "auth_mount_point": "ptp"}'
+  logging:
+    remote_base_log_folder: 's3://ptp-dev-aidata-operation/airflow-log/'
+  webserver:
+    base_url: 'https://airflow.dt-dev.vnsilicon.cloud'
+externalRedis:
+  host: redis-aidata.i.ptp-dev.io
+  port: 6379
+ingress:
+  web:
+    enabled: true
+    host: airflow.dt-dev.vnsilicon.cloud
+dags:
+  gitSync:
+    branch: main

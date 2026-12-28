@@ -1,0 +1,2 @@
+env:
+  VAULT_ADDR: https://vault-internal.dip-staging.vnsilicon.cloud

@@ -1,0 +1,42 @@
+serviceName: md-authen-service
+vaultEnvFromPaths:
+  - "md/data/sandbox/service/authen-service"
+  - "md/data/sandbox/base/common"
+  - "md/data/sandbox/base/postgres-md-auth"
+  - "md/data/common/service/authen-service"
+image:
+  repository: 127669645465.dkr.ecr.ap-southeast-1.amazonaws.com/md-sandbox-authen-service
+  tag: v0.4.0
+service:
+  port: 4480
+  containerPort: 4480
+  targetPort: 4480
+livenessProbe:
+  httpGet:
+    path: /health/livez
+    port: http
+readinessProbe:
+  httpGet:
+    path: /health/readyz
+    port: http
+configmap:
+  enabled: true
+  data:
+    DB_HOST: vault:md/data/sandbox/base/postgres#DB_SOURCE_HOST
+    DB_USER: vault:md/data/sandbox/base/postgres#DB_SOURCE_USERNAME
+    DB_PASSWORD: vault:md/data/sandbox/base/postgres#DB_SOURCE_PASSWORD
+externalSecret:
+  enabled: false
+scaledObject:
+  maxReplicaCount: 2
+tolerations:
+  - key: sandbox
+    value: "true"
+    effect: NoSchedule
+nodeSelector:
+  sandbox: "true"
+  kubernetes.io/arch: amd64
+resources:
+  requests:
+    cpu: 10m
+    memory: 128Mi

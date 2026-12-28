@@ -1,0 +1,238 @@
+ec2NodeClass:
+  global:
+    kubelet:
+      maxPods: 110
+      systemReserved:
+        cpu: "200m"
+        memory: "256Mi"
+        ephemeralStorage: "1Gi"
+      kubeReserved:
+        cpu: "200m"
+        memory: "384Mi"
+        ephemeralStorage: "2Gi"
+    role: "ptp-prod-node-role"
+    securityGroupSelectorTerms:
+    - tags:
+        karpenter.sh/discovery: "ptp-prod"
+    subnetSelectorTerms:
+    - tags:
+        karpenter.sh/discovery: "ptp-prod"
+    tags:
+      AWSAccount: "495456316963"
+      Environment: "prod"
+      karpenter.sh/discovery: "ptp-prod"
+      AWSRegion: "ap-southeast-7"
+
+  list:
+    - name: "platform"
+      tags:
+        ProjectName: "DIP"
+
+    - name: "gpass-nodeclass"
+      blockDeviceMappings:
+      - deviceName: /dev/xvdb
+        ebs:
+          volumeSize: 60Gi
+          volumeType: gp3
+      tags:
+        Component: GPASS
+
+nodePool:
+  global:
+    requirements:
+      - key: topology.kubernetes.io/zone
+        operator: In
+        values:
+          - "ap-southeast-7a"
+          - "ap-southeast-7b"
+          - "ap-southeast-7c"
+      - key: karpenter.sh/capacity-type
+        operator: In
+        values:
+          - on-demand
+
+  list:
+    - name: "platform"
+      labels:
+        platform: "true"
+      taints:
+      - key: platform
+        value: "true"
+        effect: NoSchedule
+      nodeClassRef:
+        name: "platform"
+      requirements:
+        - key: karpenter.k8s.aws/instance-family
+          operator: In
+          values:
+            - t3
+            - t3a
+            - m5
+            - m5a
+            - m6a
+            - m6i
+            - c6a
+            - c6i
+            - c5
+            - c5a
+            - c7i
+            - c7i-flex
+            - m7i
+            - r6a
+            - r6i
+            - r7a
+        - key: karpenter.k8s.aws/instance-memory
+          operator: In
+          values:
+            - "8192"
+            - "16384"
+
+    - name: "default-arm"
+      nodeClassRef:
+        name: "default"
+      # taints:
+      # - key: architecture
+      #   value: "arm64"
+      #   effect: NoSchedule
+      requirements:
+        - key: karpenter.k8s.aws/instance-family
+          operator: In
+          values:
+            - t4g
+            - m6g
+            - m7g
+            - m8g
+            - r7g
+            - r6g
+            - c6g
+            - c7g
+            - c8g
+        - key: kubernetes.io/arch
+          operator: In
+          values:
+            - arm64
+        - key: karpenter.sh/capacity-type
+          operator: In
+          values:
+            - on-demand
+        - key: karpenter.k8s.aws/instance-memory
+          operator: In
+          values:
+            - "8192"
+            - "16384"
+
+    - name: "gpass-nodepool"
+      labels:
+        Component: GPASS
+      taints:
+      - key: app
+        value: gpass
+        effect: NoSchedule
+      nodeClassRef:
+        name: "gpass-nodeclass"
+      requirements:
+        - key: karpenter.k8s.aws/instance-category
+          operator: In
+          values:
+            - t
+            - m
+            - c
+            - r
+        - key: karpenter.k8s.aws/instance-family
+          operator: In
+          values:
+            - t3
+            - t3a
+            - m5
+            - m5a
+            - m6a
+            - m6i
+            - c6a
+            - c6i
+            - c7i
+            - c7i-flex
+            - c5
+            - c5a
+            - m7i
+            - r5a
+            - r6a
+            - r7i
+        - key: karpenter.k8s.aws/instance-hypervisor
+          operator: In
+          values:
+            - xen
+            - nitro
+        - key: kubernetes.io/arch
+          operator: In
+          values:
+            - amd64
+        - key: karpenter.sh/capacity-type
+          operator: In
+          values:
+            - on-demand
+        - key: karpenter.k8s.aws/instance-cpu
+          operator: In
+          values:
+            - "2"
+            - "4"
+            - "8"
+        - key: karpenter.k8s.aws/instance-memory
+          operator: In
+          values:
+            - "8192"
+            - "16384"
+
+    - name: "gpass-cpu-optimized-nodepool"
+      labels:
+        instance-type: cpu-optimized
+        Component: GPASS
+      taints:
+      - key: "app"
+        value: "gpass"
+        effect: "NoSchedule"
+      - key: "cpu-optimized"
+        value: "true"
+        effect: "NoSchedule"
+      nodeClassRef:
+        name: gpass-nodeclass
+      requirements:
+        - key: karpenter.k8s.aws/instance-category
+          operator: In
+          values:
+            - t
+            - c
+        - key: karpenter.k8s.aws/instance-family
+          operator: In
+          values:
+            - t3
+            - t3a
+            - c5
+            - c5a
+            - c6i
+            - c6a
+            - c7i
+            - c7i-flex
+        - key: karpenter.k8s.aws/instance-hypervisor
+          operator: In
+          values:
+            - xen
+            - nitro
+        - key: kubernetes.io/arch
+          operator: In
+          values:
+            - amd64
+        - key: karpenter.sh/capacity-type
+          operator: In
+          values:
+            - on-demand
+        - key: karpenter.k8s.aws/instance-cpu
+          operator: In
+          values:
+            - "2"
+            - "4"
+            - "8"
+        - key: karpenter.k8s.aws/instance-memory
+          operator: In
+          values:
+            - "8192"
+            - "16384"

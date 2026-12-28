@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ory-vars
+data:
+  DSN: "vault:aisac/data/platform/ory#DSN"
+  SECRETS_DEFAULT: "vault:aisac/data/platform/ory#SECRETS_DEFAULT"
+  SECRETS_COOKIE: "vault:aisac/data/platform/ory#SECRETS_COOKIE"
+  SECRETS_CIPHER: "vault:aisac/data/platform/ory#SECRETS_CIPHER"

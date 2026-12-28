@@ -1,0 +1,50 @@
+{{- if .Values.scaledObject.enabled }}
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: {{ include "vnsilicon.name" . }}
+  labels:
+    {{- include "vnsilicon.labels" . | nindent 4 }}
+  {{- if .Values.scaledObject.annotations }}
+  annotations:
+    {{- toYaml .Values.scaledObject.annotations | nindent 4 }}
+  {{- end }}
+spec:
+  {{- if .Values.scaledObject.behavior }}
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown:
+          policies:
+          {{- range .Values.scaledObject.behavior.scaleDown.policies }}
+          - periodSeconds: {{ .periodSeconds }}
+            type: {{ .type }}
+            value: {{ .value }}
+          {{- end }}
+          stabilizationWindowSeconds: {{ .Values.scaledObject.behavior.scaleDown.stabilizationWindowSeconds }}
+        scaleUp:
+          policies:
+          {{- range .Values.scaledObject.behavior.scaleUp.policies }}
+          - periodSeconds: {{ .periodSeconds }}
+            type: {{ .type }}
+            value: {{ .value }}
+          {{- end }}
+          stabilizationWindowSeconds: {{ .Values.scaledObject.behavior.scaleUp.stabilizationWindowSeconds }}
+      name: {{ include "vnsilicon.name" . }}
+  {{- end }}
+  {{- if .Values.scaledObject.cooldownPeriod }}
+  cooldownPeriod: {{ .Values.scaledObject.cooldownPeriod }}
+  {{- end }}
+  {{- if .Values.scaledObject.maxReplicaCount }}
+  maxReplicaCount: {{ .Values.scaledObject.maxReplicaCount }}
+  {{- end }}
+  minReplicaCount: {{ .Values.scaledObject.minReplicaCount }}
+  {{- if .Values.scaledObject.pollingInterval }}
+  pollingInterval: {{ .Values.scaledObject.pollingInterval }}
+  {{- end }}
+  scaleTargetRef:
+    name: {{ include "vnsilicon.name" . }}
+    kind: Deployment
+  triggers:
+  {{- toYaml .Values.scaledObject.triggers | nindent 2 }}
+{{- end }}

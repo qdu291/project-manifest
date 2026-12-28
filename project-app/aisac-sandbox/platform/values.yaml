@@ -1,0 +1,12 @@
+spec:
+  project: aisac-sandbox
+  destination:
+    server: https://4A31E46E008F441E12E4A5527F8D3F59.gr7.ap-southeast-1.eks.amazonaws.com
+    project: aisac-sandbox
+    folder: platform
+  source:
+    repoURL: git@github.com:Vietnam-Silicon/project-manifest.git
+    targetRevision: master
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

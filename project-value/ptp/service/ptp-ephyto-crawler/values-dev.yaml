@@ -1,0 +1,40 @@
+serviceName: ptp-ephyto-crawler
+vaultEnvFromPaths:
+  - ptp/data/service/ephyto
+  - ptp/data/common/service/ephyto
+  - ptp/data/base/mongodb/log
+  - ptp/data/base/mongodb/ephyto
+  - ptp/data/base/common
+image:
+  repository: 061051247257.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-dev-ephyto-crawler
+  tag: a52411d
+
+podLabels:
+  metrics_scraping: "false"
+
+extraIngress:
+  - name: ptp-ephyto-crawler-private
+    ingressClassName: nginx-private
+    rules:
+      - host: ephyto-crawler.i.ptp-dev.io
+        paths:
+          - path: /
+            pathType: Prefix
+configmap:
+  enabled: false
+externalSecret:
+  enabled: false
+# additionalPorts:
+#   - name: simulator
+#     containerPort: 15091
+#     protocol: TCP
+# extraService:
+#   - name: ptp-ephyto-crawler-simulator
+#     type: ClusterIP
+#     port: 15091
+#     containerPort: 15091
+#     targetPort: 15091
+#     protocol: TCP
+
+nodeSelector: 
+  kubernetes.io/arch: "arm64"

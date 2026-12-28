@@ -1,0 +1,19 @@
+serviceName: aisac-common-backend
+vaultEnvFromPaths:
+  - aisac/data/service/aisac-common-backend
+  - aisac/data/common/service/aisac-common-backend
+  - aisac/data/base/redis
+  - aisac/data/base/postgres
+  - aisac/data/base/postgres-common-backend
+image:
+  repository: 107597587604.dkr.ecr.ap-southeast-1.amazonaws.com/aisac-dev-common-backend
+  tag: "latest"
+serviceAccount:
+  create: true
+  name: aisac-common-backend
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::107597587604:role/aisac-dev-common-backend-role
+service:
+  port: 8080
+  containerPort: 8080
+  targetPort: 8080

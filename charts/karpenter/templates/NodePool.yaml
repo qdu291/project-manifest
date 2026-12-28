@@ -1,0 +1,42 @@
+{{- range $nodePool := .Values.nodePool.list }}
+---
+apiVersion: karpenter.sh/v1
+kind: NodePool
+metadata:
+  name: {{ $nodePool.name }}
+spec:
+  limits:
+    cpu: {{ default 1000 }}
+  template:
+    {{- if $nodePool.labels }}
+    metadata:
+      labels:
+        {{- range $key, $value := $nodePool.labels }}
+        {{ $key }}: {{ $value | quote }}
+        {{- end }}
+    {{- end }}
+    spec:
+      expireAfter: {{ default "72h" $.Values.nodePool.global.expireAfter }}
+      nodeClassRef:
+        group: {{ ($nodePool.nodeClassRef.group | default "karpenter.k8s.aws") }}
+        kind: {{ ($nodePool.nodeClassRef.kind | default "EC2NodeClass") }}
+        name: {{ $nodePool.nodeClassRef.name }}
+      {{- if $nodePool.taints }}
+      taints:
+        {{- range $taint := $nodePool.taints }}
+        - key: {{ $taint.key | quote }}
+          value: {{ $taint.value | quote }}
+          effect: {{ $taint.effect }}
+        {{- end }}
+      {{- end }}
+      requirements:
+        - key: karpenter.k8s.aws/instance-generation
+          operator: Gt
+          values:
+          - "2"
+        {{ include "mergeRequirements" (list $nodePool.requirements (($.Values.nodePool.global | default dict).requirements | default list)) | indent 8 }}
+  disruption:
+    budgets: {{ toYaml (coalesce (($nodePool.disruption | default dict).budgets | default list ) (($.Values.nodePool.global.disruption | default dict).budgets | default list) (list (dict "nodes" "20%"))) | nindent 6}}
+    consolidateAfter: {{ coalesce (($nodePool.disruption | default dict).consolidateAfter | default dict) (($.Values.nodePool.global.disruption | default dict).consolidateAfter | default dict) "2m" }}
+    consolidationPolicy: {{ coalesce (($nodePool.disruption | default dict).consolidationPolicy | default dict) (($.Values.nodePool.global.disruption | default dict).consolidationPolicy | default dict) "WhenEmptyOrUnderutilized" }}
+{{- end }}

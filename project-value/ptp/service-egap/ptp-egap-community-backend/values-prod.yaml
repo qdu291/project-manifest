@@ -1,0 +1,64 @@
+serviceName: ptp-egap-community-backend
+vaultEnvFromPaths:
+  - ptp/data/service/egap/community-backend
+  - ptp/data/base/egap
+  - ptp/data/base/common
+image:
+  repository: 495456316963.dkr.ecr.ap-southeast-7.amazonaws.com/ptp-egap-prod-community-backend
+  tag: "v1.7.9"
+serviceAccount:
+  create: true
+  name: ptp-egap-community-backend
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::495456316963:role/ptp-prod-egap-community-role
+ingress:
+  enabled: true
+  ingressClassName: nginx-private
+  rules:
+    - host: community-backend.i.ptp-prod.io
+      paths:
+        - path: /
+          pathType: Prefix
+resources:
+  requests:
+    cpu: 10m
+    memory: 160Mi
+configmap:
+  enabled: false
+externalSecret:
+  enabled: false
+# scaledObject:
+#   enabled: true
+#   cooldownPeriod: 300
+#   maxReplicaCount: 5
+#   minReplicaCount: 1
+#   pollingInterval: 60
+#   behavior:
+#     scaleDown:
+#       policies:
+#         - periodSeconds: 300
+#           type: Pods
+#           value: 1
+#       stabilizationWindowSeconds: 300
+#     scaleUp:
+#       policies:
+#         - periodSeconds: 60
+#           type: Pods
+#           value: 1
+#       stabilizationWindowSeconds: 60
+#   triggers:
+#     - metadata:
+#         value: "80"
+#       metricType: Utilization
+#       type: cpu
+#     - metadata:
+#         value: "80"
+#       metricType: Utilization
+#       type: memory
+nodeSelector:
+  kubernetes.io/arch: "arm64"
+tolerations:
+  - key: "architecture"
+    operator: "Equal"
+    value: "arm64"
+    effect: "NoSchedule"

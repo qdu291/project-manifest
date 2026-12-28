@@ -1,0 +1,15 @@
+serviceName: md-sphere-docs
+image:
+  repository: 312983086047.dkr.ecr.ap-southeast-1.amazonaws.com/md-dev-sphere-docs
+  tag: cd4d11b
+service:
+  enabled: true
+  port: 8080
+  containerPort: 8080
+  targetPort: 8080
+ingress:
+  enabled: false
+configmap:
+  enabled: false
+externalSecret:
+  enabled: false

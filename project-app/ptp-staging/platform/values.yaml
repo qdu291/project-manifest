@@ -1,0 +1,12 @@
+spec:
+  project: ptp-staging
+  destination:
+    server: https://87459F20DD5EC430F51ABF1C9E27F532.gr7.ap-southeast-1.eks.amazonaws.com
+    project: ptp-staging
+    folder: platform
+  source:
+    repoURL: git@github.com:Vietnam-Silicon/project-manifest.git
+    targetRevision: master
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

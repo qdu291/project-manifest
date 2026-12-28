@@ -1,0 +1,65 @@
+serviceName: ptp-egap-central-lab-be
+vaultEnvFromPaths:
+  - ptp/data/service/egap/central-lab-be
+  - ptp/data/common/service/egap/central-lab-be
+  - ptp/data/base/egap
+  - ptp/data/base/postgres/egap
+  - ptp/data/base/common
+image:
+  repository: 495456316963.dkr.ecr.ap-southeast-7.amazonaws.com/ptp-egap-prod-central-lab-be
+  tag: "v1.0.9"
+ingress:
+  ingressClassName: nginx-private
+  rules:
+    - host: central-lab-egap.i.ptp-prod.io
+      paths:
+        - path: /
+          pathType: Prefix
+
+configmap:
+  enabled: false
+externalSecret:
+  enabled: false
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+
+# scaledObject:
+#   enabled: true
+#   cooldownPeriod: 300
+#   maxReplicaCount: 5
+#   minReplicaCount: 1
+#   pollingInterval: 60
+#   behavior:
+#     scaleDown:
+#       policies:
+#         - periodSeconds: 300
+#           type: Pods
+#           value: 1
+#       stabilizationWindowSeconds: 300
+#     scaleUp:
+#       policies:
+#         - periodSeconds: 60
+#           type: Pods
+#           value: 1
+#       stabilizationWindowSeconds: 60
+#   triggers:
+#     - metadata:
+#         value: "80"
+#       metricType: Utilization
+#       type: cpu
+#     - metadata:
+#         value: "80"
+#       metricType: Utilization
+#       type: memory
+
+nodeSelector: 
+  kubernetes.io/arch: "arm64"
+
+tolerations:
+- key: "architecture"
+  operator: "Equal"
+  value: "arm64"
+  effect: "NoSchedule"

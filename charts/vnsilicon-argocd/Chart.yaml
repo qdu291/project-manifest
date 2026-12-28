@@ -1,0 +1,10 @@
+apiVersion: v2
+name: vnsilicon-argocd
+description: A Helm chart for deploy vnsilicon-argocd
+
+
+type: application
+
+version: 1.0.0
+
+appVersion: "1.0.0"

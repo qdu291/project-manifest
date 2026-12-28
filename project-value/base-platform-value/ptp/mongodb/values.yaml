@@ -1,0 +1,30 @@
+pdb:
+  create: true
+
+auth:
+  existingSecret: "mongodb-auth-secret"
+
+persistence:
+  storageClass: "gp3"
+
+tolerations:
+  - key: platform
+    value: "true"
+    effect: NoSchedule
+nodeSelector:
+  platform: "true"
+
+resources:
+  requests:
+    cpu: 1
+    memory: 512Mi
+
+affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: topology.kubernetes.io/zone
+              operator: In
+              values:
+                - ap-southeast-1a

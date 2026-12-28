@@ -1,0 +1,80 @@
+deployment:
+  nodeSelector:
+    sandbox: "true"
+  tolerations:
+    - key: "sandbox"
+      operator: "Equal"
+      value: "true"
+      effect: "NoSchedule"
+  extraEnv:
+    - name: DSN
+      value: vault:md/data/sandbox/platform/ory#DSN
+    - name: COURIER_SMTP_CONNECTION_URI
+      value: vault:md/data/sandbox/platform/ory#COURIER_SMTP_CONNECTION_URI
+    - name: SECRETS_DEFAULT
+      value: vault:md/data/sandbox/platform/ory#secretsDefault
+    - name: SECRETS_COOKIE
+      value: vault:md/data/sandbox/platform/ory#secretsCookie
+    - name: SECRETS_CIPHER
+      value: vault:md/data/sandbox/platform/ory#secretsCipher
+    - name: IDENTITY
+      value: vault:md/data/sandbox/platform/ory#KRATOS_IDENTITY
+    - name: SERVE
+      value: vault:md/data/sandbox/platform/ory#KRATOS_SERVE
+    - name: SELFSERVICE
+      value: vault:md/data/sandbox/platform/ory#KRATOS_SELFSERVICE
+    - name: COOKIES
+      value: vault:md/data/sandbox/platform/ory#KRATOS_COOKIES
+    - name: SESSION_COOKIE
+      value: vault:md/data/sandbox/platform/ory#KRATOS_SESSION_COOKIE
+kratos:
+  config:
+    selfservice:
+      flows:
+        login:
+          lifespan: 24h
+        registration:
+          lifespan: 24h
+          after:
+            password:
+              hooks:
+                - hook: web_hook
+                  config:
+                    url: "http://md-dashboard-api:8080/users/recon"
+                    method: PUT
+                    body: file:///etc/custom/config/user_recon_payload.jsonnet
+                    response:
+                      ignore: true
+                    auth:
+                      type: api_key
+                      config:
+                        in: header
+                        name: X-API-Key
+                        value: "64wEjsBmmDTGKPUmBhfjdjgx4J3iQYGz"
+        settings:
+          ui_url: "https://oathkeeper.iins-demo.bks.com/proxy/kratos/self-service/settings/browser"
+    courier:
+      smtp:
+        from_address: noreply_sandbox_staging_md@vnsilicon.net
+        from_name: Sandbox Minister Dashboard
+
+  automigration:
+    enabled: true
+
+statefulSet:
+  nodeSelector:
+    sandbox: "true"
+  tolerations:
+    - key: "sandbox"
+      operator: "Equal"
+      value: "true"
+      effect: "NoSchedule"
+
+job:
+  nodeSelector:
+    sandbox: "true"
+  tolerations:
+    - key: "sandbox"
+      operator: "Equal"
+      value: "true"
+      effect: "NoSchedule"

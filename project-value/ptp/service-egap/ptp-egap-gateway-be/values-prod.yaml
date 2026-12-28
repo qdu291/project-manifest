@@ -1,0 +1,66 @@
+serviceName: ptp-egap-gateway-be
+vaultEnvFromPaths:
+  - ptp/data/service/egap/gateway-be
+  - ptp/data/base/egap
+  - ptp/data/base/postgres/egap
+image:
+  repository: 495456316963.dkr.ecr.ap-southeast-7.amazonaws.com/ptp-egap-prod-gateway-be
+  tag: v1.0.18-hf-arm
+
+podLabels:
+  metrics_scraping: "false"
+
+ingress:
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: 'true'
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    # nginx.ingress.kubernetes.io/rewrite-target: /api$2
+    # CORS configuration
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "https://gpass.e-trace.bks.com, https://gpass.bks.com"
+    nginx.ingress.kubernetes.io/cors-allow-methods: "GET, PUT, POST, DELETE, PATCH, OPTIONS"
+    nginx.ingress.kubernetes.io/cors-allow-headers: "Content-Type, Authorization, x-source-channel, x-e-trace-source"
+    nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
+  rules:
+    - host: gpass.e-trace.bks.com # Host specified in the kustomize patch
+      paths:
+        - path: /api(?!/change-locale)(/|$)((.*))
+          pathType: ImplementationSpecific
+    - host: gpass.doa.go.th
+      paths:
+        - path: /api(?!/change-locale)(/|$)((.*))
+          pathType: ImplementationSpecific
+    - host: gpass.bks.com
+      paths:
+        - path: /api(?!/change-locale)(/|$)((.*))
+          pathType: ImplementationSpecific
+extraIngress:
+  - name: ptp-controller-be-private
+    ingressClassName: nginx-private
+    rules:
+      - host: gateway-egap.i.ptp-prod.io
+        paths:
+          - path: /
+            pathType: Prefix
+resources:
+  requests:
+    cpu: 10m
+    memory: 150Mi
+configmap:
+  enabled: true
+  data:
+    DIRECTUS_ADMIN_TOKEN: vault:ptp/data/service/egap/directus#ADMIN_TOKEN
+    DT_DIRECTUS_SECRET_KEY: vault:ptp/data/service/directus#SECRET
+externalSecret:
+  enabled: false
+
+nodeSelector: 
+  kubernetes.io/arch: "arm64"
+
+tolerations:
+- key: "architecture"
+  operator: "Equal"
+  value: "arm64"
+  effect: "NoSchedule"

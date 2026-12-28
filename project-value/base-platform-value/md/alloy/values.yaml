@@ -1,0 +1,21 @@
+alloy:
+  configMap:
+    create: false
+
+controller:
+  podAnnotations:
+    secrets-reloader.security.bank-vaults.io/reload-on-secret-change: "true"
+    vault.security.banzaicloud.io/vault-path: "md"
+    vault.security.banzaicloud.io/vault-skip-verify: "true"
+    vault.security.banzaicloud.io/vault-env-from-path: "md/data/platform/alloy"
+  tolerations:
+    - operator: Exists
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+        - matchExpressions:
+            - key: eks.amazonaws.com/compute-type
+              operator: NotIn
+              values:
+                - fargate

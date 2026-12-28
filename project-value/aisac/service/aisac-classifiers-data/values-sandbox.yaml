@@ -1,0 +1,42 @@
+serviceName: aisac-classifiers-data
+vaultEnvFromPaths:
+  - aisac/data/sandbox/service/aidata/classifiers-data
+  - aisac/data/common/service/aidata/classifiers-data
+image:
+  repository: 873579225208.dkr.ecr.ap-southeast-1.amazonaws.com/aisac-staging-aidata-classifiers-data
+  tag: v0.4.0
+serviceAccount:
+  create: true
+  name: aisac-classifiers-data
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::873579225208:role/aisac-staging-aidata-classifiers-data-role
+service:
+  enabled: true
+  type: ClusterIP
+  port: 8000
+  containerPort: 8000
+  targetPort: 8000
+  protocol: TCP
+resources:
+  requests:
+    cpu: 50m
+    memory: 768Mi
+tolerations:
+  - key: app
+    operator: Equal
+    value: aidata
+    effect: NoSchedule
+  - key: sandbox
+    operator: Equal
+    value: "true"
+    effect: NoSchedule
+            
+nodeSelector:
+  sandbox: "true"
+  kubernetes.io/arch: amd64
+  Component: AIDATA
+
+resources:
+  requests:
+    cpu: 128m
+    memory: 1.2Gi

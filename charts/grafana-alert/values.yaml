@@ -1,0 +1,438 @@
+# Global configuration for all alerts
+global:
+  orgId: 1
+  datasourceUid: P922BCAC97AC3C9A8
+  timeRange:
+    from: 300
+    to: 0
+  runbookUrl: https://runbook_url.com
+
+# Alert Groups Configuration
+alertGroups: []
+  # ALB (Application Load Balancer) Alerts
+  # - name: HTTP ALB 4xx
+  #   folder: PTP-ALB
+  #   interval: 1m
+  #   alerts:
+  #     - uid: alb-4xx
+  #       title: HttpAlb4xx
+  #       alertType: alb
+  #       instant: true
+  #       intervalMs: 1000
+  #       maxDataPoints: 43200
+  #       refId: A
+  #       severities:
+  #         - level: warning
+  #           expr: 'aws_applicationelb_httpcode_elb_4_xx_count_sum{dimension_LoadBalancer=~"app/ptp-dev-public-ingress-nginx.*"} > 20'
+  #           description: 'HTTP 4xx error count for ELB {{ $labels.dimension_LoadBalancer }} (>20 in 2m)'
+  #         - level: critical
+  #           expr: 'aws_applicationelb_httpcode_elb_4_xx_count_sum{dimension_LoadBalancer=~"app/ptp-dev-public-ingress-nginx.*"} > 50'
+  #           description: 'HTTP 4xx error count for ELB {{ $labels.dimension_LoadBalancer }} (>50 in 2m)'
+
+  # - name: HTTP ALB 5xx
+  #   folder: PTP-ALB
+  #   interval: 1m
+  #   alerts:
+  #     - uid: alb-5xx
+  #       title: HttpAlb5xx
+  #       alertType: alb
+  #       instant: true
+  #       intervalMs: 1000
+  #       maxDataPoints: 43200
+  #       refId: A
+  #       severities:
+  #         - level: warning
+  #           expr: 'aws_applicationelb_httpcode_elb_5_xx_count_sum{dimension_LoadBalancer=~"app/ptp-dev-public-ingress-nginx.*"} > 5'
+  #           description: 'HTTP 5xx error count for ELB {{ $labels.dimension_LoadBalancer }} (>5 in 2m)'
+  #         - level: critical
+  #           expr: 'aws_applicationelb_httpcode_elb_5_xx_count_sum{dimension_LoadBalancer=~"app/ptp-dev-public-ingress-nginx.*"} > 20'
+  #           description: 'HTTP 5xx error count for ELB {{ $labels.dimension_LoadBalancer }} (>20 in 2m)'
+
+  # - name: HTTP ALB Target 4xx
+  #   folder: PTP-ALB
+  #   interval: 1m
+  #   alerts:
+  #     - uid: alb-target-4xx
+  #       title: HttpAlbTarget4xx
+  #       alertType: alb
+  #       instant: true
+  #       intervalMs: 1000
+  #       maxDataPoints: 43200
+  #       refId: A
+  #       severities:
+  #         - level: warning
+  #           expr: 'aws_applicationelb_httpcode_target_4_xx_count_sum{dimension_LoadBalancer=~"app/ptp-dev-public-ingress-nginx.*"} > 20'
+  #           description: 'HTTP 4xx target error count for ELB {{ $labels.dimension_LoadBalancer }} (>20 in 2m)'
+  #         - level: critical
+  #           expr: 'aws_applicationelb_httpcode_target_4_xx_count_sum{dimension_LoadBalancer=~"app/ptp-dev-public-ingress-nginx.*"} > 50'
+  #           description: 'HTTP 4xx target error count for ELB {{ $labels.dimension_LoadBalancer }} (>50 in 2m)'
+
+  # - name: HTTP ALB Target 5xx
+  #   folder: PTP-ALB
+  #   interval: 1m
+  #   alerts:
+  #     - uid: alb-target-5xx
+  #       title: HttpAlbTarget5xx
+  #       alertType: alb
+  #       instant: true
+  #       intervalMs: 1000
+  #       maxDataPoints: 43200
+  #       refId: A
+  #       severities:
+  #         - level: warning
+  #           expr: 'aws_applicationelb_httpcode_target_5_xx_count_sum{dimension_LoadBalancer=~"app/ptp-dev-public-ingress-nginx.*"} > 5'
+  #           description: 'HTTP 5xx target error count for ELB {{ $labels.dimension_LoadBalancer }} (>5 in 2m)'
+  #         - level: critical
+  #           expr: 'aws_applicationelb_httpcode_target_5_xx_count_sum{dimension_LoadBalancer=~"app/ptp-dev-public-ingress-nginx.*"} > 20'
+  #           description: 'HTTP 5xx target error count for ELB {{ $labels.dimension_LoadBalancer }} (>20 in 2m)'
+
+  # - name: HTTP ALB New Connections
+  #   folder: PTP-ALB
+  #   interval: 1m
+  #   alerts:
+  #     - uid: alb-new-conn
+  #       title: HttpAlbNewConn
+  #       alertType: alb
+  #       instant: true
+  #       intervalMs: 1000
+  #       maxDataPoints: 43200
+  #       refId: A
+  #       severities:
+  #         - level: warning
+  #           expr: 'aws_applicationelb_new_connection_count_sum{dimension_LoadBalancer=~"app/ptp-dev-public-ingress-nginx.*"} > 1000'
+  #           description: 'High new connection count for ELB {{ $labels.dimension_LoadBalancer }} (>1000 in 2m)'
+  #         - level: critical
+  #           expr: 'aws_applicationelb_new_connection_count_sum{dimension_LoadBalancer=~"app/ptp-dev-public-ingress-nginx.*"} > 2000'
+  #           description: 'High new connection count for ELB {{ $labels.dimension_LoadBalancer }} (>2000 in 2m)'
+
+  # # Application HTTP Probe Alerts
+  # - name: HTTP Probe Latency
+  #   folder: PTP-APP
+  #   interval: 1m
+  #   alerts:
+  #     - uid: app-http-probe-latency
+  #       title: HttpProbeLatency
+  #       alertType: application
+  #       instant: true
+  #       intervalMs: 1000
+  #       maxDataPoints: 43200
+  #       refId: A
+  #       for: 5m
+  #       severities:
+  #         - level: warning
+  #           expr: 'probe_http_duration_seconds > 2'
+  #           description: 'HTTP probe latency is high (>2s) for {{ $labels.instance }}'
+  #         - level: critical
+  #           expr: 'probe_http_duration_seconds > 5'
+  #           description: 'HTTP probe latency is very high (>5s) for {{ $labels.instance }}'
+
+  # # RDS (Database) Alerts
+  # - name: RDS CPU Alerts
+  #   folder: ptp-rds-alert
+  #   interval: 1m
+  #   alerts:
+  #     - uid: ptp-rds-high-cpu
+  #       title: HighCPU
+  #       alertType: database
+  #       instant: true
+  #       intervalMs: 60000
+  #       maxDataPoints: 1440
+  #       for: 5m
+  #       severities:
+  #         - level: warning
+  #           expr: 'max(avg_over_time(aws_rds_cpuutilization_average{dimension_DBInstanceIdentifier=~"ptp-dev|ptp-dev-replica"}[5m])) > 75'
+  #           description: 'High CPU usage detected for RDS instance {{ $labels.dimension_DBInstanceIdentifier }} (>75%)'
+  #         - level: critical
+  #           expr: 'max(avg_over_time(aws_rds_cpuutilization_average{dimension_DBInstanceIdentifier=~"ptp-dev|ptp-dev-replica"}[5m])) > 90'
+  #           description: 'High CPU usage detected for RDS instance {{ $labels.dimension_DBInstanceIdentifier }} (>90%)'
+
+  # - name: RDS Memory Usage Alerts
+  #   folder: ptp-rds-alert
+  #   interval: 1m
+  #   alerts:
+  #     - uid: ptp-rds-memory-usage
+  #       title: HighMemoryUsage
+  #       alertType: database
+  #       instant: true
+  #       intervalMs: 60000
+  #       maxDataPoints: 1440
+  #       for: 5m
+  #       severities:
+  #         - level: warning
+  #           expr: 'max(avg_over_time(aws_rds_freeable_memory_average{dimension_DBInstanceIdentifier=~"ptp-dev|ptp-dev-replica"}[5m])) < 1073741824'
+  #           description: 'Low freeable memory for RDS instance {{ $labels.dimension_DBInstanceIdentifier }} (<1GB)'
+  #         - level: critical
+  #           expr: 'max(avg_over_time(aws_rds_freeable_memory_average{dimension_DBInstanceIdentifier=~"ptp-dev|ptp-dev-replica"}[5m])) < 536870912'
+  #           description: 'Very low freeable memory for RDS instance {{ $labels.dimension_DBInstanceIdentifier }} (<512MB)'
+
+  # - name: RDS Database Connection Alerts
+  #   folder: ptp-rds-alert
+  #   interval: 1m
+  #   alerts:
+  #     - uid: ptp-rds-database-connection
+  #       title: HighDatabaseConnection
+  #       alertType: database
+  #       instant: true
+  #       intervalMs: 60000
+  #       maxDataPoints: 1440
+  #       for: 5m
+  #       severities:
+  #         - level: warning
+  #           expr: 'max(avg_over_time(aws_rds_database_connections_average{dimension_DBInstanceIdentifier=~"ptp-dev|ptp-dev-replica"}[5m])) > 80'
+  #           description: 'High database connections for RDS instance {{ $labels.dimension_DBInstanceIdentifier }} (>80)'
+  #         - level: critical
+  #           expr: 'max(avg_over_time(aws_rds_database_connections_average{dimension_DBInstanceIdentifier=~"ptp-dev|ptp-dev-replica"}[5m])) > 95'
+  #           description: 'Very high database connections for RDS instance {{ $labels.dimension_DBInstanceIdentifier }} (>95)'
+
+  # - name: RDS Long Transaction Alerts
+  #   folder: ptp-rds-alert
+  #   interval: 1m
+  #   alerts:
+  #     - uid: ptp-rds-long-transaction
+  #       title: LongTransaction
+  #       alertType: database
+  #       instant: true
+  #       intervalMs: 60000
+  #       maxDataPoints: 1440
+  #       for: 5m
+  #       severities:
+  #         - level: warning
+  #           expr: 'max(avg_over_time(aws_rds_transaction_logs_disk_usage_average{dimension_DBInstanceIdentifier=~"ptp-dev|ptp-dev-replica"}[5m])) > 1073741824'
+  #           description: 'Long running transaction detected for RDS instance {{ $labels.dimension_DBInstanceIdentifier }} (>1GB log usage)'
+  #         - level: critical
+  #           expr: 'max(avg_over_time(aws_rds_transaction_logs_disk_usage_average{dimension_DBInstanceIdentifier=~"ptp-dev|ptp-dev-replica"}[5m])) > 2147483648'
+  #           description: 'Very long running transaction detected for RDS instance {{ $labels.dimension_DBInstanceIdentifier }} (>2GB log usage)'
+
+  # - name: RDS Read Latency Alerts
+  #   folder: ptp-rds-alert
+  #   interval: 1m
+  #   alerts:
+  #     - uid: ptp-rds-read-latency
+  #       title: HighReadLatency
+  #       alertType: database
+  #       instant: true
+  #       intervalMs: 60000
+  #       maxDataPoints: 1440
+  #       for: 5m
+  #       severities:
+  #         - level: warning
+  #           expr: 'max(avg_over_time(aws_rds_read_latency_average{dimension_DBInstanceIdentifier=~"ptp-dev|ptp-dev-replica"}[5m])) > 0.01'
+  #           description: 'High read latency for RDS instance {{ $labels.dimension_DBInstanceIdentifier }} (>10ms)'
+  #         - level: critical
+  #           expr: 'max(avg_over_time(aws_rds_read_latency_average{dimension_DBInstanceIdentifier=~"ptp-dev|ptp-dev-replica"}[5m])) > 0.05'
+  #           description: 'Very high read latency for RDS instance {{ $labels.dimension_DBInstanceIdentifier }} (>50ms)'
+
+  # - name: RDS Write Latency Alerts
+  #   folder: ptp-rds-alert
+  #   interval: 1m
+  #   alerts:
+  #     - uid: ptp-rds-write-latency
+  #       title: HighWriteLatency
+  #       alertType: database
+  #       instant: true
+  #       intervalMs: 60000
+  #       maxDataPoints: 1440
+  #       for: 5m
+  #       severities:
+  #         - level: warning
+  #           expr: 'max(avg_over_time(aws_rds_write_latency_average{dimension_DBInstanceIdentifier=~"ptp-dev|ptp-dev-replica"}[5m])) > 0.01'
+  #           description: 'High write latency for RDS instance {{ $labels.dimension_DBInstanceIdentifier }} (>10ms)'
+  #         - level: critical
+  #           expr: 'max(avg_over_time(aws_rds_write_latency_average{dimension_DBInstanceIdentifier=~"ptp-dev|ptp-dev-replica"}[5m])) > 0.05'
+  #           description: 'Very high write latency for RDS instance {{ $labels.dimension_DBInstanceIdentifier }} (>50ms)'
+
+  # - name: RDS Replication Lag Alerts
+  #   folder: ptp-rds-alert
+  #   interval: 1m
+  #   alerts:
+  #     - uid: ptp-rds-replication-lag
+  #       title: HighReplicationLag
+  #       alertType: database
+  #       instant: true
+  #       intervalMs: 60000
+  #       maxDataPoints: 1440
+  #       for: 5m
+  #       severities:
+  #         - level: warning
+  #           expr: 'max(avg_over_time(aws_rds_replica_lag_average{dimension_DBInstanceIdentifier=~"ptp-dev-replica"}[5m])) > 60'
+  #           description: 'High replication lag for RDS replica {{ $labels.dimension_DBInstanceIdentifier }} (>60s)'
+  #         - level: critical
+  #           expr: 'max(avg_over_time(aws_rds_replica_lag_average{dimension_DBInstanceIdentifier=~"ptp-dev-replica"}[5m])) > 300'
+  #           description: 'Very high replication lag for RDS replica {{ $labels.dimension_DBInstanceIdentifier }} (>300s)'
+
+  # - name: RDS Cache Hit Alerts
+  #   folder: ptp-rds-alert
+  #   interval: 1m
+  #   alerts:
+  #     - uid: ptp-rds-cache-hit
+  #       title: LowCacheHit
+  #       alertType: database
+  #       instant: true
+  #       intervalMs: 60000
+  #       maxDataPoints: 1440
+  #       for: 5m
+  #       severities:
+  #         - level: warning
+  #           expr: 'min(avg_over_time(aws_rds_buffer_cache_hit_ratio_average{dimension_DBInstanceIdentifier=~"ptp-dev|ptp-dev-replica"}[5m])) < 90'
+  #           description: 'Low cache hit ratio for RDS instance {{ $labels.dimension_DBInstanceIdentifier }} (<90%)'
+  #         - level: critical
+  #           expr: 'min(avg_over_time(aws_rds_buffer_cache_hit_ratio_average{dimension_DBInstanceIdentifier=~"ptp-dev|ptp-dev-replica"}[5m])) < 80'
+  #           description: 'Very low cache hit ratio for RDS instance {{ $labels.dimension_DBInstanceIdentifier }} (<80%)'
+
+  # # Redis (Cache) Alerts
+  # - name: Redis CPU Usage Alerts
+  #   folder: ptp-redis-alert
+  #   interval: 1m
+  #   alerts:
+  #     - uid: ptp-redis-high-cpu-usage
+  #       title: HighCPUUsage
+  #       alertType: cache
+  #       instant: true
+  #       intervalMs: 60000
+  #       maxDataPoints: 1440
+  #       for: 5m
+  #       severities:
+  #         - level: warning
+  #           expr: 'max(avg_over_time(aws_elasticache_cpuutilization_average{dimension_CacheClusterId=~"ptp-dev-001|ptp-dev-002|ptp-dev-003"}[5m])) > 75'
+  #           description: 'High CPU usage detected for Redis cluster {{ $labels.dimension_CacheClusterId }} (>75%)'
+  #         - level: critical
+  #           expr: 'max(avg_over_time(aws_elasticache_cpuutilization_average{dimension_CacheClusterId=~"ptp-dev-001|ptp-dev-002|ptp-dev-003"}[5m])) > 90'
+  #           description: 'High CPU usage detected for Redis cluster {{ $labels.dimension_CacheClusterId }} (>90%)'
+
+  # - name: Redis Memory Usage Alerts
+  #   folder: ptp-redis-alert
+  #   interval: 1m
+  #   alerts:
+  #     - uid: ptp-redis-memory-usage
+  #       title: HighMemoryUsage
+  #       alertType: cache
+  #       instant: true
+  #       intervalMs: 60000
+  #       maxDataPoints: 1440
+  #       for: 5m
+  #       severities:
+  #         - level: warning
+  #           expr: 'max(avg_over_time(aws_elasticache_database_memory_usage_percentage_average{dimension_CacheClusterId=~"ptp-dev-001|ptp-dev-002|ptp-dev-003"}[5m])) > 80'
+  #           description: 'High memory usage detected for Redis cluster {{ $labels.dimension_CacheClusterId }} (>80%)'
+  #         - level: critical
+  #           expr: 'max(avg_over_time(aws_elasticache_database_memory_usage_percentage_average{dimension_CacheClusterId=~"ptp-dev-001|ptp-dev-002|ptp-dev-003"}[5m])) > 90'
+  #           description: 'High memory usage detected for Redis cluster {{ $labels.dimension_CacheClusterId }} (>90%)'
+
+  # - name: Redis Connection Usage Alerts
+  #   folder: ptp-redis-alert
+  #   interval: 1m
+  #   alerts:
+  #     - uid: ptp-redis-connection-usage
+  #       title: HighConnectionUsage
+  #       alertType: cache
+  #       instant: true
+  #       intervalMs: 60000
+  #       maxDataPoints: 1440
+  #       for: 5m
+  #       severities:
+  #         - level: warning
+  #           expr: 'max(avg_over_time(aws_elasticache_curr_connections_average{dimension_CacheClusterId=~"ptp-dev-001|ptp-dev-002|ptp-dev-003"}[5m])) > 80'
+  #           description: 'High connection usage detected for Redis cluster {{ $labels.dimension_CacheClusterId }} (>80 connections)'
+  #         - level: critical
+  #           expr: 'max(avg_over_time(aws_elasticache_curr_connections_average{dimension_CacheClusterId=~"ptp-dev-001|ptp-dev-002|ptp-dev-003"}[5m])) > 120'
+  #           description: 'High connection usage detected for Redis cluster {{ $labels.dimension_CacheClusterId }} (>120 connections)'
+
+  # - name: Redis Cache Hit Alerts
+  #   folder: ptp-redis-alert
+  #   interval: 1m
+  #   alerts:
+  #     - uid: ptp-redis-cache-hit
+  #       title: LowCacheHit
+  #       alertType: cache
+  #       instant: true
+  #       intervalMs: 60000
+  #       maxDataPoints: 1440
+  #       for: 5m
+  #       severities:
+  #         - level: warning
+  #           expr: 'min(avg_over_time(aws_elasticache_cache_hit_rate_average{dimension_CacheClusterId=~"ptp-dev-001|ptp-dev-002|ptp-dev-003"}[5m])) < 90'
+  #           description: 'Low cache hit rate detected for Redis cluster {{ $labels.dimension_CacheClusterId }} (<90%)'
+  #         - level: critical
+  #           expr: 'min(avg_over_time(aws_elasticache_cache_hit_rate_average{dimension_CacheClusterId=~"ptp-dev-001|ptp-dev-002|ptp-dev-003"}[5m])) < 80'
+  #           description: 'Very low cache hit rate detected for Redis cluster {{ $labels.dimension_CacheClusterId }} (<80%)'
+
+  # # NATS (Messaging) Alerts
+  # - name: NATS CPU Alerts
+  #   folder: ptp-nats-alert
+  #   interval: 1m
+  #   alerts:
+  #     - uid: ptp-nats-high-cpu-usage
+  #       title: HighNATSCpuUsage
+  #       alertType: nats
+  #       instant: true
+  #       intervalMs: 1000
+  #       maxDataPoints: 43200
+  #       refId: A
+  #       for: 5m
+  #       severities:
+  #         - level: warning
+  #           expr: 'nats_varz_cpu > 75'
+  #           description: 'High CPU usage (>75%) at {{ $labels.instance }}'
+  #         - level: critical
+  #           expr: 'nats_varz_cpu > 90'
+  #           description: 'High CPU usage (>90%) at {{ $labels.instance }}'
+
+  # - name: NATS Memory Alerts
+  #   folder: ptp-nats-alert
+  #   interval: 1m
+  #   alerts:
+  #     - uid: ptp-nats-high-memory-usage
+  #       title: HighNATSMemoryUsage
+  #       alertType: nats
+  #       instant: true
+  #       intervalMs: 1000
+  #       maxDataPoints: 43200
+  #       refId: A
+  #       for: 5m
+  #       severities:
+  #         - level: warning
+  #           expr: 'nats_varz_mem > 1073741824'
+  #           description: 'High memory usage (>1GB) at {{ $labels.instance }}'
+  #         - level: critical
+  #           expr: 'nats_varz_mem > 2147483648'
+  #           description: 'High memory usage (>2GB) at {{ $labels.instance }}'
+
+  # - name: NATS JetStream Storage Alerts
+  #   folder: ptp-nats-alert
+  #   interval: 1m
+  #   alerts:
+  #     - uid: ptp-nats-high-jetstream-storage-usage
+  #       title: HighNATSJetStreamStorageUsage
+  #       alertType: nats
+  #       instant: true
+  #       intervalMs: 1000
+  #       maxDataPoints: 43200
+  #       refId: A
+  #       for: 5m
+  #       severities:
+  #         - level: warning
+  #           expr: 'nats_jetstream_server_store_bytes > 5368709120'
+  #           description: 'High JetStream storage usage (>5GB) at {{ $labels.instance }}'
+  #         - level: critical
+  #           expr: 'nats_jetstream_server_store_bytes > 10737418240'
+  #           description: 'High JetStream storage usage (>10GB) at {{ $labels.instance }}'
+
+  # - name: NATS Pending Messages Alerts
+  #   folder: ptp-nats-alert
+  #   interval: 1m
+  #   alerts:
+  #     - uid: ptp-nats-high-pending-messages
+  #       title: HighNATSPendingMessages
+  #       alertType: nats
+  #       instant: true
+  #       intervalMs: 1000
+  #       maxDataPoints: 43200
+  #       refId: A
+  #       for: 5m
+  #       severities:
+  #         - level: warning
+  #           expr: 'nats_jetstream_consumer_num_pending > 10000'
+  #           description: 'High pending messages (>10k) for consumer {{ $labels.consumer_name }} at {{ $labels.instance }}'
+  #         - level: critical
+  #           expr: 'nats_jetstream_consumer_num_pending > 50000'
+  #           description: 'High pending messages (>50k) for consumer {{ $labels.consumer_name }} at {{ $labels.instance }}' 

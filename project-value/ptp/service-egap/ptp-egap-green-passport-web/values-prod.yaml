@@ -1,0 +1,41 @@
+serviceName: ptp-egap-green-passport-web
+vaultEnvFromPaths:
+  - ptp/data/service/egap/green-passport-web
+image:
+  repository: 495456316963.dkr.ecr.ap-southeast-7.amazonaws.com/ptp-egap-prod-green-passport-web
+  tag: "v1.7.13"
+podLabels:
+  metrics_scraping: "false"
+service:
+  enabled: true
+  type: ClusterIP
+  port: 3000 # Updated to match the backend service port in the kustomize patch
+  containerPort: 3000
+  targetPort: 3000
+ingress:
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+  rules:
+    - host: greenpassport.co
+      paths:
+        - path: /
+          pathType: Prefix
+configmap:
+  enabled: false
+  data:
+    NEXT_PUBLIC_API_COMMUNITY_DOMAIN: https://community.dt-dev.vnsilicon.cloud/api
+    GPASS_WEBSITE_DEPLOYMENT_ENV: production
+    GPASS_WEBSITE_API_DOMAIN: https://greenpassport.co/api
+resources:
+  requests:
+    cpu: 20m
+    memory: 256Mi
+nodeSelector:
+  kubernetes.io/arch: "arm64"
+tolerations:
+  - key: "architecture"
+    operator: "Equal"
+    value: "arm64"
+    effect: "NoSchedule"

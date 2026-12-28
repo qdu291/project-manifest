@@ -1,0 +1,83 @@
+apiVersion: karpenter.sh/v1
+kind: NodePool
+metadata:
+  name: airflow-worker-nodepool
+spec:
+  template:
+    metadata:
+      labels:
+        airflow: worker
+        Component: "AIDATA"
+        Team: "DE"
+    spec:
+      nodeClassRef:
+        group: karpenter.k8s.aws
+        kind: EC2NodeClass
+        name: aidata-de-nodeclass
+      taints:
+        - key: airflow
+          value: "worker"
+          effect: NoSchedule
+      requirements:
+        - key: "karpenter.k8s.aws/instance-family"
+          operator: In
+          values:
+            - t4g
+            - c7g
+            - c6g
+            - m6g
+            - m7g
+            - m8g
+            - r6g
+            - r7g
+            - t3
+            - t3a
+            - m5
+            - m5a
+            - m6a
+            - m6i
+            - c6a
+            - c6i
+            - c5
+            - c5a
+            - c7i
+            - c7i-flex
+            - m7i
+            - m7i-flex
+            - r6a
+            - r6i
+            - r7a
+        - key: "karpenter.k8s.aws/instance-cpu"
+          operator: In
+          values: ["2", "4", "8"]
+        - key: "karpenter.k8s.aws/instance-hypervisor"
+          operator: In
+          values: ["xen", "nitro"]
+        - key: "karpenter.k8s.aws/instance-generation"
+          operator: Gt
+          values: ["2"]
+        - key: "kubernetes.io/arch"
+          operator: In
+          values: ["arm64", "amd64"]
+        - key: "karpenter.sh/capacity-type"
+          operator: In
+          values: ["spot", "on-demand"]
+        - key: karpenter.k8s.aws/instance-memory
+          operator: In
+          values:
+            - "4096"
+            - "8192"
+            - "16384"
+        - key: topology.kubernetes.io/zone
+          operator: In
+          values:
+            - "ap-southeast-7a"
+            - "ap-southeast-7b"
+            - "ap-southeast-7c"
+  limits:
+    cpu: 1000
+  disruption:
+    consolidationPolicy: WhenEmptyOrUnderutilized
+    consolidateAfter: 2m
+    budgets:
+    - nodes: 100%

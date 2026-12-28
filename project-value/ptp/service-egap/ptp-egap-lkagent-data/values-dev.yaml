@@ -1,0 +1,90 @@
+serviceName: ptp-egap-lkagent-data
+vaultEnvFromPaths:
+  - ptp/data/service/egap/lkagent-data
+  - ptp/data/base/egap
+  - ptp/data/base/mongodb/lkagent
+  - ptp/data/base/common
+  - ptp/data/common/service/egap/lkagent-data
+replicaCount: 0
+podAnnotations:
+  reloader.stakater.com/auto: "true"
+  secrets-reloader.security.bank-vaults.io/reload-on-secret-change: "true"
+  vault.security.banzaicloud.io/vault-skip-verify: "true"
+  vault.security.banzaicloud.io/vault-image: "hashicorp/vault:1.21"
+image:
+  repository: 061051247257.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-egap-dev-lkagent-data
+  tag: "362fcb6"
+
+podLabels:
+  metrics_scraping: "false"
+
+service:
+  enabled: false
+ingress:
+  enabled: false
+serviceAccount:
+  create: true
+  name: egap-lkagent-data
+configmap:
+  enabled: false
+externalSecret:
+  enabled: true
+  secrets:
+    - remoteRef:
+        key: "service/egap/lkagent-data"
+        property: GCP_CREDENTIALS_JSON
+      secretKey: gcp-credentials.json
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: clustersecretstore-vault
+extraVolumes:
+  - name: gcp-credentials
+    secret:
+      secretName: ptp-egap-lkagent-data
+extraVolumeMounts:
+  - name: gcp-credentials
+    mountPath: /cred
+    readOnly: false
+resources:
+  requests:
+    cpu: 0.5
+    memory: 1.5Gi
+# nodeSelector:
+#   instance-type: cpu-optimized
+#   Component: GPASS
+# tolerations:
+#   - key: "app"
+#     value: "gpass"
+#     effect: "NoSchedule"
+#   - key: "cpu-optimized"
+#     value: "true"
+#     effect: "NoSchedule"
+# affinity:
+#   nodeAffinity:
+#     requiredDuringSchedulingIgnoredDuringExecution:
+#       nodeSelectorTerms:
+#         - matchExpressions:
+#             - key: kubernetes.io/arch
+#               operator: In
+#               values:
+#                 - amd64
+#             - key: karpenter.k8s.aws/instance-family
+#               operator: In
+#               values:
+#                 - c7i-flex
+nodeSelector:
+  kubernetes.io/arch: "arm64"
+  karpenter.k8s.aws/instance-family: c7g
+# scaledObject:
+#   enabled: true
+#   minReplicaCount: 0
+#   triggers:
+#     - type: cron
+#       metadata:
+#         timezone: Asia/Singapore
+#         start: 0 8 * * 1-5
+#         end: 0 22 * * 1-5
+#         desiredReplicas: "1"
+securityContext:
+  capabilities:
+    add: ["SYS_PTRACE"]

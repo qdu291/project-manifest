@@ -1,0 +1,8 @@
+ingress:
+  enabled: true
+  className: nginx-private
+  annotations: {}
+  path: /
+  hosts:
+    - meilisearch.i.aisac-staging.io
+  tls: []

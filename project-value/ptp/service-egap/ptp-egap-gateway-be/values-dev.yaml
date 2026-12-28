@@ -1,0 +1,54 @@
+serviceName: ptp-egap-gateway-be
+vaultEnvFromPaths:
+  - ptp/data/service/egap/gateway-be
+  - ptp/data/base/egap
+  # - ptp/data/base/postgres/egap
+image:
+  repository: 061051247257.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-egap-dev-gateway-be
+  tag: 60a6b2c
+
+podLabels:
+  metrics_scraping: "false"
+
+ingress:
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: 'true'
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    # nginx.ingress.kubernetes.io/rewrite-target: /api$2
+    # CORS configuration
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "https://egap.dt-dev.vnsilicon.cloud, http://localhost:3000, http://localhost:3001"
+    nginx.ingress.kubernetes.io/cors-allow-methods: "GET, PUT, POST, DELETE, PATCH, OPTIONS"
+    nginx.ingress.kubernetes.io/cors-allow-headers: "Content-Type, Authorization, x-source-channel, x-e-trace-source"
+    nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
+  rules:
+    - host: egap.dt-dev.vnsilicon.cloud # Host specified in the kustomize patch
+      paths:
+        - path: /api(?!/change-locale)(/|$)((.*))
+          pathType: ImplementationSpecific
+extraIngress:
+  - name: ptp-controller-be-private
+    ingressClassName: nginx-private
+    rules:
+      - host: gateway-egap.i.ptp-dev.io
+        paths:
+          - path: /
+            pathType: Prefix
+resources: {}
+configmap:
+  enabled: true
+  data:
+    DT_DIRECTUS_SECRET_KEY: vault:ptp/data/service/directus#SECRET
+externalSecret:
+  enabled: false
+# nodeSelector:
+#   Component: GPASS
+# tolerations:
+#   - key: app
+#     value: gpass
+#     effect: NoSchedule
+
+nodeSelector:
+  kubernetes.io/arch: "arm64"

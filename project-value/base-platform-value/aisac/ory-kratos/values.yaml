@@ -1,0 +1,139 @@
+kratos:
+  config:
+    log:
+      level: debug
+      format: json
+      leak_sensitive_values: true
+    identity:
+      default_schema_id: default
+      schemas:
+        # remove id: default when production
+        - id: default
+          url: file:///etc/config/identity.default.schema.json
+    selfservice:
+      default_browser_return_url: http://localhost:3000/
+      flows:
+        login:
+          ui_url: http://localhost:3000/login
+        registration:
+          ui_url: http://localhost:3000/signup
+        settings:
+          ui_url: http://localhost:3000/settings
+        recovery:
+          ui_url: http://localhost:3000/recovery
+        verification:
+          ui_url: http://localhost:3000/verification
+      methods:
+        code:
+          enabled: true
+          passwordless_enabled: true
+          config:
+            lifespan: 2m
+    courier:
+      message_retries: 0
+      smtp:
+        connection_uri: smtp://localhost:2525
+      channels:
+        - id: sms
+          type: http
+          request_config:
+            url: http://aisac-auth-backend:8000/internal/sms/send
+            method: POST
+            headers:
+              Content-Type: application/json
+            body: file:///etc/kratos/sms.jsonnet
+            auth:
+              type: basic_auth
+              config:
+                user: courier
+                password: courier
+
+deployment:
+  extraEnv:
+    - name: DSN
+      value: vault:aisac/data/platform/ory#DSN
+    - name: SECRETS_DEFAULT
+      value: vault:aisac/data/platform/ory#SECRETS_DEFAULT
+    - name: SECRETS_COOKIE
+      value: vault:aisac/data/platform/ory#SECRETS_COOKIE
+    - name: SECRETS_CIPHER
+      value: vault:aisac/data/platform/ory#SECRETS_CIPHER
+    - name: SERVE_PUBLIC_PORT
+      value: "4433"
+    - name: SERVE_ADMIN_PORT
+      value: "4434"
+  extraVolumes:
+    - name: kratos-sms
+      configMap:
+        name: kratos-sms
+  extraVolumeMounts:
+    - name: kratos-sms
+      mountPath: /etc/kratos
+      readOnly: true
+  automountServiceAccountToken: "true"
+  annotations:
+    reloader.stakater.com/auto: "true"
+    secrets-reloader.security.bank-vaults.io/reload-on-secret-change: "true"
+    vault.security.banzaicloud.io/vault-env-from-path: "aisac/data/platform/ory"
+
+statefulSet:
+  extraEnv:
+    - name: DSN
+      valueFrom:
+        configMapKeyRef:
+          name: ory-vars
+          key: DSN
+    - name: SECRETS_DEFAULT
+      valueFrom:
+        configMapKeyRef:
+          name: ory-vars
+          key: SECRETS_DEFAULT
+    - name: SECRETS_COOKIE
+      valueFrom:
+        configMapKeyRef:
+          name: ory-vars
+          key: SECRETS_COOKIE
+    - name: SECRETS_CIPHER
+      valueFrom:
+        configMapKeyRef:
+          name: ory-vars
+          key: SECRETS_CIPHER
+  extraVolumes:
+    - name: kratos-sms
+      configMap:
+        name: kratos-sms
+  extraVolumeMounts:
+    - name: kratos-sms
+      mountPath: /etc/kratos
+      readOnly: true
+  annotations:
+    reloader.stakater.com/auto: "true"
+    secrets-reloader.security.bank-vaults.io/reload-on-secret-change: "true"
+    vault.security.banzaicloud.io/vault-env-from-path: "aisac/data/platform/ory"
+
+job:
+  podMetadata:
+    annotations:
+      reloader.stakater.com/auto: "true"
+      secrets-reloader.security.bank-vaults.io/reload-on-secret-change: "true"
+      vault.security.banzaicloud.io/vault-env-from-path: "aisac/data/platform/ory"
+  extraVolumes:
+    - name: kratos-sms
+      configMap:
+        name: kratos-sms
+    - name: vault-token-volume
+      emptyDir: {}
+  extraVolumeMounts:
+    - name: kratos-sms
+      mountPath: /etc/kratos
+      readOnly: true
+    - name: vault-token-volume
+      mountPath: /vault/token
+      readOnly: false
+  automountServiceAccountToken: "true"
+
+cronjob:
+  cleanup:
+    extraEnv:
+    - name: DSN
+      value: vault:aisac/data/platform/ory#DSN

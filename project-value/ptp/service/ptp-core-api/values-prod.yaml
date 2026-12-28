@@ -1,0 +1,63 @@
+serviceName: ptp-core-api
+vaultEnvFromPaths:
+  - ptp/data/service/core-api
+  - ptp/data/common/service/core-api
+  - ptp/data/base/postgres/directusro
+  - ptp/data/base/common
+image:
+  repository: 495456316963.dkr.ecr.ap-southeast-7.amazonaws.com/ptp-prod-core-api
+  tag: v0.6.2-hf-arm
+scaledObject:
+  enabled: false
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /api/$2
+    # CORS configuration
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "https://propass.doa.go.th, https://e-trace.doa.go.th, https://e-trace.bks.com"
+    nginx.ingress.kubernetes.io/cors-allow-methods: "GET, PUT, POST, DELETE, PATCH, OPTIONS"
+    nginx.ingress.kubernetes.io/cors-allow-headers: "Content-Type, Authorization, x-source-channel, x-e-trace-source"
+    nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
+  rules:
+    - host: propass.doa.go.th
+      paths:
+        - path: /api/core(/|$)(.*)
+          pathType: ImplementationSpecific
+    - host: e-trace.bks.com
+      paths:
+        - path: /api/core(/|$)(.*)
+          pathType: ImplementationSpecific
+extraIngress:
+  - name: ptp-core-api-private
+    ingressClassName: nginx-private
+    rules:
+      - host: core-api.i.ptp-prod.io
+        paths:
+          - path: /
+            pathType: Prefix
+configmap:
+  enabled: true
+  data:
+    DIRECTUS_AUTH: vault:ptp/data/service/controller-be#DIRECTUS_TOKEN
+    API_SECRET_KEY: vault:ptp/data/service/directus#SECRET
+externalSecret:
+  enabled: false
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 160Mi
+
+nodeSelector:
+  kubernetes.io/arch: "arm64"
+
+tolerations:
+  - key: "architecture"
+    operator: "Equal"
+    value: "arm64"
+    effect: "NoSchedule"

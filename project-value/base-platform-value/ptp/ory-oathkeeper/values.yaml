@@ -1,0 +1,138 @@
+global:
+  podMetadata:
+    labels:
+      metrics_scraping: "false"
+
+image:
+  tag: "v0.40"
+
+deployment:
+  extraEnv:
+    - name: LOG_LEVEL
+      value: debug
+
+  tolerations:
+    - key: platform
+      value: "true"
+      effect: NoSchedule
+  nodeSelector:
+    platform: "true"
+
+ingress:
+  proxy:
+    enabled: true
+    annotations:
+      external-dns.alpha.kubernetes.io/exclude: "true"
+      nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+      nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+      nginx.ingress.kubernetes.io/proxy-connect-timeout: "300"
+    className: "nginx"
+  api:
+    enabled: true
+    className: "nginx-private"
+
+oathkeeper:
+  config:
+    access_rules:
+      matching_strategy: regexp
+    log:
+      level: debug
+      format: json
+      leak_sensitive_values: true
+
+    serve:
+      proxy:
+        port: 4455
+        cors:
+          enabled: true
+          allowed_origins:
+            - "*"
+          allowed_methods:
+            - POST
+            - GET
+            - PUT
+            - PATCH
+            - DELETE
+          allowed_headers:
+            - Authorization
+            - Content-Type
+          exposed_headers:
+            - Content-Type
+          allow_credentials: true
+          debug: true
+      api:
+        port: 4456
+
+    errors:
+      fallback:
+        - json
+      handlers:
+        json:
+          enabled: true
+          config:
+            verbose: true
+        redirect:
+          enabled: true
+          config:
+            to: http://ory-oathkeeper-proxy:4455/login
+            when:
+              - error:
+                  - unauthorized
+                  - forbidden
+                request:
+                  header:
+                    accept:
+                      - text/html
+
+    authenticators:
+      noop:
+        enabled: true
+      anonymous:
+        enabled: true
+        config:
+          subject: guest
+      cookie_session:
+        enabled: true
+        config:
+          check_session_url: http://ory-kratos-public/sessions/whoami
+          preserve_path: true
+          extra_from: "@this"
+          subject_from: "identity.id"
+          only:
+            - ory_session
+      bearer_token:
+        enabled: true
+        config:
+          check_session_url: http://ory-kratos-public/sessions/whoami
+          preserve_path: true
+          extra_from: "@this"
+          subject_from: "identity.id"
+          token_from:
+            header: Authorization
+
+    authorizers:
+      allow:
+        enabled: true
+      keto_engine_acp_ory:
+        enabled: true
+        config:
+          base_url: http://ory-keto-read-headless:4466/
+          required_action: view
+          required_resource: "files:{{ .MatchContext.RegexpCaptureGroups.file_id }}"
+          subject: "{{ .Subject }}"
+          flavor: regex
+
+    mutators:
+      header:
+        enabled: true
+        config:
+          headers:
+            X-User-ID: "{{ print .Subject }}"
+      cookie:
+        enabled: true
+        config:
+          cookies:
+            identity_id: "{{ print .Subject }}"
+      noop:
+        enabled: true
+      # id_token mutator removed - not used

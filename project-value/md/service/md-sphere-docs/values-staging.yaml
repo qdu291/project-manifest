@@ -1,0 +1,44 @@
+serviceName: md-sphere
+vaultEnvFromPaths:
+  - "md/data/service/sphere"
+image:
+  repository: 127669645465.dkr.ecr.ap-southeast-1.amazonaws.com/md-staging-sphere-docs
+  tag: latest
+service:
+  port: 3000
+  containerPort: 3000
+  targetPort: 3000
+ingress:
+  enabled: true
+  ingressClassName: nginx-private
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "300"
+  rules:
+    - host: sphere.md-staging.bks.com
+      paths:
+        - path: /playbooks
+          pathType: Prefix
+        - path: /api/specs/v1
+          pathType: Prefix
+scaledObject:
+  maxReplicaCount: 6
+# autoscaling:
+#   enabled: true
+#   minReplicas: 2
+#   maxReplicas: 6
+#   metrics:
+#     - type: Resource
+#       resource:
+#         name: cpu
+#         target:
+#           type: Utilization
+#           averageUtilization: 70
+#     - type: Resource
+#       resource:
+#         name: memory
+#         target:
+#           type: Utilization
+#           averageUtilization: 70

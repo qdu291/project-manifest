@@ -1,0 +1,14 @@
+githubConfigUrl: https://github.com/Vietnam-Silicon
+githubConfigSecret: actions-runner-set-secret
+runnerScaleSetName: prod-runner-set
+maxRunners: 10
+minRunners: 0
+controllerServiceAccount:
+  namespace: arc-systems
+  name: actions-runner-controller-gha-rs-controller
+template:
+  spec:
+    containers:
+      - name: runner
+        image: 782483304189.dkr.ecr.ap-southeast-7.amazonaws.com/actions-runner:latest
+        command: ["/home/runner/run.sh"]

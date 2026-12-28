@@ -1,0 +1,378 @@
+md-ai-service-version: &md-ai-service-version
+  tag: v1.0.65
+md-ai-voice-version: &md-ai-voice-version
+  tag: v1.0.7
+md-authen-service-version: &md-authen-service-version
+  tag: v0.3.5
+# md-chatbot-data-version: &md-chatbot-data-version
+#   tag:
+md-dashboard-api-version: &md-dashboard-api-version
+  tag: v1.2.46
+md-fastapi-version: &md-fastapi-version
+  tag: v1.0.28
+md-forecast-engine-version: &md-forecast-engine-version
+  tag: v1.0.4
+md-notification-api-version: &md-notification-api-version
+  tag: v0.1.4
+md-webapp-version: &md-webapp-version
+  tag: v1.0.116
+
+CommonServicePort8080: &CommonServicePort8080
+  enabled: true
+  type: ClusterIP
+  port: 8080
+  containerPort: 8080
+  targetPort: 8080
+  protocol: TCP
+CommonServicePort3000: &CommonServicePort3000
+  enabled: true
+  type: ClusterIP
+  port: 3000
+  containerPort: 3000
+  targetPort: 3000
+  protocol: TCP
+
+CommonResourceRequest200: &CommonResourceRequest200
+  requests:
+    cpu: 200m
+    memory: 256Mi
+CommonResourceRequestData: &CommonResourceRequestData
+  requests:
+    cpu: 200m
+    memory: 1Gi
+
+CommonPodAnnotations: &CommonPodAnnotations
+  reloader.stakater.com/auto: "true"
+  secrets-reloader.security.bank-vaults.io/reload-on-secret-change: "true"
+
+ScheduleTolerations: &ScheduleTolerations
+  tolerations:
+    - key: sandbox
+      value: "true"
+      effect: NoSchedule
+  nodeSelector:
+    sandbox: "true"
+ScheduleTolerations-AIDATA-DS-ARM: &ScheduleTolerations-AIDATA-DS-ARM
+  tolerations:
+    - key: sandbox-aidata-ds
+      value: "true"
+      effect: NoSchedule
+  nodeSelector:
+    sandbox-aidata-ds: "true"
+    kubernetes.io/arch: arm64
+ScheduleTolerations-AIDATA-DS-AMD: &ScheduleTolerations-AIDATA-DS-AMD
+  tolerations:
+    - key: sandbox-aidata-ds
+      value: "true"
+      effect: NoSchedule
+  nodeSelector:
+    sandbox-aidata-ds: "true"
+    kubernetes.io/arch: amd64
+
+CommonScaledObject: &CommonScaledObject
+  enabled: true
+  cooldownPeriod: 300
+  maxReplicaCount: 5
+  minReplicaCount: 1
+  pollingInterval: 60
+  behavior:
+    scaleDown:
+      policies:
+        - periodSeconds: 300
+          type: Pods
+          value: 1
+      stabilizationWindowSeconds: 300
+    scaleUp:
+      policies:
+        - periodSeconds: 60
+          type: Pods
+          value: 1
+      stabilizationWindowSeconds: 60
+  triggers:
+    - metadata:
+        value: "80"
+      metricType: Utilization
+      type: cpu
+    - metadata:
+        value: "80"
+      metricType: Utilization
+      type: memory
+
+md-ai-service:
+  serviceName: md-ai-service
+  revisionHistoryLimit: 1
+  podAnnotations:
+    <<: *CommonPodAnnotations
+  vaultEnvFromPaths:
+    - md/data/sandbox/service/aidata/ai-service
+    - md/data/sandbox/base/aidata/trino-da
+    - md/data/sandbox/base/aidata/postgres-ds-md
+    - md/data/common/service/aidata/ai-service
+  image:
+    repository: 127669645465.dkr.ecr.ap-southeast-1.amazonaws.com/md-staging-aidata-ai-service
+    <<: *md-ai-service-version
+    pullPolicy: IfNotPresent
+  service:
+    enabled: true
+    port: 8000
+    type: ClusterIP
+    containerPort: 8000
+    targetPort: 8000
+    protocol: TCP
+  resources:
+    requests:
+      cpu: 200m
+      memory: 1500Mi
+  scaledObject:
+    <<: *CommonScaledObject
+  <<: *ScheduleTolerations-AIDATA-DS-ARM
+  readinessProbe:
+    failureThreshold: 10
+    httpGet:
+      path: /health
+      port: 8000
+      scheme: HTTP
+    periodSeconds: 10
+    successThreshold: 1
+    timeoutSeconds: 1
+    initialDelaySeconds: 50
+
+md-ai-voice:
+  serviceName: md-ai-voice
+  revisionHistoryLimit: 1
+  podAnnotations:
+    <<: *CommonPodAnnotations
+  vaultEnvFromPaths:
+    - md/data/sandbox/service/aidata/ai-voice
+    - md/data/common/service/aidata/ai-voice
+  image:
+    repository: 127669645465.dkr.ecr.ap-southeast-1.amazonaws.com/md-staging-aidata-ai-voice
+    <<: *md-ai-voice-version
+    pullPolicy: IfNotPresent
+  service:
+    enabled: true
+    port: 8000
+    type: ClusterIP
+    containerPort: 8000
+    targetPort: 8000
+    protocol: TCP
+  resources:
+    <<: *CommonResourceRequestData
+  scaledObject:
+    <<: *CommonScaledObject
+  <<: *ScheduleTolerations-AIDATA-DS-ARM
+
+md-authen-service:
+  serviceName: md-authen-service
+  revisionHistoryLimit: 1
+  podAnnotations:
+    <<: *CommonPodAnnotations
+  vaultEnvFromPaths:
+    - "md/data/sandbox/service/authen-service"
+    - "md/data/sandbox/base/common"
+    - "md/data/sandbox/base/postgres-md-auth"
+    - "md/data/common/service/authen-service"
+  image:
+    repository: 127669645465.dkr.ecr.ap-southeast-1.amazonaws.com/md-staging-authen-service
+    <<: *md-authen-service-version
+    pullPolicy: IfNotPresent
+  service:
+    enabled: true
+    port: 4480
+    type: ClusterIP
+    containerPort: 4480
+    targetPort: 4480
+    protocol: TCP
+  resources:
+    <<: *CommonResourceRequest200
+  scaledObject:
+    <<: *CommonScaledObject
+  livenessProbe:
+    httpGet:
+      path: /health/livez
+      port: http
+  readinessProbe:
+    httpGet:
+      path: /health/readyz
+      port: http
+  configmap:
+    enabled: true
+    data:
+      DB_HOST: vault:md/data/sandbox/base/postgres#DB_SOURCE_HOST
+      DB_USER: vault:md/data/sandbox/base/postgres#DB_SOURCE_USERNAME
+      DB_PASSWORD: vault:md/data/sandbox/base/postgres#DB_SOURCE_PASSWORD
+
+md-dashboard-api:
+  serviceName: md-dashboard-api
+  revisionHistoryLimit: 1
+  podAnnotations:
+    <<: *CommonPodAnnotations
+  vaultEnvFromPaths:
+    - "md/data/sandbox/service/dashboard-api"
+    - "md/data/sandbox/base/postgres-md-auth"
+    - "md/data/common/service/dashboard-api"
+  image:
+    repository: 127669645465.dkr.ecr.ap-southeast-1.amazonaws.com/md-staging-dashboard-api
+    <<: *md-dashboard-api-version
+    pullPolicy: IfNotPresent
+  service:
+    <<: *CommonServicePort8080
+  resources:
+    <<: *CommonResourceRequest200
+  scaledObject:
+    <<: *CommonScaledObject
+  configmap:
+    enabled: true
+    data:
+      DB_AUTH_SOURCE_HOST: "vault:md/data/sandbox/base/postgres-md-auth#DB_SOURCE_HOST"
+      DB_AUTH_SOURCE_USERNAME: "vault:md/data/sandbox/base/postgres-md-auth#DB_SOURCE_USERNAME"
+      DB_AUTH_SOURCE_PASSWORD: "vault:md/data/sandbox/base/postgres-md-auth#DB_SOURCE_PASSWORD"
+      DB_AUTH_SOURCE_PORT: "vault:md/data/sandbox/base/postgres-md-auth#DB_SOURCE_PORT"
+      DB_AUTH_SOURCE_DATABASE: "vault:md/data/sandbox/base/postgres-md-auth#DB_SOURCE_DATABASE"
+      DB_AUTH_SOURCE_SSL_MODE: "vault:md/data/sandbox/base/postgres-md-auth#DB_SOURCE_SSL_MODE"
+
+md-fastapi:
+  serviceName: md-fastapi
+  revisionHistoryLimit: 1
+  podAnnotations:
+    <<: *CommonPodAnnotations
+  vaultEnvFromPaths:
+    - md/data/sandbox/service/aidata/fastapi
+    - md/data/sandbox/base/aidata/postgres-ds-md
+    - md/data/sandbox/base/aidata/trino-da
+    - md/data/common/service/aidata/fastapi
+  image:
+    repository: 127669645465.dkr.ecr.ap-southeast-1.amazonaws.com/md-staging-aidata-fastapi
+    <<: *md-fastapi-version
+    pullPolicy: IfNotPresent
+  service:
+    enabled: true
+    port: 8000
+    type: ClusterIP
+    containerPort: 8000
+    targetPort: 8000
+    protocol: TCP
+  serviceAccount:
+    create: true
+    name: md-fastapi
+    annotations:
+      eks.amazonaws.com/role-arn: arn:aws:iam::127669645465:role/md-staging-aidata-fastapi-role
+  resources:
+    <<: *CommonResourceRequestData
+  scaledObject:
+    <<: *CommonScaledObject
+  <<: *ScheduleTolerations-AIDATA-DS-ARM
+  configmap:
+    enabled: true
+    data:
+      API_KEY: "vault:md/data/sandbox/base/aidata/fastapi#BACKEND_API_KEY"
+
+md-forecast-engine:
+  serviceName: md-forecast-engine
+  revisionHistoryLimit: 1
+  podAnnotations:
+    <<: *CommonPodAnnotations
+  vaultEnvFromPaths:
+    - md/data/sandbox/service/aidata/forecast-engine
+    - md/data/sandbox/base/redis
+    - md/data/common/service/aidata/forecast-engine
+  image:
+    repository: 127669645465.dkr.ecr.ap-southeast-1.amazonaws.com/md-staging-aidata-forcast-engine
+    <<: *md-forecast-engine-version
+    pullPolicy: IfNotPresent
+  service:
+    <<: *CommonServicePort8080
+  additionalPorts:
+    - name: metric
+      containerPort: 8002
+      protocol: TCP
+    - name: api
+      containerPort: 8000
+      protocol: TCP
+  livenessProbe:
+    httpGet:
+      path: /health
+      port: 8080
+    initialDelaySeconds: 20
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+  resources:
+    <<: *CommonResourceRequestData
+  scaledObject:
+    <<: *CommonScaledObject
+  <<: *ScheduleTolerations-AIDATA-DS-AMD
+
+md-notification-api:
+  serviceName: md-notification-api
+  revisionHistoryLimit: 1
+  podAnnotations:
+    <<: *CommonPodAnnotations
+  vaultEnvFromPaths:
+    - "md/data/sandbox/service/notification-api"
+    - "md/data/sandbox/base/postgres-md-auth"
+    - "md/data/common/service/notification-api"
+  image:
+    repository: 127669645465.dkr.ecr.ap-southeast-1.amazonaws.com/md-staging-notification-api
+    <<: *md-notification-api-version
+    pullPolicy: IfNotPresent
+  service:
+    <<: *CommonServicePort8080
+  resources:
+    <<: *CommonResourceRequest200
+  scaledObject:
+    <<: *CommonScaledObject
+  extraVolumes:
+    - name: fcm-credentials
+      configMap:
+        name: md-notification-api
+  extraVolumeMounts:
+    - name: fcm-credentials
+      mountPath: /tmp
+      readOnly: false
+  cronjobs:
+    - name: md-notification-cronjob
+      enabled: true
+      image: curlimages/curl:latest
+      schedule: "* * * * *"
+      command:
+        - /bin/sh
+        - -c
+        - "curl -X POST http://md-notification-api:8080/jobs/schedule_trigger"
+      restartPolicy: OnFailure
+  configmap:
+    enabled: true
+    data:
+      fcm-credentials.json: "vault:md/data/sandbox/service/notification-api#FCM_CREDENTIALS"
+md-webapp:
+  serviceName: md-webapp
+  revisionHistoryLimit: 1
+  podAnnotations:
+    <<: *CommonPodAnnotations
+    vault.security.banzaicloud.io/vault-image: hashicorp/vault:1.21
+  vaultEnvFromPaths:
+    - "md/data/common/service/webapp"
+    - "md/data/sandbox/service/webapp"
+  image:
+    repository: 127669645465.dkr.ecr.ap-southeast-1.amazonaws.com/md-staging-webapp
+    <<: *md-webapp-version
+    pullPolicy: IfNotPresent
+  service:
+    <<: *CommonServicePort3000
+  resources:
+    <<: *CommonResourceRequest200
+  scaledObject:
+    <<: *CommonScaledObject
+  ingress:
+    enabled: true
+    ingressClassName: nginx
+    annotations:
+      external-dns.alpha.kubernetes.io/exclude: "true"
+      nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+      nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+      nginx.ingress.kubernetes.io/proxy-connect-timeout: "300"
+    rules:
+      - host: webapp-sandbox.md-staging.bks.com
+        paths:
+          - path: /
+            pathType: Prefix

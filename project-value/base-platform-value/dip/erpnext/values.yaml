@@ -1,0 +1,35 @@
+image:
+  repository: frappe/erpnext
+  tag: v15.66.0
+  pullPolicy: IfNotPresent
+
+persistence:
+  worker:
+    enabled: true
+    size: 8Gi
+    storageClass: "efs-rwx"
+    accessModes:
+    - ReadWriteMany
+
+ingress:
+  className: "nginx"
+  enabled: true
+
+jobs:
+  createSite:
+    enabled: true
+    installApps:
+    - "erpnext"
+    dbType: "mariadb"
+
+mariadb:
+  enabled: true
+  primary:
+    service:
+      ports:
+        mysql: 3306
+    extraFlags: >-
+      --skip-character-set-client-handshake
+      --skip-innodb-read-only-compressed
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci

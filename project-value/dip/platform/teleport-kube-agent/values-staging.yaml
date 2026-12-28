@@ -1,0 +1,19 @@
+roles: app
+proxyAddr: "teleport.dip-staging.vnsilicon.cloud:443"
+authToken: "bdcc175adfb0f566a1eb865ed45cd65f"
+databases: []
+apps:
+  - name: growthbook-staging
+    uri: http://growthbook.growthbook.svc.cluster.local:3000
+    labels:
+      Project: shared
+      Environment: staging
+  - name: vault-staging
+    uri: tcp://vault-internal.dip-staging.vnsilicon.cloud:443
+    public_addr: vault-internal.dip-staging.vnsilicon.cloud
+    labels:
+      Project: shared
+      Environment: staging
+annotations:
+  serviceAccount:
+    eks.amazonaws.com/role-arn: arn:aws:iam::292896548013:role/dip-staging-ap-southeast-1-teleport-role

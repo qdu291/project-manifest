@@ -1,0 +1,6 @@
+prometheus.scrape "nats" {
+    targets = [{
+        __address__ = "nats.nats:8222",
+    }]
+    forward_to = [prometheus.remote_write.mimir.receiver]
+}

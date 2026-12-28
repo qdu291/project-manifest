@@ -1,0 +1,88 @@
+spec:
+  project: aisac-prod
+  destination:
+    server: https://289103DFC2E9A4B032E51A1AB00ADEC5.sk1.ap-southeast-7.eks.amazonaws.com
+    project: aisac-prod
+    folder: service
+    namespace: prod
+  source:
+    repoURL: git@github.com:Vietnam-Silicon/project-manifest.git
+    branch: master
+    targetRevision: master
+project:
+- namespace: aisac
+  service:
+#     aisac-document-portal:
+#       enabled: true
+#       autoSync: true
+    aisac-weather-backend:
+      enabled: true
+      autoSync: false
+    aisac-client-frontend:
+      enabled: true
+      autoSync: false
+    aisac-notification-backend:
+      enabled: true
+      autoSync: false
+#     aisac-map-backend:
+#       enabled: true
+#       autoSync: true
+    aisac-auth-backend:
+      enabled: true
+      autoSync: false
+    aisac-farm-backend:
+      enabled: true
+      autoSync: false
+    aisac-market-price-backend:
+      enabled: true
+      autoSync: false
+- namespace: aidata
+  service:
+#     aisac-ai-avatar-frontend:
+#       enabled: true
+#       autoSync: true
+    aisac-ai-service:
+      enabled: true
+      autoSync: false
+    aisac-fastapi:
+      enabled: true
+      autoSync: false
+    aisac-livekit:
+      enabled: true
+      autoSync: false
+#     aisac-rag-service:
+#       enabled: true
+#       autoSync: true
+#     aisac-audio-portal-data-frontend:
+#       enabled: true
+#       autoSync: true
+#     aisac-audio-portal-data-backend:
+#       enabled: true
+#       autoSync: true
+    aisac-multi-agents-tools:
+      enabled: true
+      autoSync: false
+#     aisac-intent-search-data:
+#       enabled: true
+#       autoSync: true
+#     aisac-document-indexer-data:
+#       enabled: true
+#       autoSync: true
+#     aisac-document-parser-data:
+#       enabled: true
+#       autoSync: true
+#     aisac-translator-data:
+#       enabled: true
+#       autoSync: true
+    aisac-classifiers-data:
+      enabled: true
+      autoSync: false
+    aisac-kg-search-data:
+      enabled: true
+      autoSync: false
+    aisac-formfiller-service-data:
+      enabled: true
+      autoSync: false
+    # aisac-speech-service-data:
+    #   enabled: false
+    #   autoSync: true

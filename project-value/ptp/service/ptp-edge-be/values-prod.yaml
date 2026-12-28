@@ -1,0 +1,42 @@
+serviceName: ptp-edge-be
+vaultEnvFromPaths:
+  - ptp/data/service/edge
+  - ptp/data/common/service/edge
+  - ptp/data/base/postgres/directusro
+  - ptp/data/base/mongodb/log
+  - ptp/data/base/mongodb/workflow
+  - ptp/data/base/common
+  - ptp/data/base/meilisearch
+image:
+  repository: 495456316963.dkr.ecr.ap-southeast-7.amazonaws.com/ptp-prod-edge-be
+  tag: "v1.13.1-hf-arm"
+ingress:
+  enabled: true
+  ingressClassName: nginx-private
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+  rules:
+    - host: edge.i.ptp-prod.io
+      paths:
+        - path: /
+          pathType: Prefix
+configmap:
+  enabled: true
+  data:
+    DIRECTUS_TOKEN: vault:ptp/data/service/controller-be#DIRECTUS_TOKEN
+externalSecret:
+  enabled: false
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 256Mi
+
+nodeSelector: 
+  kubernetes.io/arch: "arm64"
+
+tolerations:
+- key: "architecture"
+  operator: "Equal"
+  value: "arm64"
+  effect: "NoSchedule"

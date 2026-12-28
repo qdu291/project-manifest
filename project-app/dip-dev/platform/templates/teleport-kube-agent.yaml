@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-teleport-kube-agent
+  namespace: argocd
+spec:
+  destination:
+    namespace: teleport
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  sources:
+    - repoURL: https://charts.releases.teleport.dev
+      chart: teleport-kube-agent
+      targetRevision: 18.1.4
+      helm:
+        releaseName: teleport-kube-agent
+        valueFiles:
+          - $values/project-value/base-platform-value/dip/teleport-kube-agent/values.yaml
+          - $values/project-value/dip/{{ .Values.spec.destination.folder }}/teleport-kube-agent/values-dev.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      ref: values
+  syncPolicy:
+    {{- toYaml .Values.spec.syncPolicy | nindent 8 }}

@@ -1,0 +1,68 @@
+# apiVersion: external-secrets.io/v1beta1
+# kind: ExternalSecret
+# metadata:
+#   name: airflow-creds
+# spec:
+#   data:
+#   - remoteRef:
+#       key: /ptp-dev/aidata_de_postgres/airflow/connection_string
+#     secretKey: connection
+#   - remoteRef:
+#       key: /ptp-dev/airflow_ui/password
+#     secretKey: airflow-ui-password
+#   - remoteRef:
+#       key: /ptp-dev/airflow/webserver_secret_key
+#     secretKey: webserver-secret-key
+#   secretStoreRef:
+#     kind: ClusterSecretStore
+#     name: clustersecretstore
+#   target:
+#     name: airflow-creds
+# ---
+# apiVersion: external-secrets.io/v1beta1
+# kind: ExternalSecret
+# metadata:
+#   name: airflow-ssh-secret
+# spec:
+#   data:
+#   - remoteRef:
+#       key: /ptp-dev/airflow/github_ssh_key
+#     secretKey: gitSshKey
+#   secretStoreRef:
+#     kind: ClusterSecretStore
+#     name: clustersecretstore
+#   target:
+#     name: airflow-ssh-secret
+# ---
+# apiVersion: external-secrets.io/v1beta1
+# kind: ExternalSecret
+# metadata:
+#   name: airflow-azure-sso
+# spec:
+#   data:
+#   - remoteRef:
+#       key: /ptp-dev/airflow/azure_sso/client_id
+#     secretKey: client-id
+#   - remoteRef:
+#       key: /ptp-dev/airflow/azure_sso/client_secret
+#     secretKey: client-secret
+#   secretStoreRef:
+#     kind: ClusterSecretStore
+#     name: clustersecretstore
+#   target:
+#     name: airflow-azure-sso
+# ---
+# apiVersion: external-secrets.io/v1beta1
+# kind: ExternalSecret
+# metadata:
+#   name: airflow-variables
+# spec:
+#   data:
+#   - remoteRef:
+#       key: /ptp-dev/airflow/teams_webhook_secret
+#     secretKey: AIRFLOW_VAR_TEAMS_WEBHOOK_SECRET
+#   secretStoreRef:
+#     kind: ClusterSecretStore
+#     name: clustersecretstore
+#   target:
+#     name: airflow-variables

@@ -1,0 +1,106 @@
+replicaCount: 1
+
+image:
+  repository: ghcr.io/berriai/litellm-database
+  pullPolicy: Always
+  tag: "main-latest"
+
+podAnnotations:
+  reloader.stakater.com/auto: "true"
+  secrets-reloader.security.bank-vaults.io/reload-on-secret-change: "true"
+  vault.security.banzaicloud.io/vault-env-from-path: "aisac/data/platform/aidata/litellm,aisac/data/base/aidata/postgres-litellm,aisac/data/common/platform/aidata/litellm"
+
+service:
+  type: ClusterIP
+  port: 4000
+
+masterkeySecretName: litellm-creds
+masterkeySecretKey: PROXY_MASTER_KEY
+
+separateHealthApp: true
+separateHealthPort: 8081
+
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+
+proxyConfigMap:
+  create: true
+
+# The elements within proxy_config are rendered as config.yaml for the proxy
+#  Examples: https://github.com/BerriAI/litellm/tree/main/litellm/proxy/example_config_yaml
+#  Reference: https://docs.litellm.ai/docs/proxy/configs
+proxy_config:
+  general_settings:
+    master_key: os.environ/PROXY_MASTER_KEY
+    store_model_in_db: true
+    store_prompts_in_spend_logs: true
+  litellm_settings:
+    cache: true
+    cache_params:
+      type: "redis"
+      host: os.environ/REDIS_HOST
+      port: os.environ/REDIS_PORT
+      password: os.environ/REDIS_PASSWORD
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 768Mi
+  limits:
+    cpu: 500m
+    memory: 2Gi
+
+nodeSelector:
+  Component: "AIDATA"
+  kubernetes.io/arch: amd64
+tolerations:
+  - key: "app"
+    operator: "Equal"
+    value: "aidata"
+    effect: "NoSchedule"
+
+db:
+  database: litellm
+  useExisting: true
+  # url: "${vault:aisac/data/base/aidata/postgres-litellm#connection_string}"
+  url: postgresql://${vault:aisac/data/base/aidata/postgres-litellm#DB_USERNAME}:${vault:aisac/data/base/aidata/postgres-litellm#DB_PASSWORD}@${vault:aisac/data/base/aidata/postgres-litellm#DB_HOST}:${vault:aisac/data/base/aidata/postgres-litellm#DB_PORT}/${vault:aisac/data/base/aidata/postgres-litellm#DB_NAME}
+  secret:
+    name: litellm-creds
+    usernameKey: DB_USERNAME
+    passwordKey: DB_PASSWORD
+    endpointKey: DB_HOST
+  deployStandalone: false
+
+migrationJob:
+  enabled: true # Enable or disable the schema migration Job
+  retries: 3 # Number of retries for the Job in case of failure
+  backoffLimit: 4 # Backoff limit for Job restarts
+  disableSchemaUpdate: false # Skip schema migrations for specific environments. When True, the job will exit with code 0.
+  annotations: {}
+  ttlSecondsAfterFinished: 120
+  resources: {}
+  #  requests:
+  #    cpu: 100m
+  #    memory: 100Mi
+  extraContainers: []
+  # Hook configuration
+  hooks:
+    argocd:
+      enabled: true
+    helm:
+      enabled: false
+
+envVars: {
+    # USE_DDTRACE: "true"
+}
+extraEnvVars: {
+    # - name: EXTRA_ENV_VAR
+    #   value: EXTRA_ENV_VAR_VALUE
+}
+environmentSecrets:
+  - litellm-creds
+environmentConfigMaps: []
+  # - litellm-env-configmap

@@ -1,0 +1,34 @@
+revisionHistoryLimit: 2
+serviceName: fe-ui-kit
+# vaultEnvFromPaths:
+#   - dip/data/service/fe-ui-kit
+image:
+  repository: 574205321059.dkr.ecr.ap-southeast-1.amazonaws.com/dip-dev-fe-ui-kit
+  tag: 711d52a-202601130420-11736
+  pullPolicy: IfNotPresent
+service:
+  enabled: true
+  type: ClusterIP
+  port: 80
+  containerPort: 80
+  targetPort: 80
+  protocol: TCP
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: 'true'
+  rules:
+    - host: fe-ui-kit.dip-dev.vnsilicon.cloud
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
+configmap:
+  enabled: false
+  # POSTGRES_HOST: vault:secret/data/ptp/postgres#replica
+externalSecret:
+  enabled: false

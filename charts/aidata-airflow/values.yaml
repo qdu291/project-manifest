@@ -1,0 +1,109 @@
+serviceName: "my-service"
+revisionHistoryLimit: 10
+
+images:
+  migrationsWaitTimeout: 360
+  airflow:
+    repository: 079957391273.dkr.ecr.ap-southeast-1.amazonaws.com/aidata-dev-aisdph-airflow-data
+    tag: latest
+    digest: ~
+    pullPolicy: IfNotPresent
+createUserJob:
+  useHelmHooks: false
+  applyCustomEnv: true
+  env:
+    - name: AIRFLOW_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: airflow-creds
+          key: airflow-ui-password
+  args:
+    - "bash"
+    - "-c"
+    # The format below is necessary to get `helm lint` happy
+    - |-
+      exec \
+      airflow {{ semverCompare ">=2.0.0" .Values.airflowVersion | ternary "users create" "create_user" }} "$@"
+    - --
+    - "-r"
+    - "{{ .Values.webserver.defaultUser.role }}"
+    - "-u"
+    - "{{ .Values.webserver.defaultUser.username }}"
+    - "-e"
+    - "{{ .Values.webserver.defaultUser.email }}"
+    - "-f"
+    - "{{ .Values.webserver.defaultUser.firstName }}"
+    - "-l"
+    - "{{ .Values.webserver.defaultUser.lastName }}"
+    - "-p"
+    - "$(AIRFLOW_PASSWORD)"
+migrateDatabaseJob:
+  useHelmHooks: false
+  applyCustomEnv: false
+nodeSelector:
+  workernode: amd
+tolerations:
+  - key: amd-workernode
+    operator: Equal
+    value: "true"
+    effect: NoSchedule
+serviceAccount:
+  create: true
+  name: airflow
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::079957391273:role/aidata-dev-aisdph-airflow-role
+  automountServiceAccountToken: true
+
+# --- Executor Configuration ---
+# MUST set an executor suitable for Kubernetes.
+executor: KubernetesExecutor
+
+# --- Authentication & Secrets ---
+# Use the single secret created by create-secrets.sh
+webserver:
+  defaultUser:
+    username: airflow
+    enabled: True
+    role: Admin
+    password: dummy_password
+
+# --- Database Configuration ---
+# Use the built-in PostgreSQL subchart.
+postgresql:
+  enabled: false
+data:
+  metadataSecretName: airflow-creds
+  # resultBackendConnection:
+  #   host:
+  #   port:
+  #   user:
+  #   pass:
+  #   protocol: postgresql
+  #   sslmode: disable
+
+redis:
+  enabled: false
+externalRedis:
+  host: redis.i.aidata-dev.io
+  port: 6379
+
+# --- Ingress Configuration ---
+# Expose the Airflow Web UI via Ingress.
+ingress:
+  web:
+    enabled: true
+    host: aisac-airflow.aidata-dev.vnsilicon.cloud
+    ingressClassName: nginx
+    annotations:
+      external-dns.alpha.kubernetes.io/exclude: "true"
+webserverSecretKeySecretName: airflow-creds
+dags:
+  gitSync:
+    enabled: true
+    repo: git@github.com:Vietnam-Silicon/aisdph-airflow-data.git
+    branch: main
+    subPath: "aisdph_airflow_data/dags"
+    sshKeySecret: airflow-ssh-secret
+    period: 60s
+    knownHosts: |
+      github.com ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCj7ndNxQowgcQnjshcLrqPEiiphnt+VTTvDP6mHBL9j1aNUkY4Ue1gvwnGLVlOhGeYrnZaMgRK6+PKCUXaDbC7qtbW8gIkhL7aGCsOr/C56SJMy/BCZfxd1nWzAOxSDPgVsmerOBYfNqltV9/hWCqBywINIR+5dIg6JTJ72pcEpEjcYgXkE2YEFXV1JHnsKgbLWNlhScqb2UmyRkQyytRLtL+38TGxkxCflmO+5Z8CSSNY7GidjMIZ7Q4zMjA2n1nGrlTDkzwDCsw+wqFPGQA179cnfGWOWRVruj16z6XyvxvjJwbz0wQZ75XK5tKSb7FNyeIEs4TT4jk+S4dhPeAUC5y+bDYirYgM4GC7uEnztnZyaVWQ7B381AK4Qdrwt51ZqExKbQpTUNn+EjqoTwvqNj4kqx5QUCI0ThS/YkOxJCXmPUWZbhjpCg56i+2aB6CmK2JGhn57K5mj0MNdBXA4/WnwH6XoPWJzK5Nyu2zB3nAZp+S5hpQs+p1vN1/wsjk=

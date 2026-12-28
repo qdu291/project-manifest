@@ -1,0 +1,47 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: public-ingress-nginx
+  namespace: ingress-nginx
+  annotations:
+    alb.ingress.kubernetes.io/load-balancer-name: aisac-public-ingress-nginx
+    alb.ingress.kubernetes.io/group.name: aisac-alb-public-group
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS": 443}]'
+    alb.ingress.kubernetes.io/ssl-redirect: '443'
+    alb.ingress.kubernetes.io/healthcheck-protocol: HTTP
+    alb.ingress.kubernetes.io/healthcheck-path: /healthz
+    alb.ingress.kubernetes.io/healthcheck-port: '10254'
+    alb.ingress.kubernetes.io/healthcheck-interval-seconds: '30'
+    alb.ingress.kubernetes.io/healthcheck-timeout-seconds: '5'
+    alb.ingress.kubernetes.io/healthcheck-healthy-threshold-count: '2'
+    alb.ingress.kubernetes.io/healthcheck-unhealthy-threshold-count: '3'
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/security-groups: sg-0342c6847058af749, sg-0c54ae4b7a3a2434d, sg-0406ea139d6c6476b
+    alb.ingress.kubernetes.io/load-balancer-attributes: 'deletion_protection.enabled=true,routing.http.preserve_host_header.enabled=true'
+    alb.ingress.kubernetes.io/certificate-arn: >
+      arn:aws:acm:ap-southeast-7:615443371200:certificate/47855c51-d40f-4bf3-b402-4d280c93b096
+    alb.ingress.kubernetes.io/backend-protocol: 'HTTP'
+    alb.ingress.kubernetes.io/tags: AWSAccount=615443371200,AWSRegion=ap-southeast-7,ContactEmail=anh.diep@vnsilicon.net,CostCenter=VNS,Environment=prod,ManagedBy=DevOps,PMO=Anh Diep Yen - Jenny,ProjectName=AISAC,ProjectOwner=Pornthep Treechorvitaya - Dream
+    external-dns.alpha.kubernetes.io/hostname: >-
+      api.aisac.vnsilicon.cloud,
+      airflow.aisac.vnsilicon.cloud,
+      langfuse.aisac.vnsilicon.cloud,
+      agri.aisac.vnsilicon.cloud
+    # ai-avatar.aisac.vnsilicon.cloud,
+    # document-portal.aisac.vnsilicon.cloud,
+    # audio-portal.aisac.vnsilicon.cloud,
+    # litellm.aisac.vnsilicon.cloud,
+    # speech.aisac.vnsilicon.cloud
+spec:
+  ingressClassName: alb
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: ingress-nginx-controller
+                port:
+                  number: 80

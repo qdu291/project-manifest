@@ -1,0 +1,58 @@
+console:
+  console:
+    config:
+      redpanda:
+        adminApi:
+          enabled: true
+
+listeners:
+  admin:
+    external:
+      default:
+        advertisedPorts:
+          - 31645
+  kafka:
+    external:
+      default:
+        advertisedPorts:
+          - 31093
+  schemaRegistry:
+    external:
+      default:
+        advertisedPorts:
+          - 30083
+  http:
+    external:
+      default:
+        advertisedPorts:
+          - 30084
+
+fullnameOverride: redpanda-sandbox
+
+auth:
+  sasl:
+    secretRef: redpanda-sandbox-users
+
+statefulset:
+  nodeSelector:
+    Component: "AIDATA"
+    sandbox: "true"
+  tolerations:
+    - key: sandbox
+      value: "true"
+      effect: NoSchedule
+    - key: app
+      value: "aidata"
+      effect: NoSchedule
+
+console:
+  nodeSelector:
+    Component: "AIDATA"
+    sandbox: "true"
+  tolerations:
+    - key: sandbox
+      value: "true"
+      effect: NoSchedule
+    - key: app
+      value: "aidata"
+      effect: NoSchedule

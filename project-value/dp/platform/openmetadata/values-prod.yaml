@@ -1,0 +1,230 @@
+replicaCount: 1
+
+podAnnotations:
+  reloader.stakater.com/auto: "true"
+  secrets-reloader.security.bank-vaults.io/reload-on-secret-change: "true"
+
+openmetadata:
+  config:
+    upgradeMigrationConfigs:
+      debug: false
+    deployPipelinesConfig:
+      enabled: true
+      debug: false
+    reindexConfig:
+      enabled: true
+      debug: false
+    # Values can be OFF, ERROR, WARN, INFO, DEBUG, TRACE, or ALL
+    logLevel: INFO
+    clusterName: openmetadata
+    openmetadata:
+      host: "0.0.0.0"
+      port: 8585
+      adminPort: 8586
+      maxThreads: 50
+      minThreads: 10
+      idleThreadTimeout: "1 minute"
+    elasticsearch:
+      enabled: true
+      host: opensearch
+      searchType: opensearch
+      port: 9200
+      scheme: http
+      clusterAlias: ""
+      # Value in Bytes
+      payLoadSize: 10485760
+      connectionTimeoutSecs: 5
+      socketTimeoutSecs: 60
+      batchSize: 100
+      searchIndexMappingLanguage: "EN"
+      keepAliveTimeoutSecs: 600
+    database:
+      enabled: true
+      host: "${vault:dp/data/platform/openmetadata#DB_HOST}"
+      port: 5432
+      driverClass: org.postgresql.Driver
+      dbScheme: postgresql
+      databaseName: openmetadata
+      auth:
+        username: openmetadata_user
+        password:
+          secretRef: openmetadata-creds
+          secretKey: DB_PASSWORD
+      dbParams: "allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC"
+      maxSize: 50
+      minSize: 10
+      initialSize: 10
+      checkConnectionWhileIdle: true
+      checkConnectionOnBorrow: true
+      evictionInterval: 5 minutes
+      minIdleTime: 1 minute
+    pipelineServiceClientConfig:
+      enabled: true
+      className: "org.openmetadata.service.clients.pipeline.airflow.AirflowRESTClient"
+      # endpoint url for airflow
+      apiEndpoint: http://openmetadata-dependencies-web:8080
+      # this will be the api endpoint url of OpenMetadata Server
+      metadataApiEndpoint: http://openmetadata:8585/api
+      auth:
+        enabled: true
+        username: admin
+        password:
+          secretRef: openmetadata-creds
+          secretKey: AIRFLOW_PASSWORD
+    authorizer:
+      enabled: true
+      className: "org.openmetadata.service.security.DefaultAuthorizer"
+      containerRequestFilter: "org.openmetadata.service.security.JwtFilter"
+      initialAdmins:
+      - "admin"
+      - "dai.vo"
+      - "thien.luu"
+      - "phat.nguyen"
+      - "duc.nguyen1"
+      - "diep.tran"
+      allowedEmailRegistrationDomains:
+      - "vnsilicon.net"
+      - "bks.net"
+      useRolesFromProvider: true
+      principalDomain: "vnsilicon.net"
+    authentication:
+      enabled: true
+      clientType: public
+      provider: "azure"
+      publicKeys:
+      - "https://login.microsoftonline.com/common/discovery/v2.0/keys"
+      - "http://openmetadata:8585/api/v1/system/config/jwks"
+      authority: "https://login.microsoftonline.com/e76f460d-a4a2-47b4-b265-b01c752b49f2"
+      clientId: "4ae58a17-8434-41ee-9b2d-a46e9b33b1aa"
+      callbackUrl: "https://openmetadata.dp-prod.vnsilicon.cloud/callback"
+      responseType: id_token
+      jwtPrincipalClaims:
+      - "email"
+      - "preferred_username"
+      - "sub"
+      # jwtPrincipalClaimsMapping:
+      # - username:sub
+      # - email:email
+      enableSelfSignup: true
+
+    jwtTokenConfiguration:
+      enabled: true
+      # File Path on Airflow Container
+      rsapublicKeyFilePath: "./jwt-keys/public_key.der"
+      # File Path on Airflow Container
+      rsaprivateKeyFilePath: "./jwt-keys/private_key.der"
+      jwtissuer: "https://login.microsoftonline.com/9188040d-6c67-4c5b-b112-36a304b66dad/v2.0"
+      keyId: "jzGJ4HbyO_a6ZncH-tLbptLSIdY"
+    fernetkey:
+      value: "${vault:dp/data/platform/openmetadata#FERNET_KEY}"
+      secretRef: ""
+      secretKey: ""
+    secretsManager:
+      enabled: false
+    web:
+      enabled: true
+      uriPath: "/api"
+      hsts:
+        enabled: true
+        maxAge: "365 days"
+        includeSubDomains: "true"
+        preload: "true"
+      frameOptions:
+        enabled: true
+        option: "SAMEORIGIN"
+        origin: ""
+      contentTypeOptions:
+        enabled: true
+      xssProtection:
+        enabled: true
+        onXss: true
+        block: true
+      csp:
+        enabled: false
+        policy: >
+              default-src 'self';
+              img-src 'self' https: data:;
+              style-src 'self' 'unsafe-inline';
+              font-src 'self' data:;
+              script-src 'self' 'unsafe-inline' 'unsafe-eval';
+        reportOnlyPolicy: ""
+      referrerPolicy:
+        enabled: true
+        option: "SAME_ORIGIN"
+      permissionPolicy:
+        enabled: true
+        option: ""
+      cacheControl: ""
+      pragma: ""
+
+image:
+  repository: docker.getcollate.io/openmetadata/server
+  # Overrides the image tag whose default is the chart appVersion.
+  tag: "1.11.6"
+  pullPolicy: "Always"
+
+serviceAccount:
+  create: true
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::797051843292:role/dp-prod-open-metadata-role
+  name: ""
+
+automountServiceAccountToken: true
+
+service:
+  type: ClusterIP
+  port: 8585
+  adminPort: 8586
+
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: 'true'
+  hosts:
+    - host: openmetadata.dp-prod.vnsilicon.cloud
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
+
+extraEnvs: []
+# - name: MY_ENVIRONMENT_VAR
+#   value: the_value_goes_here
+
+envFrom: []
+# - secretRef:
+#     name: secret_containing_config
+
+extraVolumes:
+  - name: jwt-keys
+    secret:
+      secretName: openmetadata-jwt-keys
+
+extraVolumeMounts:
+  - name: jwt-keys
+    mountPath: /opt/openmetadata/jwt-keys
+    readOnly: true
+
+resources:
+  requests:
+    cpu: 500m
+    memory: 1.5Gi
+  limits:
+    cpu: 1
+    memory: 2048Mi
+
+# Test connection pod configuration
+testConnection:
+  resources:
+    limits:
+      cpu: 100m
+      memory: 128Mi
+    requests:
+      cpu: 50m
+      memory: 64Mi
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}

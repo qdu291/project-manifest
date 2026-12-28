@@ -1,0 +1,30 @@
+controller:
+  service:
+    internal:
+      annotations:
+        service.beta.kubernetes.io/aws-load-balancer-additional-resource-tags: AWSAccount=782483304189,AWSRegion=ap-southeast-7,ContactEmail=giap.le@vnsilicon.net,CostCenter=VNS,Environment=prod,ManagedBy=DevOps,PMO=Giap Le - Kevin,ProjectName=DIP,ProjectOwner=Giap Le - Kevin
+        service.beta.kubernetes.io/aws-load-balancer-ssl-cert: arn:aws:acm:ap-southeast-7:782483304189:certificate/fe1eb040-28a1-4854-9c9b-8a42a34c6664
+        service.beta.kubernetes.io/aws-load-balancer-backend-protocol: tcp
+        service.beta.kubernetes.io/aws-load-balancer-cross-zone-load-balancing-enabled: "true"
+        service.beta.kubernetes.io/aws-load-balancer-internal: 0.0.0.0/0
+        service.beta.kubernetes.io/aws-load-balancer-nlb-target-type: ip
+        service.beta.kubernetes.io/aws-load-balancer-proxy-protocol: '*'
+        service.beta.kubernetes.io/aws-load-balancer-scheme: internal
+        service.beta.kubernetes.io/aws-load-balancer-ssl-negotiation-policy: ELBSecurityPolicy-TLS13-1-2-2021-06
+        service.beta.kubernetes.io/aws-load-balancer-ssl-ports: https
+        service.beta.kubernetes.io/aws-load-balancer-type: nlb-ip
+        service.beta.kubernetes.io/aws-load-balancer-alpn-policy: HTTP2Preferred
+      enabled: true
+    external:
+      enabled: false
+    externalTrafficPolicy: Cluster
+    type: LoadBalancer
+
+  config:
+    force-ssl-redirect: "false"
+    ssl-redirect: "false"
+
+  ingressClass: nginx-private
+  ingressClassResource:
+    controllerValue: k8s.io/ingress-nginx-private
+    name: nginx-private

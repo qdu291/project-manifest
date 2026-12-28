@@ -1,0 +1,14 @@
+ingress:
+  hosts:
+    - host: litellm.aisac-dev.vnsilicon.cloud
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
+
+proxy_config:
+  model_list:
+    # At least one model must exist for the proxy to start.
+    - model_name: "gemini-2.5-flash"
+      litellm_params:
+        model: "gemini/gemini-2.5-flash"
+        api_key: os.environ/GEMINI_API_KEY

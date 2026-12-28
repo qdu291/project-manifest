@@ -1,0 +1,296 @@
+serviceAccount:
+  create: true
+  name: trino
+
+# Image Configuration
+image:
+  tag: "475"
+
+# Coordinator Configuration
+coordinator:
+  deployment:
+    revisionHistoryLimit: 20
+  jvm:
+    maxHeapSize: "4G"
+    additionalJvmConfig: |
+      -XX:+ExitOnOutOfMemoryError
+      -XX:+HeapDumpOnOutOfMemoryError
+  config:
+    discovery.uri: http://trino:8080
+    password-authenticator.config-files: /etc/trino/password.db
+    http-server.http.port: 8080
+    password-authenticator.name: password-file
+    http-server.authentication.type: PASSWORD
+    query:
+      maxMemoryPerNode: "2GB"
+
+  additionalVolumes:
+    - name: trino-logs
+      emptyDir: {}
+
+  additionalVolumeMounts:
+    - name: trino-logs
+      mountPath: /data/trino/var
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "1.5Gi"
+
+  tolerations:
+    - key: "app"
+      operator: "Equal"
+      value: "aidata"
+      effect: "NoSchedule"
+  nodeSelector:
+    Component: "AIDATA"
+    karpenter.k8s.aws/instance-category: r
+
+# Server configuration
+server:
+  config:
+    authenticationType: PASSWORD
+  exchangeManager:
+    name: "filesystem"
+    baseDir:
+      - "/tmp/trino-local-file-system-exchange-manager"
+  autoscaling:
+    enabled: true
+    maxReplicas: 3
+    targetCPUUtilizationPercentage: 80
+    targetMemoryUtilizationPercentage: 80
+    behavior:
+      scaleDown:
+        stabilizationWindowSeconds: 120
+        policies:
+          - type: Percent
+            value: 100
+            periodSeconds: 15
+      scaleUp:
+        stabilizationWindowSeconds: 60
+        policies:
+          - type: Percent
+            value: 100
+            periodSeconds: 15
+          - type: Pods
+            value: 4
+            periodSeconds: 15
+        selectPolicy: Max
+# additionalConfigProperties:
+#   - spill-enabled=true
+#   - spiller-spill-path=/data/trino-spill
+#   - memory-revoking-threshold=0.75
+#   - memory-revoking-target=0.50
+#   - concurrent-lifespans-per-task=2
+#   - retry-policy=TASK
+#   - internal-communication.shared-secret=E+FnNi9Xrc0lJD5gX+iO9czIhCPBlpfPHNw7sdj7fiNU1BGGVI5lI0+s0EJ2MNxntMMxqDioBQCko++qYP5bgTEMjsWfcOLNK/0BPcVsXzYk3fj+xJKz9E6E1ApuGx1a7E2Tsn3gK/7TdYXrWHI7y4x3rg/3C5Un4JneeFgd1hM6tzgIosHfq7VUAWGkepEC4I18fEspb1VlNM6zn97HrPTdHK4xdDu562vL4SeZvHJ6Alp6P+blIeOhJ6mAv+3O9UZ/xbJcOH2nChaB7TqNhowl+R/nem23rRZjV9GVAqGZrFmn0IZrfDrbCdZYXYjOo02e9teiCAqLTdIMceg3SVlclwaaKjEux3mFDqQ5D6XzKEeXAvDU1jAynFodO5VE8UmciT98kvKeSI5WC0qz6JSj8P/I6XppkKk1Ow/nbA5PjeSgDPQQDZbpQq2G3RAhEJ4FiKRKjrLv4NnTqM0LKWvHKGmV7UAP+8nrutNsQiDuo7Sa32QNZxJqVPcj1seZ+amiIQPa6vn2mxCDS2kyZzm3gg7rMqtt2fRveC+73l1jRVnjsCe4D35u0IgiFGA4pTMSnqhDj62vMSV8SIRPiGmqOzcc1J8DMML6geSj7jkVRflxsQGUkzSYx012u1xxFTFToUIAuJR40Nw0Q/SCUd1ZsGqDjU5t1ZqdlGUFTbs=
+#   - task.concurrency=8
+additionalExchangeManagerProperties:
+  - exchange.sink-buffer-pool-min-size=10
+  - exchange.sink-buffers-per-partition=2
+  - exchange.source-concurrent-readers=4
+
+# Worker Configuration
+worker:
+  deployment:
+    revisionHistoryLimit: 20
+  replicas: 1
+  jvm:
+    maxHeapSize: "8G"
+  config:
+    discovery.uri: http://trino:8080
+    query:
+      maxMemoryPerNode: "4GB"
+      maxHashPartitionCount: 10000
+
+  tolerations:
+    - key: "app"
+      operator: "Equal"
+      value: "aidata"
+      effect: "NoSchedule"
+  nodeSelector:
+    Component: "AIDATA"
+    karpenter.k8s.aws/instance-category: r
+
+  # additionalConfigProperties:
+  #   - internal-communication.shared-secret=E+FnNi9Xrc0lJD5gX+iO9czIhCPBlpfPHNw7sdj7fiNU1BGGVI5lI0+s0EJ2MNxntMMxqDioBQCko++qYP5bgTEMjsWfcOLNK/0BPcVsXzYk3fj+xJKz9E6E1ApuGx1a7E2Tsn3gK/7TdYXrWHI7y4x3rg/3C5Un4JneeFgd1hM6tzgIosHfq7VUAWGkepEC4I18fEspb1VlNM6zn97HrPTdHK4xdDu562vL4SeZvHJ6Alp6P+blIeOhJ6mAv+3O9UZ/xbJcOH2nChaB7TqNhowl+R/nem23rRZjV9GVAqGZrFmn0IZrfDrbCdZYXYjOo02e9teiCAqLTdIMceg3SVlclwaaKjEux3mFDqQ5D6XzKEeXAvDU1jAynFodO5VE8UmciT98kvKeSI5WC0qz6JSj8P/I6XppkKk1Ow/nbA5PjeSgDPQQDZbpQq2G3RAhEJ4FiKRKjrLv4NnTqM0LKWvHKGmV7UAP+8nrutNsQiDuo7Sa32QNZxJqVPcj1seZ+amiIQPa6vn2mxCDS2kyZzm3gg7rMqtt2fRveC+73l1jRVnjsCe4D35u0IgiFGA4pTMSnqhDj62vMSV8SIRPiGmqOzcc1J8DMML6geSj7jkVRflxsQGUkzSYx012u1xxFTFToUIAuJR40Nw0Q/SCUd1ZsGqDjU5t1ZqdlGUFTbs=
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "2Gi"
+
+sidecarContainers: {}
+# AWS Glue Catalog Configuration
+catalogs:
+  iceberg: |
+    connector.name=iceberg
+    iceberg.catalog.type=glue
+    iceberg.file-format=PARQUET
+    fs.native-s3.enabled=true
+auth:
+  enabled: true
+  type: password-file
+  passwordAuthSecret: trino-creds
+  groups: |
+    admin_group:admin
+    de_group:de
+    da_group:da,md-ai-service
+    be_group:be
+    da_personal_group:da_personal
+  
+ingress:
+  enabled: true
+  className: nginx-private
+
+jmx:
+  enabled: false
+  registryPort: 9080
+  serverPort: 9081
+  exporter:
+    enabled: false
+    image: "bitnamilegacy/jmx-exporter:1.0.1"
+    pullPolicy: Always
+    port: 5556
+    configProperties: |-
+      hostPort: localhost:9080
+      startDelaySeconds: 0
+      ssl: false
+      lowercaseOutputName: false
+      lowercaseOutputLabelNames: false
+      includeObjectNames: ["java.lang:type=Threading"]
+      autoExcludeObjectNameAttributes: true
+      excludeObjectNameAttributes:
+        "java.lang:type=OperatingSystem":
+          - "ObjectName"
+        "java.lang:type=Runtime":
+          - "ClassPath"
+          - "SystemProperties"
+      rules:
+        - pattern: 'java\.lang<type=Threading><(.*)>ThreadCount: (.*)'
+          name: java_lang_Threading_ThreadCount
+          value: "$2"
+          help: "ThreadCount (java.lang<type=Threading><>ThreadCount)"
+          type: UNTYPED
+    securityContext: {}
+    resources: {}
+  coordinator:
+    enabled: true
+    exporter:
+      enabled: false
+      configProperties: |-
+        hostPort: localhost:9080
+        startDelaySeconds: 0
+        ssl: false
+  worker:
+    enabled: true
+    exporter:
+      enabled: false
+
+accessControl:
+  type: configmap
+  refreshPeriod: 60s
+  configFile: "rules.json"
+  rules:
+    rules.json: |-
+      {
+        "catalogs": [
+          {
+            "user": "admin",
+            "catalog": "system",
+            "allow": "all"
+          },
+          {
+            "user": "admin",
+            "catalog": ".*",
+            "allow": "all"
+          },
+          {
+            "user": "de",
+            "catalog": "iceberg",
+            "allow": "all"
+          },
+          {
+            "user": "md-ai-service",
+            "catalog": "iceberg",
+            "allow": "read-only"
+          },
+          {
+            "user": "da",
+            "catalog": "iceberg",
+            "allow": "read-only"
+          },
+          {
+            "user": "be",
+            "catalog": "iceberg",
+            "allow": "read-only"
+          },
+          {
+            "catalog": "system",
+            "allow": "read-only"
+          }
+        ],
+        "schemas": [
+          {
+            "user": "admin",
+            "schema": ".*",
+            "owner": true
+          },
+          {
+            "user": "de",
+            "schema": ".*",
+            "owner": false
+          },
+          {
+            "user": "da",
+            "schema": ".*",
+            "owner": false
+          },
+          {
+            "user": "md-ai-service",
+            "schema": ".*",
+            "owner": false
+          },
+          {
+            "user": "be",
+            "schema": ".*",
+            "owner": false
+          }
+        ],
+        "tables": [
+          {
+            "user": "admin",
+            "table": ".*",
+            "privileges": ["SELECT", "INSERT", "UPDATE", "DELETE", "OWNERSHIP"]
+          },
+          {
+            "user": "md-ai-service",
+            "table": ".*",
+            "privileges": ["SELECT"]
+          },
+          {
+            "user": "da",
+            "table": ".*",
+            "privileges": ["SELECT"]
+          },
+          {
+            "user": "be",
+            "table": ".*",
+            "privileges": ["SELECT"]
+          },
+          {
+            "user": "de",
+            "table": ".*",
+            "privileges": ["SELECT", "INSERT", "UPDATE"]
+          }
+        ]
+      }
+
+additionalConfigProperties:
+- http-server.authentication.allow-insecure-over-http=true
+- http-server.process-forwarded=true
+- internal-communication.shared-secret=E+FnNi9Xrc0lJD5gX+iO9czIhCPBlpfPHNw7sdj7fiNU1BGGVI5lI0+s0EJ2MNxntMMxqDioBQCko++qYP5bgTEMjsWfcOLNK/0BPcVsXzYk3fj+xJKz9E6E1ApuGx1a7E2Tsn3gK/7TdYXrWHI7y4x3rg/3C5Un4JneeFgd1hM6tzgIosHfq7VUAWGkepEC4I18fEspb1VlNM6zn97HrPTdHK4xdDu562vL4SeZvHJ6Alp6P+blIeOhJ6mAv+3O9UZ/xbJcOH2nChaB7TqNhowl+R/nem23rRZjV9GVAqGZrFmn0IZrfDrbCdZYXYjOo02e9teiCAqLTdIMceg3SVlclwaaKjEux3mFDqQ5D6XzKEeXAvDU1jAynFodO5VE8UmciT98kvKeSI5WC0qz6JSj8P/I6XppkKk1Ow/nbA5PjeSgDPQQDZbpQq2G3RAhEJ4FiKRKjrLv4NnTqM0LKWvHKGmV7UAP+8nrutNsQiDuo7Sa32QNZxJqVPcj1seZ+amiIQPa6vn2mxCDS2kyZzm3gg7rMqtt2fRveC+73l1jRVnjsCe4D35u0IgiFGA4pTMSnqhDj62vMSV8SIRPiGmqOzcc1J8DMML6geSj7jkVRflxsQGUkzSYx012u1xxFTFToUIAuJR40Nw0Q/SCUd1ZsGqDjU5t1ZqdlGUFTbs=
+- task.concurrency=16
+
+serviceMonitor:
+  enabled: true
+  labels:
+    job: trino

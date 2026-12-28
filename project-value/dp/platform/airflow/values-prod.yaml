@@ -1,0 +1,41 @@
+images:
+  airflow:
+    repository: 797051843292.dkr.ecr.ap-southeast-7.amazonaws.com/dp-prod-airflow
+    tag: v1.0.0
+
+airflowPodAnnotations:
+  vault.security.banzaicloud.io/vault-role: dp-app
+  vault.security.banzaicloud.io/vault-path: dp
+  vault.security.banzaicloud.io/vault-addr: "https://vault-internal.dip-prod.vnsilicon.cloud:443"
+workers:
+  serviceAccount:
+    create: true
+    annotations:
+      eks.amazonaws.com/role-arn: arn:aws:iam::797051843292:role/dp-prod-airflow-role
+    automountServiceAccountToken: true
+webserver:
+  serviceAccount:
+    create: false
+    name: airflow-worker
+    annotations:
+      eks.amazonaws.com/role-arn: arn:aws:iam::797051843292:role/dp-prod-airflow-role
+    automountServiceAccountToken: true
+config:
+  secrets:
+    backend_kwargs: '{"connections_path": "platform/airflow/connections", "variables_path": "platform/airflow/variables", "mount_point": "dp", "auth_type": "kubernetes", "kubernetes_role": "dp-app", "url": "https://vault-internal.dip-prod.vnsilicon.cloud", "auth_mount_point": "dp"}'
+  logging:
+    remote_base_log_folder: 's3://dp-prod-dataplatform-operation/airflow-log/'
+  webserver:
+    base_url: 'https://airflow.dp-prod.vnsilicon.cloud'
+externalRedis:
+  host: dp-prod.62og78.ng.0001.apse7.cache.amazonaws.com
+  port: 6379
+ingress:
+  web:
+    enabled: true
+    host: airflow.dp-prod.vnsilicon.cloud
+    annotations:
+      external-dns.alpha.kubernetes.io/exclude: 'true'
+dags:
+  gitSync:
+    branch: main

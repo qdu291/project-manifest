@@ -1,0 +1,23 @@
+featureflag:
+  enabled: true
+  name: featureflag-be
+  flags:
+    be:
+      state: "ENABLED"
+      variants:
+        "var-be-bar": "be-BAR"
+        "var-be-baz": "be-BAZ"
+      defaultVariant: "var-be-bar"
+      targeting: {}
+featureflagsource:
+  enabled: true
+  name: ftflag-source
+  sources:
+    - source: featureflag-be
+      provider: kubernetes
+    - source: featureflag-fe
+      provider: kubernetes
+  resources:
+    requests:
+      cpu: 10m
+      memory: 128Mi

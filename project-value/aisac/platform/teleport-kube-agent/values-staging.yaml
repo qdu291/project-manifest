@@ -1,0 +1,312 @@
+proxyAddr: "teleport.dip-staging.vnsilicon.cloud:443"
+authToken: "8bf4c8d1c67f37810576422481400ea8"
+databases:
+  - name: postgres-aisac-staging
+    uri: aisac-staging-db.c70eoum0ey3w.ap-southeast-1.rds.amazonaws.com:5432
+    protocol: postgres
+    description: "aisac-staging postgres"
+    admin_user:
+      name: teleport-admin
+    aws:
+      region: "ap-southeast-1"
+    static_labels:
+      Project: AISAC
+      Environment: staging
+      db: postgres
+apps:
+  - name: aisac-staging-airflow
+    uri: http://airflow-webserver.airflow.svc.cluster.local:8080
+    labels:
+      Project: AISAC
+      Environment: staging
+      DE: "true"
+  - name: aisac-staging-redis
+    uri: tcp://aisac-staging.cmgcmc.ng.0001.apse1.cache.amazonaws.com:6379
+    labels:
+      Project: AISAC
+      Environment: staging
+      BE: "true"
+  - name: aisac-staging-milvus-ui
+    uri: http://milvus-attu.milvus.svc.cluster.local:3000
+    labels:
+      Project: AISAC
+      Environment: staging
+      DS: "true"
+      DE: "true"
+  - name: aisac-staging-milvus-api
+    uri: tcp://milvus.milvus.svc.cluster.local:19530
+    labels:
+      Project: AISAC
+      Environment: staging
+      DS: "true"
+      DE: "true"
+  - name: aisac-staging-neo4j-ui
+    uri: http://neo4j-lb-neo4j.neo4j.svc.cluster.local:7474/browser/
+    labels:
+      Project: AISAC
+      Environment: staging
+      DS: "true"
+      DE: "true"
+  - name: aisac-staging-neo4j-auth
+    uri: http://neo4j.neo4j.svc.cluster.local:7687
+    labels:
+      Project: AISAC
+      Environment: staging
+      DS: "true"
+      DE: "true"
+  - name: aisac-staging-neo4j-bolt
+    uri: tcp://neo4j.neo4j.svc.cluster.local:7687
+    labels:
+      Project: AISAC
+      Environment: staging
+      DS: "true"
+      DE: "true"
+  - name: aisac-staging-neo4j-kg-search-ui
+    uri: http://neo4j-kg-search-lb-neo4j.neo4j-kg-search.svc.cluster.local:7474/browser/
+    labels:
+      Project: AISAC
+      Environment: staging
+      DS: "true"
+      DE: "true"
+  - name: aisac-staging-neo4j-kg-search-auth
+    uri: http://neo4j-kg-search.neo4j-kg-search.svc.cluster.local:7687
+    labels:
+      Project: AISAC
+      Environment: staging
+      DS: "true"
+      DE: "true"
+  - name: aisac-staging-neo4j-kg-search-bolt
+    uri: tcp://neo4j-kg-search.neo4j-kg-search.svc.cluster.local:7687
+    labels:
+      Project: AISAC
+      Environment: staging
+      DS: "true"
+      DE: "true"
+  - name: aisac-staging-multi-agents-api
+    uri: http://aisac-multi-agents-tools.aidata.svc.cluster.local:8000
+    labels:
+      Project: AISAC
+      Environment: staging
+      DS: "true"
+      DE: "true"
+  - name: aisac-staging-meilisearch
+    uri: http://meilisearch.meilisearch.svc.cluster.local:7700
+    labels:
+      Project: AISAC
+      Environment: staging
+      DS: "true"
+  - name: aisac-staging-mlflow-ui
+    uri: http://mlflow.mlflow.svc.cluster.local:80
+    labels:
+      Project: AISAC
+      Environment: staging
+      DS: "true"
+  - name: aisac-staging-redpanda-ui
+    uri: http://redpanda-console.redpanda.svc.cluster.local:8080
+    labels:
+      Project: AISAC
+      Environment: staging
+      BE: "true"
+  - name: aisac-staging-classifiers-data-api
+    uri: http://aisac-classifiers-data.aidata.svc.cluster.local:8000
+    labels:
+      Project: AISAC
+      Environment: staging
+      DE: "true"
+      DS: "true"
+  - name: aisac-staging-document-indexer-data-api
+    uri: http://aisac-document-indexer-data.aidata.svc.cluster.local:8000
+    labels:
+      Project: AISAC
+      Environment: staging
+      DE: "true"
+      DS: "true"
+  - name: aisac-staging-document-parser-data-api
+    uri: http://aisac-document-parser-data.aidata.svc.cluster.local:8000
+    labels:
+      Project: AISAC
+      Environment: staging
+      DE: "true"
+      DS: "true"
+  - name: aisac-staging-intent-search-data-api
+    uri: http://aisac-intent-search-data.aidata.svc.cluster.local:8000
+    labels:
+      Project: AISAC
+      Environment: staging
+      DE: "true"
+      DS: "true"
+  - name: aisac-staging-translator-data-api
+    uri: http://aisac-translator-data.aidata.svc.cluster.local:8000
+    labels:
+      Project: AISAC
+      Environment: staging
+      DE: "true"
+      DS: "true"
+  - name: aisac-staging-kg-search-data-api
+    uri: http://aisac-kg-search-data.aidata.svc.cluster.local:8000
+    labels:
+      Project: AISAC
+      Environment: staging
+      DE: "true"
+      DS: "true"
+  - name: aisac-staging-fastapi
+    uri: http://aisac-fastapi.aidata.svc.cluster.local:8080
+    labels:
+      Project: AISAC
+      Environment: staging
+      BE: "true"
+      DE: "true"
+      DS: "true"
+  - name: aisac-staging-rabbitmq-ui
+    uri: https://b-438bd81d-2a46-4ee2-92d6-8ecd6d7d4dcc.mq.ap-southeast-1.on.aws
+    labels:
+      Project: AISAC
+      Environment: staging
+      DE: "true"
+      DS: "true"
+  - name: aisac-staging-rabbitmq-api
+    uri: tcp://b-438bd81d-2a46-4ee2-92d6-8ecd6d7d4dcc.mq.ap-southeast-1.on.aws:5671
+    labels:
+      Project: AISAC
+      Environment: staging
+      DE: "true"
+      DS: "true"
+  - name: aisac-staging-formfiller-service-data-api
+    uri: http://aisac-formfiller-service-data.aidata.svc.cluster.local:8080
+    labels:
+      Project: AISAC
+      Environment: staging
+      BE: "true"
+      DE: "true"
+      DS: "true"
+  - name: aisac-staging-ai-service
+    uri: http://aisac-ai-service.aidata.svc.cluster.local:8000
+    labels:
+      Project: AISAC
+      Environment: staging
+      DS: "true"
+      DE: "true"
+#=== App sandbox ===#
+  - name: aisac-sandbox-neo4j-ui
+    uri: http://neo4j-lb-neo4j.sandbox.svc.cluster.local:7474/browser/
+    labels:
+      Project: AISAC
+      Environment: sandbox
+      DS: "true"
+      DE: "true"
+  - name: aisac-sandbox-neo4j-auth
+    uri: http://neo4j-sandbox.sandbox.svc.cluster.local:7687
+    labels:
+      Project: AISAC
+      Environment: sandbox
+      DS: "true"
+      DE: "true"
+  - name: aisac-sandbox-neo4j-bolt
+    uri: tcp://neo4j-sandbox.sandbox.svc.cluster.local:7687
+    labels:
+      Project: AISAC
+      Environment: sandbox
+      DS: "true"
+      DE: "true"
+  - name: aisac-sandbox-neo4j-kg-search-ui
+    uri: http://neo4j-kg-search-lb-neo4j.sandbox.svc.cluster.local:7474/browser/
+    labels:
+      Project: AISAC
+      Environment: sandbox
+      DS: "true"
+      DE: "true"
+  - name: aisac-sandbox-neo4j-kg-search-auth
+    uri: http://neo4j-kg-search-sandbox.sandbox.svc.cluster.local:7687
+    labels:
+      Project: AISAC
+      Environment: sandbox
+      DS: "true"
+      DE: "true"
+  - name: aisac-sandbox-neo4j-kg-search-bolt
+    uri: tcp://neo4j-kg-search-sandbox.sandbox.svc.cluster.local:7687
+    labels:
+      Project: AISAC
+      Environment: sandbox
+      DS: "true"
+      DE: "true"
+  - name: aisac-sandbox-multi-agents-api
+    uri: http://aisac-multi-agents-tools.sandbox.svc.cluster.local:8000
+    labels:
+      Project: AISAC
+      Environment: sandbox
+      DS: "true"
+      DE: "true"
+  - name: aisac-sandbox-redpanda-ui
+    uri: http://redpanda-console.sandbox.svc.cluster.local:8080
+    labels:
+      Project: AISAC
+      Environment: sandbox
+      BE: "true"
+  - name: aisac-sandbox-classifiers-data-api
+    uri: http://aisac-classifiers-data.sandbox.svc.cluster.local:8000
+    labels:
+      Project: AISAC
+      Environment: sandbox
+      DE: "true"
+      DS: "true"
+  - name: aisac-sandbox-document-indexer-data-api
+    uri: http://aisac-document-indexer-data.sandbox.svc.cluster.local:8000
+    labels:
+      Project: AISAC
+      Environment: sandbox
+      DE: "true"
+      DS: "true"
+  - name: aisac-sandbox-document-parser-data-api
+    uri: http://aisac-document-parser-data.sandbox.svc.cluster.local:8000
+    labels:
+      Project: AISAC
+      Environment: sandbox
+      DE: "true"
+      DS: "true"
+  - name: aisac-sandbox-intent-search-data-api
+    uri: http://aisac-intent-search-data.sandbox.svc.cluster.local:8000
+    labels:
+      Project: AISAC
+      Environment: sandbox
+      DE: "true"
+      DS: "true"
+  - name: aisac-sandbox-translator-data-api
+    uri: http://aisac-translator-data.sandbox.svc.cluster.local:8000
+    labels:
+      Project: AISAC
+      Environment: sandbox
+      DE: "true"
+      DS: "true"
+  - name: aisac-sandbox-kg-search-data-api
+    uri: http://aisac-kg-search-data.sandbox.svc.cluster.local:8000
+    labels:
+      Project: AISAC
+      Environment: sandbox
+      DE: "true"
+      DS: "true"
+  - name: aisac-sandbox-fastapi
+    uri: http://aisac-fastapi.sandbox.svc.cluster.local:8080
+    labels:
+      Project: AISAC
+      Environment: sandbox
+      BE: "true"
+      DE: "true"
+      DS: "true"
+  - name: aisac-sandbox-formfiller-service-data-api
+    uri: http://aisac-formfiller-service-data.sandbox.svc.cluster.local:8080
+    labels:
+      Project: AISAC
+      Environment: sandbox
+      BE: "true"
+      DE: "true"
+      DS: "true"
+  - name: aisac-sandbox-ai-service
+    uri: http://aisac-ai-service.sandbox.svc.cluster.local:8000
+    labels:
+      Project: AISAC
+      Environment: sandbox
+      DS: "true"
+      DE: "true"
+annotations:
+  serviceAccount:
+    eks.amazonaws.com/role-arn: arn:aws:iam::873579225208:role/aisac-staging-ap-southeast-1-teleport-role

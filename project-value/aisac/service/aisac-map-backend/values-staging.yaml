@@ -1,0 +1,49 @@
+replicaCount: 0
+
+serviceName: aisac-map-backend
+vaultEnvFromPaths:
+  - aisac/data/service/map-backend
+  - aisac/data/base/redis
+  - aisac/data/common/service/map-backend
+image:
+  repository: 873579225208.dkr.ecr.ap-southeast-1.amazonaws.com/aisac-staging-map-backend
+  tag: v1.0.0
+serviceAccount:
+  create: true
+  name: aisac-map-backend
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::873579225208:role/aisac-staging-map-backend-role
+service:
+  enabled: true
+  type: ClusterIP
+  port: 8001
+  containerPort: 8001
+  targetPort: 8001
+  protocol: TCP
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: 'true'
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+  rules:
+    - host: api.aisac-staging.vnsilicon.cloud
+      paths:
+        - path: /map(/|$)(.*)
+          pathType: ImplementationSpecific
+tolerations:
+  - effect: NoSchedule
+    key: app
+    operator: Equal
+    value: aidata
+affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: karpenter.sh/nodepool
+              operator: In
+              values:
+                - aidata-amd-nodepool

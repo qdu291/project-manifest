@@ -1,0 +1,115 @@
+serviceName: md-forecast-engine
+# podAnnotations:
+#   vault.security.banzaicloud.io/vault-env-from-path: "secret/data/md/forecast-engine"
+
+vaultEnvFromPaths:
+  - md/data/service/aidata/forecast-engine
+  - md/data/common/service/aidata/forecast-engine
+  - md/data/base/redis
+image:
+  repository: 312983086047.dkr.ecr.ap-southeast-1.amazonaws.com/md-dev-aidata-forecast-engine
+  tag: ac1163b
+nodeSelector:
+  Component: AIDATA
+  Team: DS
+  kubernetes.io/arch: amd64
+  karpenter.sh/nodepool: aidata-ds-amd-nodepool
+tolerations:
+  - key: app
+    operator: Equal
+    value: aidata-ds
+    effect: NoSchedule
+service:
+  port: 8080
+  containerPort: 8080
+  targetPort: 8080
+additionalPorts:
+  - name: metric
+    containerPort: 8002
+    protocol: TCP
+  - name: api
+    containerPort: 8000
+    protocol: TCP
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 20
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+# readinessProbe:
+#   httpGet:
+#     path: /health/readyz
+#     port: http
+ingress:
+  enabled: true
+  ingressClassName: nginx-private
+  annotations:
+  rules:
+    - host: forecast.md-dev.vnsilicon.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+configmap:
+  enabled: false
+  # data:
+  #   DB_HOST: vault:secret/data/md/postgres#DB_SOURCE_HOST
+externalSecret:
+  enabled: false
+resources:
+  requests:
+    cpu: 20m
+    memory: 512Mi
+  limits:
+    cpu: 1
+    memory: 1Gi
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 5
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 70
+# scaledObject:
+#   enabled: true
+#   maxReplicaCount: 5
+#   minReplicaCount: 0
+#   behavior:
+#     scaleDown:
+#       policies:
+#         - periodSeconds: 300
+#           type: Pods
+#           value: 1
+#       stabilizationWindowSeconds: 300
+#     scaleUp:
+#       policies:
+#         - periodSeconds: 60
+#           type: Pods
+#           value: 1
+#       stabilizationWindowSeconds: 60
+#   triggers:
+#     - metadata:
+#         value: "90"
+#       metricType: Utilization
+#       type: cpu
+#     - metadata:
+#         value: "90"
+#       metricType: Utilization
+#       type: memory
+#     - type: cron
+#       metadata:
+#         timezone: Asia/Bangkok
+#         start: 0 7 * * 1-5
+#         end: 0 21 * * 1-5
+#         desiredReplicas: "1"

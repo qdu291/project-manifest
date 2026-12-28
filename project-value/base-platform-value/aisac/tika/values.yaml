@@ -1,0 +1,11 @@
+serviceName: tika
+image:
+  repository: docker.io/apache/tika
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  enabled: true
+  port: 9998
+  containerPort: 9998
+  targetPort: 9998

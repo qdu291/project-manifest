@@ -1,0 +1,13 @@
+clusterName: dip-dev
+region: ap-southeast-1
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::574205321059:role/dip-dev-aws-lb-controller-role
+  create: true
+  name: aws-load-balancer-controller
+vpcId: vpc-0f4792a2f68dd238e
+
+configureDefaultAffinity: false
+affinity: {}
+
+replicaCount: 1

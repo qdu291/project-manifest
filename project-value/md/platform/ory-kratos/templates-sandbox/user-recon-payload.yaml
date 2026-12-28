@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kratos-user-recon-payload
+  namespace: sandbox
+data:
+  user_recon_payload.jsonnet: |
+    function(ctx) {
+      userID: ctx.identity.id,
+      username: if std.objectHas(ctx.identity.traits, 'username') && ctx.identity.traits.username != null then ctx.identity.traits.username else ctx.identity.traits.email
+    }

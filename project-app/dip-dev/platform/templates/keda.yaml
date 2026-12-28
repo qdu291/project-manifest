@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-keda
+  namespace: argocd
+spec:
+  destination:
+    namespace: keda
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  sources:
+    - repoURL: https://kedacore.github.io/charts
+      chart: keda
+      targetRevision: 2.16.1
+      helm:
+        releaseName: keda
+        # valueFiles:
+        #   - $values/project-value/base-platform-value/dip/keda/values.yaml
+        #   - $values/project-value/dip/{{ .Values.spec.destination.folder }}/keda/values-dev.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      ref: values
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

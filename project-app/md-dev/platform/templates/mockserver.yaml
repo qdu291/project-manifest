@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-mockserver
+  namespace: argocd
+spec:
+  destination:
+    namespace: mockserver
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  sources:
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      path: charts/vnsilicon-service
+      helm:
+        releaseName: mockserver
+        valueFiles:
+          - $values/project-value/base-platform-value/md/mockserver/values.yaml
+          - $values/project-value/md/{{ $.Values.spec.destination.folder }}/mockserver/values-dev.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      ref: values
+  syncPolicy:
+    {{- toYaml .Values.spec.syncPolicy | nindent 8 }}

@@ -1,0 +1,10 @@
+prometheus:
+  monitor:
+    enabled: true
+    honorLabels: true
+tolerations:
+  - key: platform
+    value: "true"
+    effect: NoSchedule
+nodeSelector:
+  platform: "true"

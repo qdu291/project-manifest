@@ -1,0 +1,43 @@
+serviceName: ptp-edge-be
+vaultEnvFromPaths:
+  - ptp/data/service/edge
+  - ptp/data/common/service/edge
+  - ptp/data/base/postgres/master
+  - ptp/data/base/mongodb/log
+  - ptp/data/base/mongodb/workflow
+  - ptp/data/base/common
+  - ptp/data/base/meilisearch
+image:
+  repository: 235494779130.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-staging-edge-be
+  tag: "v1.13.1-hf-arm"
+# ingress:
+#   enabled: true
+#   ingressClassName: nginx
+#   annotations:
+#     external-dns.alpha.kubernetes.io/exclude: "true"
+#     nginx.ingress.kubernetes.io/rewrite-target: /$2
+#     nginx.ingress.kubernetes.io/use-regex: "true"
+#     nginx.ingress.kubernetes.io/proxy-body-size: 15m
+#   rules:
+#     - host: dt-staging.bks.com
+#       paths:
+#         - path: /api/edge(/|$)(.*)
+#           pathType: ImplementationSpecific
+# extraIngress:
+#   - name: ptp-edge-be-private
+#     ingressClassName: nginx-private
+#     annotations:
+#       external-dns.alpha.kubernetes.io/hostname: edge.i.ptp-staging.io
+#     rules:
+#       - host: edge.i.ptp-staging.io
+#         paths:
+#           - path: /
+#             pathType: Prefix
+configmap:
+  enabled: true
+  data:
+    DIRECTUS_TOKEN: vault:ptp/data/service/controller-be#DIRECTUS_TOKEN
+externalSecret:
+  enabled: false
+nodeSelector:
+  kubernetes.io/arch: "arm64"

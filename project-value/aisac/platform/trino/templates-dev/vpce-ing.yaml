@@ -1,0 +1,19 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: trino-coordinator-vpce
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: 'true'
+spec:
+  ingressClassName: nginx-private
+  rules:
+  - host: trino.vpce.aisac-dev.vnsilicon.cloud
+    http:
+      paths:
+      - backend:
+          service:
+            name: trino
+            port:
+              number: 8080
+        path: /
+        pathType: Prefix

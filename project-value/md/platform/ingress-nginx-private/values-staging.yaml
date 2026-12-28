@@ -1,0 +1,35 @@
+controller:
+  containerPort:
+    http: 80
+  service:
+    external:
+      enabled: false
+    externalTrafficPolicy: Cluster
+    internal:
+      annotations:
+        service.beta.kubernetes.io/aws-load-balancer-additional-resource-tags: AWSAccount=127669645465,AWSRegion=ap-southeast-1,ContactEmail=giap.le@vnsilicon.net,CostCenter=VNS,Environment=staging,ManagedBy=DevOps,PMO=Giap Le - Kevin,ProjectName=MD,ProjectOwner=Giap Le - Kevin
+        service.beta.kubernetes.io/aws-load-balancer-backend-protocol: tcp
+        service.beta.kubernetes.io/aws-load-balancer-cross-zone-load-balancing-enabled: "true"
+        service.beta.kubernetes.io/aws-load-balancer-internal: 0.0.0.0/0
+        service.beta.kubernetes.io/aws-load-balancer-nlb-target-type: ip
+        service.beta.kubernetes.io/aws-load-balancer-proxy-protocol-per-target-group: "80, 443"
+        service.beta.kubernetes.io/aws-load-balancer-scheme: internal
+        service.beta.kubernetes.io/aws-load-balancer-ssl-cert: arn:aws:acm:ap-southeast-1:127669645465:certificate/aec7be6c-d6f5-49af-bb6b-3ff8b87c8670
+        service.beta.kubernetes.io/aws-load-balancer-ssl-negotiation-policy: ELBSecurityPolicy-TLS13-1-2-2021-06
+        service.beta.kubernetes.io/aws-load-balancer-ssl-ports: https
+        service.beta.kubernetes.io/aws-load-balancer-type: nlb-ip
+      enabled: true
+    type: LoadBalancer
+
+  ingressClass: nginx-private
+  ingressClassResource:
+    controllerValue: k8s.io/ingress-nginx-private
+    default: false
+    enabled: true
+    name: nginx-private
+  
+  config:
+    use-proxy-protocol: "true"
+
+tcp:
+  "19530": "milvus/milvus:19530"

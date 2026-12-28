@@ -1,0 +1,65 @@
+replicaCount: 1
+manager:
+  image:
+    repository: ghcr.io/open-telemetry/opentelemetry-operator/opentelemetry-operator
+    tag: ""
+    imagePullPolicy: IfNotPresent
+  collectorImage:
+    repository: ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-k8s
+    tag: 0.141.0
+
+  autoInstrumentationImage:
+    python:
+      repository: "ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-python"
+      tag: "0.60b1"
+
+  ignoreMissingCollectorCRDs: false
+
+  ports:
+    metricsPort: 8080
+    webhookPort: 9443
+    healthzPort: 8081
+  resources: {}
+
+  extraEnvs: []
+  # - name: GOMEMLIMIT
+  #   valueFrom:
+  #     resourceFieldRef:
+  #       containerName: manager
+  #       resource: limits.memory
+
+  deploymentAnnotations: {}
+  podAnnotations: {}
+
+admissionWebhooks:
+  create: true
+  servicePort: 443
+  failurePolicy: Fail
+  secretName: ""
+
+  ## Defines the sidecar injection logic in Pods.
+  ## - Ignore, the injection is fail-open. The pod will be created, but the sidecar won't be injected.
+  ## - Fail, the injection is fail-close. If the webhook pod is not ready, pods cannot be created.
+  pods:
+    failurePolicy: Ignore
+
+  ## Customize webhook timeout duration
+  timeoutSeconds: 10
+
+  ## Provide selectors for your objects
+  namespaceSelector: {}
+  objectSelector: {}
+
+  certManager:
+    enabled: true
+  autoGenerateCert:
+    enabled: false
+    recreate: true
+    certPeriodDays: 365
+
+tolerations:
+- key: platform
+  value: "true"
+  effect: NoSchedule
+nodeSelector:
+  platform: "true"

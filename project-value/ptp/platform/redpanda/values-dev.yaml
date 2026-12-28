@@ -1,0 +1,66 @@
+image:
+  repository: docker.redpanda.com/redpandadata/redpanda
+  tag: v25.1.5
+
+auth:
+  sasl:
+    enabled: true
+    secretRef: redpanda-users
+    bootstrapUser:
+      name: superuser
+      secretKeyRef:
+        name: redpanda-bootstrap-user
+        key: password
+      mechanism: SCRAM-SHA-512
+
+tls:
+  enabled: false
+storage:
+  persistentVolume:
+    storageClass: gp3
+    size: 75Gi
+
+resources:
+  cpu:
+    cores: 1
+  memory:
+    container:
+      max: 1.5Gi
+
+monitoring:
+  enabled: true
+  scrapeInterval: 30s
+  labels: {}
+
+topologySpreadConstraints: {}
+
+console:
+  enabled: true
+  service:
+    type: ClusterIP
+    port: 8080
+    targetPort: 8080
+  ingress:
+    enabled: true
+    className: nginx-private
+    hosts:
+      - host: redpanda.dt-dev.vnsilicon.cloud
+        paths:
+          - path: /
+            pathType: ImplementationSpecific
+
+  console:
+    config:
+      redpanda:
+        adminApi:
+          enabled: true
+
+serviceAccount:
+  create: true
+  name: redpanda
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::061051247257:role/ptp-dev-aidata-de-redpanda-role
+
+config:
+  cluster:
+    auto_create_topics_enabled: true

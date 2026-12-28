@@ -1,0 +1,15 @@
+spec:
+  project: md-staging
+  destination:
+    server: https://9D2E71F3F675FDB947C2B7A851E96503.gr7.ap-southeast-1.eks.amazonaws.com
+    project: md
+    folder: sandbox-service
+    namespace: sandbox
+  source:
+    repoURL: git@github.com:Vietnam-Silicon/project-manifest.git
+    branch: master
+    targetRevision: master
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+project:

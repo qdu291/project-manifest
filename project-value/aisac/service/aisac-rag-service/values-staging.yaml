@@ -1,0 +1,59 @@
+# Service is deprecated, see: https://vns-site.atlassian.net/browse/VACB-7659
+replicaCount: 0
+
+serviceName: aisac-rag-service
+vaultEnvFromPaths:
+  - aisac/data/common/service/aidata/rag-service
+  - aisac/data/base/common
+  - aisac/data/service/aidata/rag-service
+image:
+  repository: 873579225208.dkr.ecr.ap-southeast-1.amazonaws.com/aisac-staging-rag-service
+  tag: v1.0.0
+serviceAccount:
+  create: true
+  name: aisac-rag-service
+service:
+  enabled: true
+  type: ClusterIP
+  port: 8000
+  containerPort: 8000
+  targetPort: 8000
+  protocol: TCP
+ingress:
+  enabled: true
+  ingressClassName: nginx-private
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+  rules:
+    - host: api.i.aisac-staging.io
+      paths:
+        - path: /rag(/|$)(.*)
+          pathType: ImplementationSpecific
+  tls: [] # Removed TLS configuration as per the kustomize patch
+resources:
+  requests:
+    cpu: 128m
+    memory: 1Gi
+affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/arch
+              operator: In
+              values:
+                - amd64
+            - key: Component
+              operator: In
+              values:
+                - AIDATA
+            - key: Team
+              operator: In
+              values:
+                - DS
+tolerations:
+  - key: app
+    value: aidata-ds
+    effect: NoSchedule

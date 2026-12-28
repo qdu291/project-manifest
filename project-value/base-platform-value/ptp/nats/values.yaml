@@ -1,0 +1,88 @@
+config:
+  cluster:
+    enabled: true
+    port: 6222
+    replicas: 3
+  jetstream:
+    enabled: true
+    fileStore:
+      enabled: true
+      dir: /data
+      pvc:
+        enabled: true
+        storageClassName: gp3
+    memoryStore:
+      enabled: true
+      maxSize: 1Gi
+  websocket:
+    enabled: true
+    port: 8080
+  merge:
+    authorization:
+      users:
+        - user: << $NATS_USERNAME >>
+          password: << $NATS_PASSWORD >>
+
+promExporter:
+  enabled: true
+  port: 7777
+
+service:
+  enabled: true
+  ports:
+    nats:
+      enabled: true
+    leafnodes:
+      enabled: true
+    websocket:
+      enabled: true
+    mqtt:
+      enabled: true
+    cluster:
+      enabled: true
+    gateway:
+      enabled: false
+    monitor:
+      enabled: true
+    profiling:
+      enabled: false
+  merge:
+    spec:
+      ports:
+          - appProtocol: tcp
+            name: nats
+            port: 4222
+            targetPort: nats
+          - appProtocol: http
+            name: websocket
+            port: 8080
+            targetPort: websocket
+          - appProtocol: http
+            name: prom-metrics
+            port: 8222
+            targetPort: prom-metrics
+          - appProtocol: tcp
+            name: cluster
+            port: 6222
+            targetPort: cluster
+
+container:
+  # env:
+  #   NATS_USERNAME:
+  #     valueFrom:
+  #       secretKeyRef:
+  #         name: nats-creds
+  #         key: username
+  #   NATS_PASSWORD:
+  #     valueFrom:
+  #       secretKeyRef:
+  #         name: nats-creds
+  #         key: password
+  merge:
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi

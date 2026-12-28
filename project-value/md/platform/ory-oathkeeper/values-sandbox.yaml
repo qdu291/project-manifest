@@ -1,0 +1,66 @@
+deployment:
+  nodeSelector:
+    sandbox: "true"
+  tolerations:
+    - key: "sandbox"
+      operator: "Equal"
+      value: "true"
+      effect: "NoSchedule"
+  extraEnv:
+    - name: ACCESS_RULES_REPOSITORIES
+      value: vault:md/data/sandbox/platform/ory#KEEPER_ACCESS_RULES_REPOSITORIES
+ingress:
+  proxy:
+    hosts:
+      - host: oathkeeper.iins-demo.bks.com
+        paths:
+          - path: /proxy
+            pathType: ImplementationSpecific
+  api:
+    hosts:
+      - host: oathkeeper-sandbox.i.md-staging.io
+        paths:
+          - path: /api
+            pathType: ImplementationSpecific
+
+oathkeeper:
+  config:
+    access_rules:
+      repositories:
+        # ory rules
+        - inline://WwogIHsKICAgICJpZCI6ICJvcnk6a3JhdG9zOnB1YmxpYyIsCiAgICAidXBzdHJlYW0iOiB7CiAgICAgICJwcmVzZXJ2ZV9ob3N0IjogdHJ1ZSwKICAgICAgInVybCI6ICJodHRwOi8vb3J5LWtyYXRvcy1zYW5kYm94LXB1YmxpYyIsCiAgICAgICJzdHJpcF9wYXRoIjogIi9wcm94eS9rcmF0b3MvIgogICAgfSwKICAgICJtYXRjaCI6IHsKICAgICAgInVybCI6ICJodHRwOi8vb2F0aGtlZXBlci1zYW5kYm94Lm1kLXN0YWdpbmcuYmtzLmNvbS9wcm94eS9rcmF0b3MvPC4qPiIsCiAgICAgICJtZXRob2RzIjogWwogICAgICAgICJHRVQiLAogICAgICAgICJQT1NUIiwKICAgICAgICAiUFVUIiwKICAgICAgICAiREVMRVRFIiwKICAgICAgICAiUEFUQ0giCiAgICAgIF0KICAgIH0sCiAgICAiYXV0aGVudGljYXRvcnMiOiBbCiAgICAgIHsKICAgICAgICAiaGFuZGxlciI6ICJub29wIgogICAgICB9CiAgICBdLAogICAgImF1dGhvcml6ZXIiOiB7CiAgICAgICJoYW5kbGVyIjogImFsbG93IgogICAgfSwKICAgICJtdXRhdG9ycyI6IFsKICAgICAgewogICAgICAgICJoYW5kbGVyIjogIm5vb3AiCiAgICAgIH0KICAgIF0KICB9LAogIHsKICAgICJpZCI6ICJvcnk6a3JhdG9zOnByb3RlY3RlZCIsCiAgICAidXBzdHJlYW0iOiB7CiAgICAgICJwcmVzZXJ2ZV9ob3N0IjogdHJ1ZSwKICAgICAgInVybCI6ICJodHRwOi8vb3J5LWtyYXRvcy1zYW5kYm94LWFkbWluIiwKICAgICAgInN0cmlwX3BhdGgiOiAiL3Byb3h5L2tyYXRvcy1hZG1pbi8iCiAgICB9LAogICAgIm1hdGNoIjogewogICAgICAidXJsIjogImh0dHA6Ly9vYXRoa2VlcGVyLXNhbmRib3gubWQtc3RhZ2luZy5ia3MuY29tL3Byb3h5L2tyYXRvcy1hZG1pbi88Lio-IiwKICAgICAgIm1ldGhvZHMiOiBbCiAgICAgICAgIkdFVCIsCiAgICAgICAgIlBPU1QiLAogICAgICAgICJQVVQiLAogICAgICAgICJERUxFVEUiLAogICAgICAgICJQQVRDSCIKICAgICAgXQogICAgfSwKICAgICJhdXRoZW50aWNhdG9ycyI6IFsKICAgICAgewogICAgICAgICJoYW5kbGVyIjogImNvb2tpZV9zZXNzaW9uIgogICAgICB9CiAgICBdLAogICAgImF1dGhvcml6ZXIiOiB7CiAgICAgICJoYW5kbGVyIjogInJlbW90ZV9qc29uIiwKICAgICAgImNvbmZpZyI6IHsKICAgICAgICAicmVtb3RlIjogImh0dHA6Ly9vcnkta2V0by1zYW5kYm94LXJlYWQtaGVhZGxlc3M6NDQ2Ni9yZWxhdGlvbi10dXBsZXMvY2hlY2siLAogICAgICAgICJwYXlsb2FkIjogInsgXCJuYW1lc3BhY2VcIjogXCJrcmF0b3NfYWRtaW5fZW5kcG9pbnRzXCIsIFwib2JqZWN0XCI6IFwiL3t7ICguTWF0Y2hDb250ZXh0LlVSTC5QYXRoIHwgc3BsaXQgXCIvXCIpLl8yIH19XCIsIFwicmVsYXRpb25cIjogXCJ7eyBwcmludCAuTWF0Y2hDb250ZXh0Lk1ldGhvZCB9fVwiLCBcInN1YmplY3RfaWRcIjogXCJ7eyBwcmludCAuU3ViamVjdCB9fVwiIH0iCiAgICAgIH0KICAgIH0sCiAgICAibXV0YXRvcnMiOiBbCiAgICAgIHsKICAgICAgICAiaGFuZGxlciI6ICJub29wIgogICAgICB9CiAgICBdCiAgfSwKICB7CiAgICAiaWQiOiAib3J5OmtldG86cHVibGljIiwKICAgICJ1cHN0cmVhbSI6IHsKICAgICAgInByZXNlcnZlX2hvc3QiOiB0cnVlLAogICAgICAidXJsIjogImh0dHA6Ly9vcnkta2V0by1zYW5kYm94LXJlYWQtaGVhZGxlc3M6NDQ2NiIsCiAgICAgICJzdHJpcF9wYXRoIjogIi9wcm94eS9rZXRvLyIKICAgIH0sCiAgICAibWF0Y2giOiB7CiAgICAgICJ1cmwiOiAiaHR0cDovL29hdGhrZWVwZXItc2FuZGJveC5tZC1zdGFnaW5nLmJrcy5jb20vcHJveHkva2V0by88Lio-IiwKICAgICAgIm1ldGhvZHMiOiBbCiAgICAgICAgIkdFVCIsCiAgICAgICAgIlBPU1QiLAogICAgICAgICJQVVQiLAogICAgICAgICJERUxFVEUiLAogICAgICAgICJQQVRDSCIKICAgICAgXQogICAgfSwKICAgICJhdXRoZW50aWNhdG9ycyI6IFsKICAgICAgewogICAgICAgICJoYW5kbGVyIjogIm5vb3AiCiAgICAgIH0KICAgIF0sCiAgICAiYXV0aG9yaXplciI6IHsKICAgICAgImhhbmRsZXIiOiAiYWxsb3ciCiAgICB9LAogICAgIm11dGF0b3JzIjogWwogICAgICB7CiAgICAgICAgImhhbmRsZXIiOiAibm9vcCIKICAgICAgfQogICAgXQogIH0sCiAgewogICAgImlkIjogIm9yeTprZXRvOnByb3RlY3RlZCIsCiAgICAidXBzdHJlYW0iOiB7CiAgICAgICJwcmVzZXJ2ZV9ob3N0IjogdHJ1ZSwKICAgICAgInVybCI6ICJodHRwOi8vb3J5LWtldG8tc2FuZGJveC13cml0ZS1oZWFkbGVzczo0NDY3IiwKICAgICAgInN0cmlwX3BhdGgiOiAiL3Byb3h5L2tldG8tYWRtaW4vIgogICAgfSwKICAgICJtYXRjaCI6IHsKICAgICAgInVybCI6ICJodHRwOi8vb2F0aGtlZXBlci1zYW5kYm94Lm1kLXN0YWdpbmcuYmtzLmNvbS9wcm94eS9rZXRvLWFkbWluLzwuKj4iLAogICAgICAibWV0aG9kcyI6IFsKICAgICAgICAiR0VUIiwKICAgICAgICAiUE9TVCIsCiAgICAgICAgIlBVVCIsCiAgICAgICAgIkRFTEVURSIsCiAgICAgICAgIlBBVENIIgogICAgICBdCiAgICB9LAogICAgImF1dGhlbnRpY2F0b3JzIjogWwogICAgICB7CiAgICAgICAgImhhbmRsZXIiOiAiY29va2llX3Nlc3Npb24iCiAgICAgIH0KICAgIF0sCiAgICAiYXV0aG9yaXplciI6IHsKICAgICAgImhhbmRsZXIiOiAiYWxsb3ciCiAgICB9LAogICAgIm11dGF0b3JzIjogWwogICAgICB7CiAgICAgICAgImhhbmRsZXIiOiAibm9vcCIKICAgICAgfQogICAgXQogIH0KXQ
+        # dashboard rules
+        - inline://WwogIHsKICAgICJpZCI6ICJvcnk6bWQ6ZGFzaGJvYXJkOmFwaXM6cHJvdGVjdGVkIiwKICAgICJ1cHN0cmVhbSI6IHsKICAgICAgInByZXNlcnZlX2hvc3QiOiB0cnVlLAogICAgICAidXJsIjogImh0dHA6Ly9tZC1kYXNoYm9hcmQtYXBpOjgwODAiLAogICAgICAic3RyaXBfcGF0aCI6ICIvcHJveHkvYXBpIgogICAgfSwKICAgICJtYXRjaCI6IHsKICAgICAgInVybCI6ICJodHRwOi8vb2F0aGtlZXBlci1zYW5kYm94Lm1kLXN0YWdpbmcuYmtzLmNvbS9wcm94eS9hcGkvPC4qPiIsCiAgICAgICJtZXRob2RzIjogWwogICAgICAgICJHRVQiLAogICAgICAgICJQT1NUIiwKICAgICAgICAiUFVUIiwKICAgICAgICAiREVMRVRFIiwKICAgICAgICAiUEFUQ0giCiAgICAgIF0KICAgIH0sCiAgICAiYXV0aGVudGljYXRvcnMiOiBbCiAgICAgIHsKICAgICAgICAiaGFuZGxlciI6ICJjb29raWVfc2Vzc2lvbiIKICAgICAgfQogICAgXSwKICAgICJhdXRob3JpemVyIjogewogICAgICAiaGFuZGxlciI6ICJyZW1vdGVfanNvbiIsCiAgICAgICJjb25maWciOiB7CiAgICAgICAgInJlbW90ZSI6ICJodHRwOi8vb3J5LWtldG8tc2FuZGJveC1yZWFkLWhlYWRsZXNzOjQ0NjYvcmVsYXRpb24tdHVwbGVzL2NoZWNrIiwKICAgICAgICAicGF5bG9hZCI6ICIgeyBcInN1YmplY3RcIjogXCJ7eyAuc3ViamVjdCB9XCIsIFwibmFtZXNwYWNlXCI6IFwiZGFzaGJvYXJkX2VuZHBvaW50c1wiLCBcIm9iamVjdFwiOiBcIi97eyAoLk1hdGNoQ29udGV4dC5VUkwuUGF0aCB8IHNwbGl0IFwiL1wiKS5fMyB9fVwiLCBcInJlbGF0aW9uXCI6IFwie3sgcHJpbnQgLk1hdGNoQ29udGV4dC5NZXRob2QgfX1cIiB9IgogICAgICB9CiAgICB9LAogICAgIm11dGF0b3JzIjogWwogICAgICB7CiAgICAgICAgImhhbmRsZXIiOiAiaGVhZGVyIgogICAgICB9CiAgICBdCiAgfSwKICB7CiAgICAiaWQiOiAib3J5Om1kOmRhc2hib2FyZDpwdWJsaWMiLAogICAgInVwc3RyZWFtIjogewogICAgICAicHJlc2VydmVfaG9zdCI6IHRydWUsCiAgICAgICJ1cmwiOiAiaHR0cDovL21kLWRhc2hib2FyZC1hcGk6ODA4MCIsCiAgICAgICJzdHJpcF9wYXRoIjogIi9wcm94eS9hcGkiCiAgICB9LAogICAgIm1hdGNoIjogewogICAgICAidXJsIjogImh0dHA6Ly9vYXRoa2VlcGVyLXNhbmRib3gubWQtc3RhZ2luZy5ia3MuY29tL3Byb3h5L2FwaS9oZWFsdGgvbGl2ZW5lc3MiLAogICAgICAibWV0aG9kcyI6IFsKICAgICAgICAiR0VUIgogICAgICBdCiAgICB9LAogICAgImF1dGhlbnRpY2F0b3JzIjogWwogICAgICB7CiAgICAgICAgImhhbmRsZXIiOiAibm9vcCIKICAgICAgfQogICAgXSwKICAgICJhdXRob3JpemVyIjogewogICAgICAiaGFuZGxlciI6ICJhbGxvdyIKICAgIH0sCiAgICAibXV0YXRvcnMiOiBbCiAgICAgIHsKICAgICAgICAiaGFuZGxlciI6ICJub29wIgogICAgICB9CiAgICBdCiAgfQpd
+        # notification rules
+        - inline://WwogIHsKICAgICJpZCI6ICJvcnk6bWQ6bm90aWZpY2F0aW9uOmFwaXM6cHVibGljIiwKICAgICJ1cHN0cmVhbSI6IHsKICAgICAgInByZXNlcnZlX2hvc3QiOiB0cnVlLAogICAgICAidXJsIjogImh0dHA6Ly9tZC1ub3RpZmljYXRpb24tYXBpOjgwODAiLAogICAgICAic3RyaXBfcGF0aCI6ICIvcHJveHkvbm90aWZpY2F0aW9uIgogICAgfSwKICAgICJtYXRjaCI6IHsKICAgICAgInVybCI6ICJodHRwOi8vb2F0aGtlZXBlci1zYW5kYm94Lm1kLXN0YWdpbmcuYmtzLmNvbS9wcm94eS9ub3RpZmljYXRpb24vPC4qPiIsCiAgICAgICJtZXRob2RzIjogWwogICAgICAgICJHRVQiLAogICAgICAgICJQT1NUIiwKICAgICAgICAiUFVUIiwKICAgICAgICAiREVMRVRFIiwKICAgICAgICAiUEFUQ0giCiAgICAgIF0KICAgIH0sCiAgICAiYXV0aGVudGljYXRvcnMiOiBbCiAgICAgIHsKICAgICAgICAiaGFuZGxlciI6ICJub29wIgogICAgICB9CiAgICBdLAogICAgImF1dGhvcml6ZXIiOiB7CiAgICAgICJoYW5kbGVyIjogImFsbG93IgogICAgfSwKICAgICJtdXRhdG9ycyI6IFsKICAgICAgewogICAgICAgICJoYW5kbGVyIjogIm5vb3AiCiAgICAgIH0KICAgIF0KICB9Cl0=
+      matching_strategy: regexp
+
+    # authenticators:
+    #   anonymous:
+    #     enabled: true
+    #     config:
+    #       subject: guest
+    #   bearer_token:
+    #     enabled: true
+    #     config:
+    #       check_session_url: http://ory-kratos-public/sessions/whoami
+    #       preserve_path: true
+    #       token_from:
+    #         header: Authorization
+    #       extra_from: "@this"
+    #       subject_from: "identity.id"
+    #   noop:
+    #     enabled: true
+    #   jwt:
+    #     config:
+    #       jwks_urls:
+    #         - file:///etc/config/oathkeeper/id_token.jwks.json
+    #   cookie_session:
+    #     enabled: true
+    #     config:
+    #       check_session_url: http://ory-kratos-public/sessions/whoami
+    #       preserve_path: true
+    #       extra_from: "@this"
+    #       subject_from: "identity.id"
+    #       only:
+    #         - ory_kratos_session

@@ -1,0 +1,20 @@
+serviceName: ptp-notification-sender
+vaultEnvFromPaths:
+  - ptp/data/service/notification-sender
+  - ptp/data/common/service/notification-sender
+  - ptp/data/base/firebase
+  - ptp/data/base/mongodb/log
+  - ptp/data/base/mongodb/notification
+  - ptp/data/base/mongodb/template
+  - ptp/data/base/common
+image:
+  repository: 061051247257.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-dev-notification-sender
+  tag: 6fd2a9a
+configmap:
+  enabled: true
+  data:
+    CONTROLLER_X_API_KEY: vault:ptp/data/service/controller-be#DIRECTUS_TOKEN
+externalSecret:
+  enabled: false
+nodeSelector:
+  kubernetes.io/arch: "arm64"

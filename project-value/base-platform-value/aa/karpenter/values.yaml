@@ -1,0 +1,18 @@
+ec2NodeClass:
+  global:
+    kubelet:
+      maxPods: 110
+      systemReserved:
+        cpu: "400m"
+        memory: "400Mi"
+        ephemeralStorage: "1Gi"
+      kubeReserved:
+        cpu: "400m"
+        memory: "512Mi"
+        ephemeralStorage: "3Gi"
+    tags:
+      ProjectName: "AA"
+      Component: "AA"
+      PMO: "Diep Tran"
+      ContactEmail: "diep.tran@vnsilicon.net"
+      ProjectOwner: "Diep Tran"

@@ -1,0 +1,16 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ory-oathkeeper-sandbox
+  namespace: argocd
+spec:
+  destination:
+    namespace: sandbox-gpass
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  source:
+    path: project-value/{{ .Values.spec.destination.project }}/{{ .Values.spec.destination.folder }}/ory-oathkeeper
+    repoURL: {{ .Values.spec.source.repoURL }}
+    targetRevision: {{ .Values.spec.source.targetRevision }}
+  syncPolicy:
+    {{- toYaml .Values.spec.syncPolicy | nindent 8 }}

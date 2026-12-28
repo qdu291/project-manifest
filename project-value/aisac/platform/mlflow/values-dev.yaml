@@ -1,0 +1,21 @@
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::107597587604:role/aisac-dev-aidata-mlflow-role
+
+podAnnotations:
+  reloader.stakater.com/auto: "true"
+  secrets-reloader.security.bank-vaults.io/reload-on-secret-change: "true"
+
+backendStore:
+  postgres:
+    enabled: true
+    host: "vault:aisac/data/base/aidata/postgres-mlflow#DB_HOST"
+    port: 5432
+    database: "vault:aisac/data/base/aidata/postgres-mlflow#DB_NAME" 
+    user: "vault:aisac/data/base/aidata/postgres-mlflow#DB_USERNAME"
+    password: "vault:aisac/data/base/aidata/postgres-mlflow#DB_PASSWORD" 
+
+artifactRoot:
+  s3:
+    enabled: true
+    bucket: "aisac-dev-aidata-mlflow-bucket" 

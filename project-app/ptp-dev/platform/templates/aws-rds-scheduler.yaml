@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-aws-rds-scheduler
+  namespace: argocd
+spec:
+  destination:
+    namespace: aws-rds-scheduler
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  sources:
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      path: charts/aws-rds-scheduler
+      helm:
+        releaseName: aws-rds-scheduler
+        valueFiles:
+          - $values/project-value/ptp/{{ $.Values.spec.destination.folder }}/aws-rds-scheduler/values-dev.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      ref: values
+  syncPolicy:
+    {{- toYaml .Values.spec.syncPolicy | nindent 4 }}

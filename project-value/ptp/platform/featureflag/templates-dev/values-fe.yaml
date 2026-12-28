@@ -1,0 +1,13 @@
+featureflag:
+  enabled: true
+  name: featureflag-fe
+  flags:
+    fe:
+      state: "ENABLED"
+      variants:
+        "var-fe-bar": "fe-BAR"
+        "var-fe-baz": "fe-BAZ"
+      defaultVariant: "var-fe-bar"
+      targeting: {}
+featureflagsource:
+  enabled: false

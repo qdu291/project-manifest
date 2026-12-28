@@ -1,0 +1,34 @@
+serviceName: md-ai-voice
+vaultEnvFromPaths:
+  - md/data/sandbox/service/aidata/ai-voice
+  - md/data/common/service/aidata/ai-voice
+image:
+  repository: 127669645465.dkr.ecr.ap-southeast-1.amazonaws.com/md-sandbox-aidata-ai-voice
+  tag: v1.0.7
+service:
+  port: 8000
+  containerPort: 8000
+  targetPort: 8000
+
+tolerations:
+  - key: sandbox
+    value: "true"
+    effect: NoSchedule
+  - key: "app"
+    operator: "Equal"
+    value: "aidata"
+    effect: "NoSchedule"
+nodeSelector:
+  Component: "AIDATA"
+  kubernetes.io/arch: arm64
+  sandbox: "true"
+resources:
+  requests:
+    cpu: 10m
+    memory: 1Gi
+  limits:
+    cpu: 200m
+    memory: 2Gi
+podDisruptionBudget:
+  enabled: true
+  maxUnavailable: 1

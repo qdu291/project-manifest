@@ -1,0 +1,34 @@
+serviceName: aisac-weather-backend
+vaultEnvFromPaths:
+  - aisac/data/sandbox/service/weather-backend
+  - aisac/data/sandbox/base/postgres-weather-backend
+  - aisac/data/sandbox/base/redis
+  - aisac/data/common/service/weather-backend
+image:
+  repository: 873579225208.dkr.ecr.ap-southeast-1.amazonaws.com/aisac-staging-weather-backend
+  tag: v1.2.17
+service:
+  port: 8000
+  containerPort: 8000
+  targetPort: 8000
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: 'true'
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+  rules:
+    - host: api.aisac-sandbox.vnsilicon.cloud
+      paths:
+        - path: /weather(/|$)(.*)
+          pathType: ImplementationSpecific
+tolerations:
+  - effect: NoSchedule
+    key: sandbox
+    operator: Equal
+    value: "true"
+nodeSelector:
+  sandbox: "true"
+  kubernetes.io/arch: amd64

@@ -1,0 +1,46 @@
+global:
+  cloud: aws
+  clusterName: dp-prod
+  deploymentEnvironment: prod
+otelCollectorEndpoint: "signoz-otel-collector.signoz.svc.cluster.local:4317"
+presets:
+  otlpExporter:
+    enabled: true
+  hostMetrics:
+    enabled: true
+    collectionInterval: 60s
+  logsCollection:
+    enabled: true
+    whitelist:
+      enabled: true
+      namespaces:
+        - airflow
+        - openmetadata
+        - signoz
+  kubeletMetrics:
+    enabled: true
+    collectionInterval: 60s
+  kubernetesAttributes:
+    enabled: true
+    passthrough: true
+  resourceDetection:
+    detectors:
+      - eks
+      - system
+otelAgent:
+  enabled: true
+  resources: {}
+  tolerations:
+    - operator: Exists
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+        - matchExpressions:
+            - key: eks.amazonaws.com/compute-type
+              operator: NotIn
+              values:
+                - fargate
+otelDeployment:
+  enabled: true
+  resources: {}

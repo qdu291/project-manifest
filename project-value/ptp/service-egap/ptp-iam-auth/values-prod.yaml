@@ -1,0 +1,31 @@
+serviceName: ptp-iam-auth
+vaultEnvFromPaths:
+  - ptp/data/base/egap
+  - ptp/data/service/egap/iam-auth
+image:
+  repository: 495456316963.dkr.ecr.ap-southeast-7.amazonaws.com/ptp-prod-iam-auth
+  tag: v0.1.15
+configmap:
+  enabled: false
+  # data:
+  #   DIRECTUS_TOKEN: vault:ptp/data/service/controller-be#DIRECTUS_TOKEN
+externalSecret:
+  enabled: false
+ingress:
+  enabled: true
+  ingressClassName: nginx-private
+  annotations:
+    # external-dns.alpha.kubernetes.io/exclude: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+  rules:
+    - host: auth.i.ptp-prod.io
+      paths:
+        - path: /
+          pathType: Prefix
+nodeSelector:
+  kubernetes.io/arch: "arm64"
+tolerations:
+- key: "architecture"
+  operator: "Equal"
+  value: "arm64"
+  effect: "NoSchedule"

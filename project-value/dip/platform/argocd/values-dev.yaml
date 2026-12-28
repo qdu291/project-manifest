@@ -1,0 +1,131 @@
+server:
+  serviceAccount:
+    annotations:
+      eks.amazonaws.com/role-arn: arn:aws:iam::574205321059:role/dip-dev-argocd-mgmt-role
+  ingress:
+    annotations:
+      external-dns.alpha.kubernetes.io/hostname: argocd.dip-dev.vnsilicon.cloud
+    hostname: argocd.dip-dev.vnsilicon.cloud
+
+controller:
+  serviceAccount:
+    annotations:
+      eks.amazonaws.com/role-arn: arn:aws:iam::574205321059:role/dip-dev-argocd-mgmt-role
+
+configs:
+  cm:
+    url: https://argocd.dip-dev.vnsilicon.cloud/
+    timeout.reconciliation: 10s
+  rbac:
+    policy.default: role:denyall
+    policy.csv: |
+      p, role:org-admin, exec, create, */*, allow
+      p, role:org-admin, applications, *, */*, allow
+      p, role:org-admin, clusters, get, *, allow
+      p, role:org-admin, repositories, get, *, allow
+      p, role:org-admin, repositories, create, *, allow
+      p, role:org-admin, repositories, update, *, allow
+      p, role:org-admin, repositories, delete, *, allow
+      p, role:org-admin, projects, *, *, allow
+      p, role:org-admin, logs, *, *, allow
+      g, "0e4ee4e0-c30f-4ae8-82c7-b7997d02ef81", role:org-admin
+      g, "60e92402-ce7a-4a56-beaf-a746054e7d4c", role:org-admin
+      g, "24de6620-96f3-4188-a696-c88a39dc7d0d", role:org-admin
+
+      p, role:denyall, applications, get, */*, deny
+      p, role:denyall, certificates, get, *, deny
+      p, role:denyall, clusters, get, *, deny
+      p, role:denyall, repositories, get, *, deny
+      p, role:denyall, write-repositories, get, *, deny
+      p, role:denyall, projects, get, *, deny
+      p, role:denyall, accounts, get, *, deny
+      p, role:denyall, gpgkeys, get, *, deny
+      p, role:denyall, logs, get, */*, deny
+
+      p, role:ptp-developer, applications, get, ptp-dev/*, allow
+      p, role:ptp-developer, applications, sync, ptp-dev/*, allow
+      p, role:ptp-developer, logs, get, ptp-dev/*, allow
+      p, role:ptp-developer, exec, create, ptp-dev/*, allow
+      p, role:ptp-developer, applications, action/apps/Deployment/restart, ptp-dev/*, allow
+      p, role:ptp-developer, applications, action/apps/StatefulSet/restart, ptp-dev/*, allow
+      p, role:ptp-developer, applications, action/batch/CronJob/create-job, ptp-dev/*, allow
+      g, "89a8a4d5-c7a4-485f-963a-78831adf6f89", role:ptp-developer
+      g, "c7b7dc0e-b771-47cc-b74d-d70fcf4b4f04", role:ptp-developer
+      g, "duy.nguyen1@vnsilicon.net", role:ptp-developer
+      g, "kien.ly@vnsilicon.net", role:ptp-developer
+
+      p, role:ais-developer, applications, get, aidata-dev/*, allow
+      p, role:ais-developer, applications, sync, aidata-dev/*, allow
+      p, role:ais-developer, logs, get, aidata-dev/*, allow
+      p, role:ais-developer, exec, create, aidata-dev/*, allow
+
+      p, role:ptp-ds, applications, get, ptp-dev/*, allow
+      p, role:ptp-ds, applications, sync, ptp-dev/*, allow
+      p, role:ptp-ds, logs, get, ptp-dev/*, allow
+      p, role:ptp-ds, applications, action/apps/Deployment/restart, ptp-dev/ptp-egap-lkagent-data, allow
+
+      p, role:dip-dev-n8n, applications, get, dip-dev/*, allow
+      p, role:dip-dev-n8n, logs, get, dip-dev/*, allow
+      p, role:dip-dev-n8n, exec, create, dip-dev/*, allow
+
+      g, "bf00d0d3-20a0-4189-9407-087b133486b9", role:ais-developer
+      g, "cc397ed0-8f9d-4b52-bef5-3027c38b538c", role:ptp-ds
+      g, "quang.nguyen@vnsilicon.net", role:dip-dev-n8n
+      g, "c8d22caa-a9ba-465c-82f4-8b3eeaa0aa93", role:dip-dev-n8n
+
+      p, role:aisac-developer, applications, get, aisac-dev/*, allow
+      p, role:aisac-developer, applications, sync, aisac-dev/*, allow
+      p, role:aisac-developer, logs, get, aisac-dev/*, allow
+      p, role:aisac-developer, exec, create, aisac-dev/*, allow
+      p, role:aisac-developer, applications, action/apps/Deployment/restart, aisac-dev/*, allow
+      p, role:aisac-developer, applications, action/apps/StatefulSet/restart, aisac-dev/*, allow
+      p, role:aisac-developer, applications, action/batch/CronJob/create-job, aisac-dev/*, allow
+      g, "8e6c504b-43ad-4756-bbba-153ee5fdf506", role:aisac-developer
+      g, "23dd2fbe-f3d5-4b19-863f-a76946eaeefd", role:aisac-developer
+      g, "9f020d78-0202-4be0-8ea1-aa4b98bf0f51", role:aisac-developer
+
+      p, role:md-developer, applications, get, md-dev/*, allow
+      p, role:md-developer, applications, sync, md-dev/*, allow
+      p, role:md-developer, logs, get, md-dev/*, allow
+      p, role:md-developer, exec, create, md-dev/*, allow
+      g, "7b278870-850a-4880-b2ff-f3340d87f7cb", role:md-developer
+      g, "213a78cc-7402-4bff-8397-03ac91259e28", role:md-developer
+      g, "765e6be3-fe72-4a3e-a4ae-aa9a79c1d375", role:md-developer
+      g, "f5459f43-f29f-4585-8a84-8def9b050033", role:md-developer
+      g, "trang.nguyen@vnsilicon.net", role:md-developer
+
+    scopes: '[groups, email]'
+  clusterCredentials:
+    ptp-dev:
+      name: ptp-dev
+      server: https://B7B4DFC4CAE9C9B05FDF70DFE775F68C.gr7.ap-southeast-1.eks.amazonaws.com
+      shard: "0"
+      config:
+        awsAuthConfig:
+          clusterName: ptp-dev
+          roleARN: arn:aws:iam::061051247257:role/ptp-dev-argocd-deployer-role
+        tlsClientConfig:
+          insecure: false
+          caData: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURCVENDQWUyZ0F3SUJBZ0lJQTR0bTlScVBKZEl3RFFZSktvWklodmNOQVFFTEJRQXdGVEVUTUJFR0ExVUUKQXhNS2EzVmlaWEp1WlhSbGN6QWVGdzB5TlRBek1qVXdNak14TURCYUZ3MHpOVEF6TWpNd01qTTJNREJhTUJVeApFekFSQmdOVkJBTVRDbXQxWW1WeWJtVjBaWE13Z2dFaU1BMEdDU3FHU0liM0RRRUJBUVVBQTRJQkR3QXdnZ0VLCkFvSUJBUURIY0J6ZUNQNXUzMllxM2E5QjdIN1BKcElxOCtsU24rNWczNURIWVc4cUxvck9oNmtVUSthbUtkclkKOVU1Nys4UzRQNDY0aXlKQ2g1T0hSUldmL3VMN043ZWRzbGZXdm5ibU5IaHo2T3UxTWtqUVp6NWw2aUhUenc1RApFOUFpN0Noeit0TTNKSTNVRWFnbTJPbEhhVk00M3Jnb1d2bkZTYzh0UlNHRGdiZ0JBMmtLVlE4b0JqVzJrVFIrCjAzc25VSjBJaDRPWllET2hHZWlkeTNFNHF5NHNNRllZTTVsU21CMFdIWWlZU203akNBRXBFdjJ1MHlqb1lIZE4KcFNlNUFrWmljVE1wNTNmczg2OXJONDRxcDBkdHNBMVlUVkYraWJCVTNSTEVpNDlpZFltMTNLZGMzU1NnYnc1cApTZS9haHJPTG4wVm9hSVhSbXBIOE1nSVA1ejAxQWdNQkFBR2pXVEJYTUE0R0ExVWREd0VCL3dRRUF3SUNwREFQCkJnTlZIUk1CQWY4RUJUQURBUUgvTUIwR0ExVWREZ1FXQkJSUTVrNkdmYzIxMTZjT3U1OXJFLzc5T3paMGlUQVYKQmdOVkhSRUVEakFNZ2dwcmRXSmxjbTVsZEdWek1BMEdDU3FHU0liM0RRRUJDd1VBQTRJQkFRREQvNWxid054RwpjUnRxdW5LdldnVEZRZWFuK0tQVnA1NWxkQUdhd28ybFAxdEtma1JyOXh3N21wdTF3UHUzYkFLb0dqeEpTWmg3CkFDY1E0bnJDaGlUcWVNUUUrL3BLb1AxdzA4Z1lneXRGSnhBMG55b3loUlN3a0JXM0RmdFlDRnZNMGFXSWhiMksKbzNSMVpKUVdUaDl0TG1vQjlmUzZjOUFXRks0ZTJuVnVWZFVnWW1kRm5pS0ZLeEt0MmJhbmt2S2ZSNktXNzNZSwo3dTJ3Z1ZTeFpYNGEyTVZUQllXNHhtOFYyZHV1S2JramVOd3RiY3JVaVp0OUNMYWNSamE1M3RVeGNNZEdyZ2JqCmRJK1RvWERMclJyN0xGT2NIT1NEeXpTZ1ViS2Z0eEU1N0NlUzl0RlNnOHhzbkphMXdCREpDWXNqSDdockc2RFIKRmcySTdXVTFKUEZ5Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K
+    md-dev:
+      name: md-dev
+      server: https://5E930D97B342D536729DD9BB98B60F91.gr7.ap-southeast-1.eks.amazonaws.com
+      shard: "0"
+      config:
+        awsAuthConfig:
+          clusterName: md-dev
+          roleARN: arn:aws:iam::312983086047:role/md-dev-argocd-deployer-role
+        tlsClientConfig:
+          insecure: false
+          caData: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURCVENDQWUyZ0F3SUJBZ0lJRGpVWWczclc3Znd3RFFZSktvWklodmNOQVFFTEJRQXdGVEVUTUJFR0ExVUUKQXhNS2EzVmlaWEp1WlhSbGN6QWVGdzB5TlRBME1ETXdOakEzTkRSYUZ3MHpOVEEwTURFd05qRXlORFJhTUJVeApFekFSQmdOVkJBTVRDbXQxWW1WeWJtVjBaWE13Z2dFaU1BMEdDU3FHU0liM0RRRUJBUVVBQTRJQkR3QXdnZ0VLCkFvSUJBUUM3VTE4S3J2QzlseWhSSDdybFdnN2M2OTBiNmZxUHVvQ09DbzV5MEhrcTVxM0lOSG82UFdONXh6UnIKZGZEYW5YSE1tYUpjZS9NVWJDRDdER2NCNEdXTTJpc1RGNFdJVDNPY2FTQ0J2V3NpTklLZzVManJDYmpFMVhhTApqN3VzUC9iRzZCR3JBVGkvVnNXeFI0aUtUZmVBU0R5NXhORUd4c3pmRFE3cXJyc3U1N2NmRG9sSDhwZFQ1MjE1ClpHVlNQZFUzd2FVQzBZSXhjZFoyNjhCU3lMVWF6U0NrYysrVjZPS3F5UW9TVlR5WW1sYzYzVDJ2NTF3dWEzZU0KdnFGRVFrSlMzbDNsSjN6bHM5NjRxZkx1NXQ1RmxaVDVDMlpkOWdadVMwSUdOM2RMT3VlcDhxcWNJajZ1b1FqcgpGRmNTNy9yaWJWVDBaV29ucUpUTUE0bFNqcTFEQWdNQkFBR2pXVEJYTUE0R0ExVWREd0VCL3dRRUF3SUNwREFQCkJnTlZIUk1CQWY4RUJUQURBUUgvTUIwR0ExVWREZ1FXQkJRTlRaTkh2RGhpdEpKaW4xRG00VEsxTjJPZUVEQVYKQmdOVkhSRUVEakFNZ2dwcmRXSmxjbTVsZEdWek1BMEdDU3FHU0liM0RRRUJDd1VBQTRJQkFRQ1lxVEx0aUF3MQo2UC8xYjk5bzhrRGtGR3V0b1BDS0xObGtzbDZEMytlS1AyOXJLc0MxaTA1Z1diQk1sY3V0ek1LRG94T0g5TFJTClhLUi9OeThxY1BiS0EyTDZjNTNNSnJycVo5UG9neTZIaGl5Vk1tNkdmQkc5Smk4cUovNzJFalQ5ZlpKQ1U4ZSsKRmE2N0dIOTNQSXpmU1NnekplZ2d2em1sOGRpSDU2bGZoT28yNjc3VmRaSmhMd2lyOEo1WEVvOG1SdVpadCtkdAppc3RUeUZzcVp1aTc5V0xjdlFpbmRidy9JSkdtb2pGSEZtNDA3SEVkdk5LVGl0dDVVZjdHTk5RQnFsVXZLZWo0CmtrRzBZNkRoQndXSWZUSFZqRW5CZDdzTkVvVjh2NEVpenRWeGpJLy9FNlQ4Z01rTzlwY2NzQjZWU0UwQk94dFMKUkR1YlloK3V5d2EyCi0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K
+    demo:
+      name: demo
+      server: https://35BD7618A1A296B1A3A3BF9052D4C5EF.gr7.ap-southeast-1.eks.amazonaws.com
+      shard: "0"
+      config:
+        awsAuthConfig:
+          clusterName: demo
+          roleARN: arn:aws:iam::817557336329:role/demo-argocd-deployer-role
+        tlsClientConfig:
+          insecure: false
+          caData: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURCVENDQWUyZ0F3SUJBZ0lJZUFuQWhLcUZhT1l3RFFZSktvWklodmNOQVFFTEJRQXdGVEVUTUJFR0ExVUUKQXhNS2EzVmlaWEp1WlhSbGN6QWVGdzB5TmpBeE1UWXdNekV3TURoYUZ3MHpOakF4TVRRd016RTFNRGhhTUJVeApFekFSQmdOVkJBTVRDbXQxWW1WeWJtVjBaWE13Z2dFaU1BMEdDU3FHU0liM0RRRUJBUVVBQTRJQkR3QXdnZ0VLCkFvSUJBUURTSTZGN2tzRTN1ZjcwamNwMVhNWWZ4UTE0NC90RGk0MGRVdkpGTlBOck1qK1lBNlZIeHg4T0VRUEoKNTR0VVoxT0tWNGdYaGJKUFhhWFZJUjJtWTBTRXRRWWJuY0NCbG1udHVlTldqakU5UWl4Y1ZUeUtoc1JUaTVVMwpUdENmdi9ESzFDQVg3b2ZmOGplR3FxZVFGUVFnY0diWGN1UnlvMVA4eWtCOUJwbHhHSnkwbGwxK2syTUtzcEZHClRKNUZkQ0NISVJXb29zbUcvczBKU0V4eEFPeHlkYmVNdmN2Z2FHRFVJMTFOWWZ1V2x3bmlLZGE5UVgwdlNZbkoKek90VldzR05rM1VncU5QY1dpRDVTMlBNajhMT0VOM09LbStPNmtnaitOb0RWa05HTTZ2YkJodk9iVFFiM3RGbwpCRVNIRDYvM2RYRGtrclk4YkZseFRjUFg2RGszQWdNQkFBR2pXVEJYTUE0R0ExVWREd0VCL3dRRUF3SUNwREFQCkJnTlZIUk1CQWY4RUJUQURBUUgvTUIwR0ExVWREZ1FXQkJRWk4zSXhOZ1Q5Rk5lbFd1Wkp0REhBSktvODB6QVYKQmdOVkhSRUVEakFNZ2dwcmRXSmxjbTVsZEdWek1BMEdDU3FHU0liM0RRRUJDd1VBQTRJQkFRQUtibjhsNzJMaApLd3M2aHBBR09LYXEvamNUSFhsaTFDM3h0TFN4ZWhDTlFOR3I2WjhlWWgvWDlROUhCUUh4dmxWeVJpcis0VmFPCjUyZFpseUhQMERCcXdkcTk3bGFXUkZWQ3dLMkxqd21hTXloaEkvN05XZCtnK21kWHdDNGJ3K0FIVVJldk1TbDYKUTJaVHJMejBtV2FYTHExK1IwQWM1L2J0dGhtVlRPM1lkZndURlpBaFNRQmVRTXlYcnJxZ01OYnNBWDE0a2l4dQpKQldxTEtBUG9JSkFjMHZSSm9talhhaGxONVhoV1cyYjRsZUhvckllWnZkWUdZM2xNUGdRTHlETDlQMEJJUUtMCkIweDZSUkt5UFFrZUtqVk91eFN5ZVRGOG9KWGhWekhxZko3RHdWNEMvOHI4SVludmE4d2RUYnVjTEYwZkpSclUKcVM2cmlVaEtXU1lXCi0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K

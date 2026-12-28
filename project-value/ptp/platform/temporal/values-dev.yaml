@@ -1,0 +1,35 @@
+server:
+  metrics:
+    serviceMonitor:
+      enabled: true
+  config:
+    persistence:
+      datastores:
+        default:
+          sql:
+            createDatabase: false
+            manageSchema: false
+            pluginName: postgres12
+            databaseName: "temporal"
+            connectAddr: "postgres-egap.i.ptp-dev.io:5432"
+            host: "postgres-egap.i.ptp-dev.io"
+            port: 5432
+            connectProtocol: tcp
+            user: "temporal"
+            password: "${vault:ptp/data/base/postgres/temporal#DB_PASSWORD}"
+            maxConns: 2
+            maxIdleConns: 2
+        visibility:
+          sql:
+            createDatabase: false
+            manageSchema: false
+            pluginName: postgres12
+            databaseName: "temporal_visibility"
+            connectAddr: "postgres-egap.i.ptp-dev.io:5432"
+            host: "postgres-egap.i.ptp-dev.io"
+            port: 5432
+            connectProtocol: tcp
+            user: "temporal"
+            password: "${vault:ptp/data/base/postgres/temporal#DB_PASSWORD}"
+            maxConns: 2
+            maxIdleConns: 2

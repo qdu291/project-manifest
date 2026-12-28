@@ -1,0 +1,12 @@
+spec:
+  project: aisac-dev 
+  destination:
+    server: https://9158E535321CDDEC0242109547430853.yl4.ap-southeast-1.eks.amazonaws.com
+    project: aisac-dev
+    folder: platform
+  source:
+    repoURL: git@github.com:Vietnam-Silicon/project-manifest.git
+    targetRevision: master
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

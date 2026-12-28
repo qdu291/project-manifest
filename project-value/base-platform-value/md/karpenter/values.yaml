@@ -1,0 +1,18 @@
+ec2NodeClass:
+  global:
+    kubelet:
+      maxPods: 110
+      systemReserved:
+        cpu: "400m"
+        memory: "400Mi"
+        ephemeralStorage: "1Gi"
+      kubeReserved:
+        cpu: "400m"
+        memory: "512Mi"
+        ephemeralStorage: "3Gi"
+    tags:
+      ProjectName: "MD"
+      Component: "MD"
+      PMO: "Khai Nguyen - Kevin"
+      ContactEmail: "khai.nguyen@vnsilicon.net"
+      ProjectOwner: "Anais"

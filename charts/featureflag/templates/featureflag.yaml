@@ -1,0 +1,23 @@
+{{- if .Values.featureflag.enabled }}
+apiVersion: core.openfeature.dev/v1beta1
+kind: FeatureFlag
+metadata:
+  name: {{ .Values.featureflag.name }}
+  labels:
+    {{- include "vnsilicon.labels" . | nindent 4 }}
+spec:
+  flagSpec:
+    flags:
+{{- range $flagKey, $flagValue := .Values.featureflag.flags }}
+      {{ $flagKey }}:
+        state: {{ $flagValue.state | quote }}
+        variants:
+{{- range $key, $value := $flagValue.variants }}
+          {{ $key | quote }}: {{ $value | toJson }}
+{{- end }}
+        defaultVariant: {{ $flagValue.defaultVariant | quote }}
+{{- if and (hasKey $flagValue "targeting") $flagValue.targeting }}
+        targeting: {{ $flagValue.targeting | toJson }}
+{{- end }}
+{{- end }}
+{{- end }}

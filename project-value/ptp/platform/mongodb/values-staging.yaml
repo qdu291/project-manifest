@@ -1,0 +1,47 @@
+global:
+  security:
+    allowInsecureImages: true
+
+architecture: replicaset
+useStatefulSet: false
+replicaCount: 3
+image:
+  registry: 235494779130.dkr.ecr.ap-southeast-1.amazonaws.com
+  repository: ptp-staging-mongodb
+  tag: 8.0.6-debian-12-r0
+
+pdb:
+  maxUnavailable: "1"
+
+auth:
+  usernames: ["vnsptp", "vnsptp"]
+  databases: ["notification", "bis_log"]
+
+persistence:
+  size: 40Gi
+
+rbac:
+  create: true
+
+serviceAccount:
+  create: true
+automountServiceAccountToken: true
+
+resources:
+  requests:
+    cpu: "200m"
+    memory: 512Mi
+
+pdb:
+  create: false
+
+arbiter:
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: kubernetes.io/arch
+                operator: In
+                values:
+                  - amd64

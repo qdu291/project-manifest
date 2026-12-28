@@ -1,0 +1,44 @@
+serviceName: aisac-document-indexer-data
+vaultEnvFromPaths:
+  - aisac/data/service/aidata/document-indexer-data
+  - aisac/data/common/service/aidata/document-indexer-data
+image:
+  repository: 873579225208.dkr.ecr.ap-southeast-1.amazonaws.com/aisac-staging-aidata-document-indexer-data
+  tag: v1.0.0
+serviceAccount:
+  create: true
+  name: aisac-document-indexer-data
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::873579225208:role/aisac-staging-aidata-document-indexer-data-role
+service:
+  enabled: true
+  type: ClusterIP
+  port: 8000
+  containerPort: 8000
+  targetPort: 8000
+  protocol: TCP
+ingress:
+  enabled: true
+  ingressClassName: nginx-private
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+  rules:
+    - host: api.i.aisac-staging.io
+      paths:
+        - path: /indexer(/|$)(.*)
+          pathType: ImplementationSpecific
+  tls: [] # Removed TLS configuration as per the kustomize patch
+resources:
+  requests:
+    cpu: "50m"
+    memory: "768Mi"
+tolerations:
+  - key: "app"
+    operator: "Equal"
+    value: "aidata"
+    effect: "NoSchedule"
+nodeSelector:
+  Component: "AIDATA"
+  kubernetes.io/arch: amd64

@@ -1,0 +1,184 @@
+users:
+  apiVersion: resources.teleport.dev/v2
+  items:
+    # ===== devops roles =====
+    - name: luuminhthien
+      roles: ["backend-ptp","devops","auditor","editor","operator","access"]
+    - name: ngodinhquangdu
+      roles: ["backend-ptp","devops","auditor","editor","operator","access"]
+    - name: nguyenhoangduc
+      roles: ["backend-ptp","devops","auditor","editor","operator","access"]
+    - name: nguyenthienchuong
+      roles: ["backend-ptp","devops","auditor","editor","operator","access"]
+    - name: phanphamhoaiduy
+      roles: ["backend-ptp","devops","auditor","editor","operator","access"]
+    - name: phamtuanquanghuy
+      roles: ["backend-ptp","devops","auditor","editor","operator","access"]
+    - name: trandung
+      roles: ["backend-ptp","devops","auditor","editor","operator","access"]
+    # ===== backend-aisac =====
+    - name: chungchicuong
+      roles: ["backend-aisac"]
+    - name: lequangminh
+      roles: ["backend-aisac"]
+    - name: maichienvithien
+      roles: ["backend-aisac"]
+    - name: phungxuantruong
+      roles: ["backend-aisac"]
+    - name: phanthimaiphuong
+      roles: ["backend-aisac"]
+    - name: leanhvu
+      roles: ["backend-aisac"]
+    # ===== backend-md =====
+    - name: lekhanhvinh
+      roles: ["backend-md"]
+    - name: nguyenkimlong
+      roles: ["backend-md"]
+    - name: nguyenanhkhoa
+      roles: ["backend-md","backend-leader"]
+    - name: nguyenphu
+      roles: ["backend-md"]
+    - name: dangbinhphuoc
+      roles: ["backend-md"]
+    - name: truongquockhanh
+      roles: ["backend-md"]
+    # ===== backend-ocr =====
+    - name: caovietdung
+      roles: ["backend-ocr"]
+    # ===== backend-ptp =====
+    - name: buitrongtin
+      roles: ["backend-ptp"]
+    - name: dohuuthieu
+      roles: ["backend-ptp"]
+    - name: habinhan
+      roles: ["backend-ptp"]
+    - name: huyphan
+      roles: ["backend-ptp"]
+    - name: huynhkimphat
+      roles: ["backend-ptp"]
+    - name: lehoangsang
+      roles: ["backend-ptp"]
+    - name: lelinh
+      roles: ["backend-ptp"]
+    - name: lytrungkien
+      roles: ["backend-ptp"]
+    - name: ngominhnhut
+      roles: ["backend-ptp"]
+    - name: nguyenhuuduc
+      roles: ["backend-ptp"]
+    - name: nguyenngocduy
+      roles: ["backend-ptp"]
+    - name: nguyenphuocthanh
+      roles: ["backend-ptp"]
+    - name: phamgiahuy
+      roles: ["backend-ptp"]
+    - name: phamkyanh
+      roles: ["backend-ptp"]
+    - name: phamxuanphung
+      roles: ["backend-ptp"]
+    - name: phanlocson
+      roles: ["backend-ptp","devops","auditor","editor","operator","access"]
+    - name: tranngochung
+      roles: ["backend-ptp"]
+    - name: trankimhoang
+      roles: ["backend-ptp"]
+    - name: tranphuongvan
+      roles: ["backend-ptp"]
+    - name: vynguyen
+      roles: ["backend-ptp"]
+    - name: tranxuanvu
+      roles: ["backend-ptp"]
+    # ===== da-md =====
+    - name: nguyennhatkhanhtrang
+      roles: ["da-md"]
+    # ===== de-aisac =====
+    - name: dongockhai
+      roles: ["de-aisac"]
+    - name: phanminhtri
+      roles: ["de-aisac"]
+    - name: tranminhtutrung
+      roles: ["de-aisac"]
+    # ===== de-md =====
+    - name: trantuanvi
+      roles: ["de-md"]
+    - name: phamducthinh
+      roles: ["de-md"]
+    # ===== ds-aisac =====
+    - name: dangtrongtuyen
+      roles: ["ds-aisac"]
+    - name: lengocbaotran
+      roles: ["ds-aisac"]
+    - name: nguyendat
+      roles: ["ds-aisac"]
+    - name: nguyenmanhtoan
+      roles: ["ds-aisac"]
+    - name: nguyenvantoan
+      roles: ["ds-aisac"]
+    - name: phanphuhao
+      roles: ["ds-aisac"]
+    - name: tranhoangnguyen
+      roles: ["ds-aisac"]
+    - name: nguyentienphuc
+      roles: ["ds-aisac"]
+    - name: nguyenthinhquyen
+      roles: ["ds-aisac"]
+    - name: nguyenvandat
+      roles: ["ds-aisac"]
+    - name: tranquangthai
+      roles: ["ds-aisac"]
+    - name: phamthientai
+      roles: ["ds-aisac"]
+    # ===== ds-md =====
+    - name: latuanvinh
+      roles: ["ds-md"]
+    - name: lucthanhnha
+      roles: ["ds-md"]
+    - name: luuvinhtrung
+      roles: ["ds-md"]
+    - name: ngothihonguyen
+      roles: ["ds-md"]
+    - name: nguyenminhhieu
+      roles: ["ds-md"]
+    - name: phatngothanh
+      roles: ["ds-md"]
+    - name: tringuyenminh
+      roles: ["ds-md"]
+    - name: tranhongdiep
+      roles: ["ds-md"]
+    # ===== frontend-md =====
+    - name: buitrunghieu
+      roles: ["frontend-md"]
+    - name: dangvantiendat
+      roles: ["frontend-md"]
+    - name: nguyenanhtu
+      roles: ["frontend-md"]
+    - name: nguyenvanduong
+      roles: ["frontend-md"]
+    - name: nguyenmanhtoan
+      roles: ["frontend-md"]
+    # ===== qc-md =====
+    - name: dothuyngan
+      roles: ["qc-md"]
+    - name: nguyenhongnhat
+      roles: ["qc-md"]
+    # ===== qc-ptp =====
+    - name: daycao
+      roles: ["qc-ptp"]
+    - name: duyle
+      roles: ["qc-ptp"]
+    - name: hieupham
+      roles: ["qc-ptp", "backend-ptp"]
+    - name: linhchau
+      roles: ["qc-ptp"]
+    - name: loctran
+      roles: ["qc-ptp"]
+    - name: nguyenpham
+      roles: ["qc-ptp"]
+    - name: nhanphan
+      roles: ["qc-ptp"]
+    - name: tranthanhtai
+      roles: ["qc-ptp", "backend-ptp"]
+    - name: truongtrithanh
+      roles: ["qc-ptp"]
+    - name: trinhto
+      roles: ["qc-ptp", "backend-ptp"]

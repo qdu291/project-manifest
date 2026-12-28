@@ -1,0 +1,47 @@
+serviceName: ptp-s3-proxy
+vaultEnvFromPaths:
+  - ptp/data/common/service/s3-proxy
+image:
+  repository: 495456316963.dkr.ecr.ap-southeast-7.amazonaws.com/ptp-prod-s3-proxy
+  tag: v1.0.2
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: 51m
+    # CORS configuration
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "https://propass.doa.go.th, https://e-trace.doa.go.th, https://e-trace.bks.com"
+    nginx.ingress.kubernetes.io/cors-allow-methods: "GET, PUT, POST, DELETE, PATCH, OPTIONS"
+    nginx.ingress.kubernetes.io/cors-allow-headers: "Content-Type, Authorization, x-source-channel, x-e-trace-source"
+    nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
+  rules:
+    - host: e-trace.doa.go.th
+      paths:
+        - path: /api/s3-proxy(/|$)(.*)
+          pathType: ImplementationSpecific
+    - host: propass.doa.go.th
+      paths:
+        - path: /api/s3-proxy(/|$)(.*)
+          pathType: ImplementationSpecific
+    - host: e-trace.bks.com
+      paths:
+        - path: /api/s3-proxy(/|$)(.*)
+          pathType: ImplementationSpecific
+configmap:
+  enabled: true
+  data:
+    JWT_SECRET: vault:ptp/data/service/directus#SECRET
+    DIRECTUS_TOKEN: vault:ptp/data/service/controller-be#DIRECTUS_TOKEN
+externalSecret:
+  enabled: false
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 128Mi
+  limits:
+    cpu: 100m

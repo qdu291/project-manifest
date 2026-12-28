@@ -1,0 +1,37 @@
+controller:
+  electionID: ingress-controller-leader
+  service:
+    external:
+      enabled: false
+    externalTrafficPolicy: Cluster
+    internal:
+      annotations:
+        service.beta.kubernetes.io/aws-load-balancer-additional-resource-tags: AWSAccount=235494779130,AWSRegion=ap-southeast-1,ContactEmail=giap.le@vnsilicon.net,CostCenter=VNS,Environment=staging,ManagedBy=DevOps,PMO=Giap Le - Kevin,ProjectName=PTP,ProjectOwner=Giap Le - Kevin
+        service.beta.kubernetes.io/aws-load-balancer-backend-protocol: tcp
+        service.beta.kubernetes.io/aws-load-balancer-cross-zone-load-balancing-enabled: "true"
+        service.beta.kubernetes.io/aws-load-balancer-internal: 0.0.0.0/0
+        service.beta.kubernetes.io/aws-load-balancer-nlb-target-type: ip
+        service.beta.kubernetes.io/aws-load-balancer-proxy-protocol-per-target-group: "80, 443"
+        service.beta.kubernetes.io/aws-load-balancer-scheme: internal
+        service.beta.kubernetes.io/aws-load-balancer-type: nlb-ip
+        service.beta.kubernetes.io/aws-load-balancer-target-group-attributes: preserve_client_ip.enabled=true
+        service.beta.kubernetes.io/aws-load-balancer-ssl-cert: arn:aws:acm:ap-southeast-1:235494779130:certificate/6e19bc4e-6d6e-42ae-9092-c412a03c14be
+        service.beta.kubernetes.io/aws-load-balancer-ssl-ports: "https"
+      enabled: true
+    type: LoadBalancer
+
+  ingressClass: nginx-private
+  ingressClassResource:
+    controllerValue: k8s.io/ingress-nginx-private
+    name: nginx-private
+
+  config:
+    use-proxy-protocol: "true"
+    allow-snippet-annotations: "true"
+    annotations-risk-level: Critical
+
+tcp:
+  "27017": "mongodb/mongodb-0-svc:27017"
+  "27018": "mongodb/mongodb-1-svc:27017"
+  "27019": "mongodb/mongodb-2-svc:27017"
+  "4222": "nats/nats:4222"

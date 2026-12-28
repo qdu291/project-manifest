@@ -1,0 +1,5 @@
+users:
+  apiVersion: resources.teleport.dev/v2
+  items:
+    - name: your-username
+      roles: ["backend"]

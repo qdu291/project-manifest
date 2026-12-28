@@ -1,0 +1,52 @@
+serviceName: ptp-portal-fe
+vaultEnvFromPaths:
+  - ptp/data/service/portal-fe
+  - ptp/data/common/service/portal-fe
+image:
+  repository: 495456316963.dkr.ecr.ap-southeast-7.amazonaws.com/ptp-prod-portal-fe
+  tag: v1.4.5-hf-arm
+
+podLabels:
+  metrics_scraping: "false"
+
+service:
+  port: 3000
+  containerPort: 3000
+  targetPort: 3000
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+  rules:
+    - host: e-trace.doa.go.th
+      paths:
+        - path: /fe
+          pathType: Prefix
+    - host: propass.doa.go.th
+      paths:
+        - path: /fe
+          pathType: Prefix
+    - host: e-trace.bks.com
+      paths:
+        - path: /fe
+          pathType: Prefix
+configmap:
+  enabled: false
+
+nodeSelector:
+  kubernetes.io/arch: "arm64"
+
+tolerations:
+- key: "architecture"
+  operator: "Equal"
+  value: "arm64"
+  effect: "NoSchedule"
+
+resources:
+  requests:
+    cpu: 20m
+    memory: 256Mi
+  limits:
+    cpu: 100m

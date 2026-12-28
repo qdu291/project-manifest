@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: reportportal
+  namespace: argocd
+spec:
+  destination:
+    namespace: reportportal
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  sources:
+    - repoURL: https://reportportal.io/kubernetes
+      chart: reportportal
+      targetRevision: 25.5.30
+      helm:
+        releaseName: reportportal
+        valueFiles:
+          # - $values/project-value/base-platform-value/dip/reportportal/values.yaml
+          - $values/project-value/dip/{{ .Values.spec.destination.folder }}/reportportal/values-dev.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      ref: values
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      path: project-value/dip/{{ .Values.spec.destination.folder }}/reportportal/templates-dev
+  syncPolicy:
+    {{- toYaml .Values.spec.syncPolicy | nindent 8 }}

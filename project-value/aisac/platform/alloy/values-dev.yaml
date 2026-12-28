@@ -1,0 +1,652 @@
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::107597587604:role/aisac-dev-ap-southeast-1-grafana-alloy-role
+
+alloy:
+  configMap:
+    create: false
+    name: alloy
+    key: ' '
+    # content: |
+    #   logging {
+    #     level  = "info"
+    #     format = "logfmt"
+    #   }
+
+    #   discovery.kubernetes "pods" {
+    #     role = "pod"
+    #   }
+
+    #   discovery.kubernetes "nodes" {
+    #     role = "node"
+    #   }
+
+    #   discovery.kubernetes "services" {
+    #     role = "service"
+    #   }
+
+    #   discovery.kubernetes "endpoints" {
+    #     role = "endpoints"
+    #   }
+
+    #   discovery.kubernetes "endpointslices" {
+    #     role = "endpointslice"
+    #   }
+
+    #   discovery.kubernetes "ingresses" {
+    #     role = "ingress"
+    #   }
+
+    #   // Pod relabeling
+    #   discovery.relabel "pod_logs" {
+    #     targets = discovery.kubernetes.pods.targets
+
+    #     // Label creation - "namespace" field from "__meta_kubernetes_namespace"
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_namespace"]
+    #       action = "replace"
+    #       target_label = "namespace"
+    #     }
+
+    #     // Label creation - "pod" field from "__meta_kubernetes_pod_name"
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_pod_name"]
+    #       action = "replace"
+    #       target_label = "pod"
+    #     }
+
+    #     // Label creation - "container" field from "__meta_kubernetes_pod_container_name"
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_pod_container_name"]
+    #       action = "replace"
+    #       target_label = "container"
+    #     }
+
+    #     // Label creation -  "app" field from "__meta_kubernetes_pod_label_app_kubernetes_io_name"
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_pod_label_app_kubernetes_io_name"]
+    #       action = "replace"
+    #       target_label = "app"
+    #     }
+
+    #     // Label creation -  "job" field from "__meta_kubernetes_namespace" and "__meta_kubernetes_pod_container_name"
+    #     // Concatenate values __meta_kubernetes_namespace/__meta_kubernetes_pod_container_name
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_namespace", "__meta_kubernetes_pod_container_name"]
+    #       action = "replace"
+    #       target_label = "job"
+    #       separator = "/"
+    #       replacement = "$1"
+    #     }
+
+    #     // Label creation - "container" field from "__meta_kubernetes_pod_uid" and "__meta_kubernetes_pod_container_name"
+    #     // Concatenate values __meta_kubernetes_pod_uid/__meta_kubernetes_pod_container_name.log
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_pod_uid", "__meta_kubernetes_pod_container_name"]
+    #       action = "replace"
+    #       target_label = "__path__"
+    #       separator = "/"
+    #       replacement = "/var/log/pods/*$1/*.log"
+    #     }
+
+    #     // Label creation -  "container_runtime" field from "__meta_kubernetes_pod_container_id"
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_pod_container_id"]
+    #       action = "replace"
+    #       target_label = "container_runtime"
+    #       regex = "^(\\S+):\\/\\/.+$"
+    #       replacement = "$1"
+    #     }
+
+    #     // Keep logs from specific namespaces
+    #     rule {
+    #       source_labels = ["namespace"]
+    #       action = "keep"
+    #       regex = "aisac|aidata|document-portal|karpenter|ingress-nginx.*"
+    #     }
+    #   }
+
+
+    #   loki.source.kubernetes "pods" {
+    #     targets    = discovery.relabel.pod_logs.output
+    #     forward_to = [loki.process.default.receiver]
+    #   }
+
+    #   loki.process "default" {
+    #     forward_to = [loki.write.loki.receiver]
+
+    #     stage.drop {
+    #       expression = "fargate.*"
+    #     }
+    #   }
+
+    #   loki.write "loki" {
+    #     endpoint {
+    #       url = "https://loki-gw.dip-dev.vnsilicon.cloud/loki/api/v1/push"
+    #       basic_auth {
+    #         username = sys.env("LOKI_USERNAME")
+    #         password = sys.env("LOKI_PASSWORD")
+    #       }
+
+    #       tenant_id = "aisac-dev"
+    #     }
+    #   }
+
+    #   // Metrics relabeling
+    #   discovery.relabel "metrics" {
+    #     targets = discovery.kubernetes.pods.targets
+
+    #     // Relabeling
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_namespace"]
+    #       action = "replace"
+    #       target_label = "namespace"
+    #     }
+
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_pod_name"]
+    #       action = "replace"
+    #       target_label = "pod"
+    #     }
+
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_pod_container_name"]
+    #       action = "replace"
+    #       target_label = "container"
+    #     }
+
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_pod_label_app_kubernetes_io_name"]
+    #       action = "replace"
+    #       target_label = "app"
+    #     }
+
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_namespace", "__meta_kubernetes_pod_container_name"]
+    #       action = "replace"
+    #       target_label = "job"
+    #       separator = "/"
+    #       replacement = "$1"
+    #     }
+
+    #     // Relabel coreDNS app label from namespace kube-system to "app"
+    #     rule {
+    #       source_labels = ["app", "__meta_kubernetes_pod_label_k8s_app"]
+    #       regex         = ";(.+)"
+    #       replacement   = "$1"
+    #       action        = "replace"
+    #       target_label  = "app"
+    #     }
+
+    #     // Keep metrics from specific namespaces
+    #     rule {
+    #       source_labels = ["namespace"]
+    #       action = "keep"
+    #       regex = "ingress-nginx.*|kube-system|aisac"
+    #     }
+    #   }
+
+    #   // Node metrics relabeling
+    #   discovery.relabel "node_metrics" {
+    #     targets = discovery.kubernetes.nodes.targets
+
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_node_name"]
+    #       action = "replace"
+    #       target_label = "node"
+    #     }
+
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_node_label_kubernetes_io_hostname"]
+    #       action = "replace"
+    #       target_label = "hostname"
+    #     }
+    #   }
+
+    #   prometheus.scrape "kubernetes_pods" {	
+    #     targets = discovery.relabel.metrics.output	
+    #     forward_to = [prometheus.remote_write.mimir.receiver]	
+    #     metrics_path = "/metrics"	
+    #     honor_labels = true	
+    #     scrape_interval = "30s"	
+    #     scrape_timeout = "10s"
+    #   }
+
+    #   prometheus.scrape "kubernetes_nodes" {
+    #     targets = discovery.relabel.node_metrics.output
+    #     forward_to = [prometheus.remote_write.mimir.receiver]
+
+    #     job_name = "kubernetes-nodes"
+    #     // scheme = "https"
+    #     metrics_path = "/metrics"
+    #     scrape_interval = "30s"
+    #     scrape_timeout = "10s"
+    #   }
+
+    #   prometheus.operator.servicemonitors "kubernetes_servicemonitors" {
+    #     forward_to = [prometheus.remote_write.mimir.receiver]
+
+    #     scrape {
+    #       default_scrape_interval = "30s"
+    #       default_scrape_timeout = "10s"
+    #     }
+    #   }
+
+    #   prometheus.exporter.unix "kubernetes_node_exporters" {
+    #     include_exporter_metrics = true
+    #   }
+
+    #   prometheus.scrape "kubernetes_node_exporters" {
+    #     targets    = prometheus.exporter.unix.kubernetes_node_exporters.targets
+    #     forward_to = [prometheus.remote_write.mimir.receiver]
+    #   }
+
+    #   discovery.relabel "cadvisor" {
+    #     targets = discovery.kubernetes.nodes.targets
+
+    #     rule {
+    #       replacement   = "/metrics/cadvisor"
+    #       target_label  = "__metrics_path__"
+    #     }
+    #   }
+
+    #   prometheus.scrape "cadvisor" {
+    #     job_name   = "integrations/kubernetes/cadvisor"
+    #     targets    = discovery.relabel.cadvisor.output
+    #     scheme     = "https"
+    #     honor_labels = true
+    #     scrape_interval = "60s"
+    #     bearer_token_file = "/var/run/secrets/kubernetes.io/serviceaccount/token"
+    #     tls_config {
+    #       insecure_skip_verify = true
+    #     }
+
+    #     forward_to = [prometheus.remote_write.mimir.receiver]
+    #   }
+
+    #   prometheus.remote_write "mimir" {
+    #     endpoint {
+    #       url = "https://mimir.dip-dev.vnsilicon.cloud/api/v1/push"
+    #       basic_auth {
+    #         username = sys.env("MIMIR_USERNAME")
+    #         password = sys.env("MIMIR_PASSWORD")
+    #       }
+    #       headers = {
+    #         "X-Scope-OrgID" = "aisac-dev",
+    #       }
+    #     }
+    #   }
+
+    #   discovery.relabel "blackbox_monitor" {
+    #     targets = discovery.kubernetes.services.targets
+        
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_namespace"]
+    #       action = "keep"
+    #       regex = "aisac"
+    #     }
+
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_namespace"]
+    #       action = "replace"
+    #       target_label = "namespace"
+    #     }
+
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_service_name"]
+    #       action = "replace"
+    #       target_label = "name"
+    #     }
+
+    #     rule {
+    #       source_labels = ["__address__"]
+    #       action = "replace"
+    #       target_label = "address"
+    #     }
+
+    #     rule {
+    #       action = "replace"
+    #       source_labels = ["__meta_kubernetes_service_name"]
+    #       target_label = "service"
+    #     }
+
+    #     rule {
+    #       action = "replace"
+    #       target_label = "module"
+    #       replacement = "tcp_connect"
+    #     }
+    #   }
+
+    #   prometheus.exporter.blackbox "blackbox_exporter" {
+    #     config = "{ modules: { http_2xx: { prober: http, timeout: 5s }, tcp_connect: { prober: tcp, timeout: 5s, tcp: { ip_protocol_fallback: false, preferred_ip_protocol: ipv4 } } } }"
+    #     targets = discovery.relabel.blackbox_monitor.output
+    #   }
+
+    #   discovery.relabel "blackbox_relabel" {
+    #     targets = prometheus.exporter.blackbox.blackbox_exporter.targets
+    #     rule {
+    #       action = "replace"
+    #       target_label = "cluster"
+    #       replacement = "aisac"
+    #     }
+
+    #     rule {
+    #       source_labels = ["__param_target"]
+    #       target_label = "instance"
+    #     }
+    #   }
+
+    #   prometheus.scrape "blackbox_exporter" {
+    #     targets = discovery.relabel.blackbox_relabel.output
+    #     forward_to = [prometheus.remote_write.mimir.receiver]
+    #   }
+
+    #   prometheus.scrape "greennode_remote" {
+    #     targets = [
+    #       // Typhoon Model
+    #       {
+    #         "__address__" = "me-a5421dfd-12bc-4788-8774-d3013ed2850f.inference.api.greennode.ai:443",
+    #         "instance"    = "greennode-typhoon",
+    #       },
+    #       // RedHat Model
+    #       {
+    #         "__address__" = "me-2f0f17e2-921f-4a54-8e07-96b78f764962.inference.api.greennode.ai:443",
+    #         "instance"    = "greennode-redhat",
+    #       },
+    #     ]
+        
+    #     scheme          = "https"
+    #     metrics_path    = "/metrics"
+    #     scrape_interval = "30s"
+    #     scrape_timeout  = "10s"
+    #     forward_to      = [prometheus.remote_write.mimir.receiver]
+    #   }
+
+    #   // Tempo Config authentication
+    #   otelcol.exporter.otlp "tempo" {
+    #       client {
+    #           endpoint = sys.env("TEMPO_URL")
+    #           auth = otelcol.auth.basic.tempo.handler
+    #           headers = {
+    #               "X-Scope-OrgID" = sys.env("TENANT"),
+    #           }
+    #           compression = "gzip"
+    #           tls {
+    #               insecure = false
+    #               insecure_skip_verify = true
+    #           }
+    #       }
+    #       retry_on_failure {
+    #           enabled = true
+    #           initial_interval = "1s"
+    #           max_interval = "30s"
+    #           max_elapsed_time = "300s"
+    #       }
+    #   }
+
+
+
+    #   otelcol.auth.basic "tempo" {
+    #       username = sys.env("TEMPO_USERNAME")
+    #       password = sys.env("TEMPO_PASSWORD")
+    #   }
+
+    #   // Enhanced Tempo Config with Advanced Trace Processing
+    #   otelcol.receiver.otlp "default" {
+    #       grpc {
+    #           endpoint = "0.0.0.0:4317"
+    #       }
+    #       http {
+    #           endpoint = "0.0.0.0:4318"
+    #       }
+          
+    #       output {
+    #           traces = [
+    #               otelcol.processor.resourcedetection.default.input,
+    #               otelcol.connector.servicegraph.default.input,
+    #           ]
+    #       }
+    #   }
+
+    #   // Resource detection for better service identification
+    #   otelcol.processor.resourcedetection "default" {
+    #       detectors = ["env", "system"]
+          
+    #       output {
+    #           traces = [
+    #               otelcol.processor.k8sattributes.default.input,
+    #           ]
+    #       }
+    #   }
+
+    #   // Kubernetes attributes processor for service correlation
+    #   otelcol.processor.k8sattributes "default" {
+    #       auth_type = "serviceAccount"
+          
+    #       passthrough = false
+          
+    #       extract {
+    #           metadata = [
+    #               "k8s.pod.name",
+    #               "k8s.pod.uid",
+    #               "k8s.deployment.name",
+    #               "k8s.namespace.name",
+    #               "k8s.node.name",
+    #               "k8s.pod.start_time",
+    #           ]
+              
+    #           label {
+    #               key = "app.kubernetes.io/name"
+    #               tag_name = "service.name"
+    #           }
+
+    #           label {
+    #               key = "app.kubernetes.io/version"
+    #               tag_name = "service.version"
+    #           }
+
+    #           label {
+    #               key = "app.kubernetes.io/component"
+    #               tag_name = "service.component"
+    #           }
+    #           label {
+    #               key = "app.kubernetes.io/part-of"
+    #               tag_name = "service.part-of"
+    #           }
+    #       }
+
+    #       pod_association {
+    #           source {
+    #               from = "connection"
+    #           } 
+    #           source {
+    #               from = "resource_attribute"
+    #               name = "k8s.pod.ip" 
+    #           }
+    #       }
+          
+    #       pod_association {
+    #           source {
+    #               from = "connection"
+    #           }
+    #           source {
+    #               from = "resource_attribute"
+    #               name = "k8s.pod.name"
+    #           }
+    #       }
+
+    #       output {
+    #           traces = [
+    #               otelcol.processor.span.default.input,
+    #           ]
+    #       }
+    #   }
+
+    #   // Span processor for enhanced span attributes
+    #   otelcol.processor.span "default" {
+    #       name {
+    #           from_attributes = ["http.method", "http.route"]
+    #           separator = " "
+    #       }
+
+    #       output {
+    #           traces = [
+    #           otelcol.processor.tail_sampling.default.input,
+    #           ]
+    #       }
+    #   }
+
+    #   // Tail sampling for intelligent trace retention
+    #   otelcol.processor.tail_sampling "default" {
+    #       decision_wait = "10s"
+    #       num_traces = 50000
+    #       expected_new_traces_per_sec = 10
+
+    #       policy {
+    #           name = "errors"
+    #           type = "status_code"
+    #           status_code {
+    #               status_codes = ["ERROR"]
+    #           }
+    #       }
+
+    #       policy {
+    #           name = "slow"
+    #           type = "latency"
+    #           latency {
+    #               threshold_ms = 5000
+    #           }
+    #       }
+
+    #       policy {
+    #           name = "random_sampled"
+    #           type = "probabilistic"
+    #           probabilistic {
+    #               sampling_percentage = 1
+    #           }
+    #       }
+
+    #       policy {
+    #           name = "health_checks"
+    #           type = "string_attribute"
+    #           string_attribute {
+    #           key = "http.route"
+    #           values = ["/health", "/healthz", "/ping"]
+    #           enabled_regex_matching = false
+    #           invert_match = true
+    #           }
+    #       }
+
+    #       output {
+    #           traces = [
+    #               otelcol.processor.batch.default.input,
+    #           ]
+    #       }
+    #   }
+
+    #       // Enhanced service graph connector for cross-service analysis
+    #   otelcol.connector.servicegraph "default" {
+    #       dimensions = [
+    #           "http.method", 
+    #           "http.target", 
+    #           "http.status_code",
+    #           "rpc.method",
+    #           "rpc.service",
+    #           "messaging.system",
+    #           "messaging.operation",
+    #       ]
+          
+    #       store {
+    #           ttl = "10s"
+    #           max_items = 10000
+    #       }
+
+    #       output {
+    #           metrics = [otelcol.exporter.otlp.tempo.input]
+    #       }
+    #   }
+
+    #   otelcol.processor.batch "default" {
+    #       send_batch_size = 1024
+    #       send_batch_max_size = 2048
+    #       timeout = "1s"
+
+    #       output {
+    #           traces = [
+    #               otelcol.exporter.otlp.tempo.input,
+    #               otelcol.connector.servicegraph.default.input,
+    #           ]
+    #       }
+    #   }
+
+
+    #       // Enhanced Kubernetes trace discovery and relabeling
+    #   discovery.relabel "trace_pods" {
+    #       targets = discovery.kubernetes.pods.targets
+
+    #       // Keep only pods with tracing enabled or in specific namespaces
+    #       rule {
+    #           source_labels = ["__meta_kubernetes_namespace"]
+    #           action = "keep"
+    #           regex = "aisac|default|kube-system"
+    #       }
+
+    #       rule {
+    #           source_labels = ["__meta_kubernetes_pod_annotation_opentelemetry_io_inject"]
+    #           action = "keep"
+    #           regex = "true|sidecar|.*"
+    #       }
+
+    #       rule {
+    #           source_labels = ["__meta_kubernetes_namespace"]
+    #           action = "replace"
+    #           target_label = "namespace"
+    #       }
+
+    #       rule {
+    #           source_labels = ["__meta_kubernetes_pod_name"]
+    #           action = "replace"
+    #           target_label = "pod"
+    #       }
+
+    #       rule {
+    #           source_labels = ["__meta_kubernetes_pod_container_name"]
+    #           action = "replace"
+    #           target_label = "container"
+    #       }
+
+    #       rule {
+    #           source_labels = ["__meta_kubernetes_pod_label_app_kubernetes_io_name"]
+    #           action = "replace"
+    #           target_label = "app"
+    #       }
+
+    #       rule {
+    #           source_labels = ["__meta_kubernetes_pod_label_app_kubernetes_io_version"]
+    #           action = "replace"
+    #           target_label = "version"
+    #       }
+
+    #       rule {
+    #           source_labels = ["__meta_kubernetes_pod_label_app_kubernetes_io_component"]
+    #           action = "replace"
+    #           target_label = "component"
+    #       }
+
+    #       rule {
+    #           source_labels = ["__meta_kubernetes_namespace", "__meta_kubernetes_pod_container_name"]
+    #           action = "replace"
+    #           target_label = "job"
+    #           separator = "/"
+    #           replacement = "$1"
+    #       }
+
+    #       // Add service name mapping
+    #       rule {
+    #           source_labels = ["__meta_kubernetes_pod_label_app_kubernetes_io_name"]
+    #           action = "replace"
+    #           target_label = "service_name"
+    #           regex = "(.+)"
+    #           replacement = "aisac-${1}"
+    #       }
+    #   }

@@ -1,0 +1,48 @@
+serviceName: ptp-twilio-be
+
+image:
+  repository: 495456316963.dkr.ecr.ap-southeast-7.amazonaws.com/ptp-prod-twilio-be
+  tag: v1.0.1
+
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+    # nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+    # CORS configuration
+    # nginx.ingress.kubernetes.io/enable-cors: "true"
+    # nginx.ingress.kubernetes.io/cors-allow-origin: "https://propass.doa.go.th, https://e-trace.doa.go.th"
+    # nginx.ingress.kubernetes.io/cors-allow-methods: "GET, PUT, POST, DELETE, PATCH, OPTIONS"
+    # nginx.ingress.kubernetes.io/cors-allow-headers: "Content-Type, Authorization, x-source-channel, x-e-trace-source"
+    # nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
+  rules:
+    - host: propass.doa.go.th
+      paths:
+        - path: /v1/twilio/voice/status-callback
+          pathType: ImplementationSpecific
+
+resources:
+  requests:
+    cpu: 200m
+    memory: 256Mi
+
+configmap:
+  enabled: true
+  data:
+    SERVER_PORT: 8080
+    URL: <URL>
+    JIRA_EMAIL: <JIRA_EMAIL>
+    JIRA_TOKEN: <JIRA_TOKEN>
+    JIRA_URL: <JIRA_URL
+    JIRA_PROJECT: <JIRA_PROJECT>
+    TWILIO_AUTH_TOKEN: <TWILIO_AUTH_TOKEN>
+
+externalSecret:
+  enabled: false
+  secrets:
+    - secretKey: JWT_SECRET
+      remoteRef:
+        key: /ptp-prod/directus/secret

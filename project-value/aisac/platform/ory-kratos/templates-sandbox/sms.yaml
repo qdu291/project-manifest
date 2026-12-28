@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kratos-sms
+data:
+  sms.jsonnet: |
+    function(ctx) {
+      To: ctx.recipient,
+      Body: ctx.body,
+    }

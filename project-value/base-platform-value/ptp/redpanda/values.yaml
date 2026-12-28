@@ -1,0 +1,18 @@
+statefulset:
+  replicas: 1
+  nodeSelector:
+    app: redpanda
+  tolerations:
+    - key: app
+      operator: Equal
+      value: redpanda
+      effect: NoSchedule
+
+console:
+  nodeSelector:
+    app: redpanda
+  tolerations:
+    - key: app
+      operator: Equal
+      value: redpanda
+      effect: NoSchedule

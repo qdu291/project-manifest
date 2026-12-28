@@ -1,0 +1,15 @@
+serviceName: ptp-core-publisher
+vaultEnvFromPaths:
+  - ptp/data/service/core-publisher
+  - ptp/data/base/postgres/master
+  - ptp/data/base/common
+image:
+  repository: 235494779130.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-staging-core-publisher
+  tag: v0.0.8-hf-arm
+configmap:
+  enabled: false
+externalSecret:
+  enabled: false
+
+nodeSelector:
+  kubernetes.io/arch: "arm64"

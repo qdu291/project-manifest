@@ -1,0 +1,100 @@
+
+deployment:
+  replicaCount: 1
+  podAnnotations:
+    vault.security.banzaicloud.io/vault-env-from-path: "ptp/data/platform/redpanda_connect"
+  podLabels: {}
+  annotations: {}
+  terminationGracePeriodSeconds: 60
+  rolloutConfigMap: true
+  readinessProbe:
+    failureThreshold: 1
+    periodSeconds: 5
+    successThreshold: 1
+    timeoutSeconds: 2
+    httpGet:
+      path: /ready
+      port: http
+  livenessProbe:
+    failureThreshold: 3
+    periodSeconds: 5
+    successThreshold: 1
+    timeoutSeconds: 2
+    httpGet:
+      path: /ping
+      port: http
+  restartPolicy: Always
+
+commonLabels: {}
+
+image:
+  repository: "docker.redpanda.com/redpandadata/connect"
+  pullPolicy: IfNotPresent
+  tag: "4.42.0"
+
+imagePullSecrets: []
+
+nameOverride: ""
+fullnameOverride: ""
+
+podSecurityContext: {}
+securityContext: {}
+
+service:
+  name: http
+  type: ClusterIP
+  port: 80
+  targetPort: http
+  protocol: TCP
+
+  extraPorts:
+
+  annotations: {}
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts: []
+  tls: []
+
+resources: {}
+
+autoscaling:
+  enabled: false
+
+nodeSelector:
+  Component: "AIDATA"  
+  Team: "DE"
+
+tolerations:
+  - key: "app"
+    operator: "Equal"
+    value: "aidata-de"
+    effect: "NoSchedule"
+
+affinity: {}
+
+connectResources:
+  enabled: false
+  resourcesConfigMap: ""
+
+streams:
+  enabled: true
+  streamsConfigMap: "redpanda-connect-streams"
+  api:
+    enable: true
+
+http:
+  enabled: true
+  address: "0.0.0.0:4195"
+  root_path: "/redpanda-connect"
+  debug_endpoints: false
+  cors:
+    enabled: false
+
+env:
+  - name: AWS_REGION
+    value: ap-southeast-1
+  - name: NATS_URL
+    value: nats://${vault:ptp/data/platform/nats#username}:${vault:ptp/data/platform/nats#password}@nats.nats.svc.cluster.local:4222

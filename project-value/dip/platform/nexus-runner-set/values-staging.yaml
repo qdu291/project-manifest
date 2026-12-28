@@ -1,0 +1,83 @@
+githubConfigUrl: https://github.com/Vietnam-Silicon
+githubConfigSecret: nexus-runner-set-secret
+runnerScaleSetName: nexus-runner-set-staging
+maxRunners: 10
+minRunners: 0
+controllerServiceAccount:
+  namespace: arc-systems
+  name: actions-runner-controller-gha-rs-controller
+template:
+  spec:
+    nodeSelector:
+      workload: nexus-actions-runner
+    tolerations:
+      - key: workload
+        operator: Equal
+        value: nexus-actions-runner
+        effect: NoSchedule
+    # containers:
+    #   - name: runner
+    #     image: 574205321059.dkr.ecr.ap-southeast-1.amazonaws.com/actions-runner:latest
+    #     command: ["/home/runner/run.sh"]
+    # resources:
+    #   requests:
+    #     cpu: 200m
+    #     memory: 512Mi
+    #   limits:
+    #     cpu: 2000m
+    #     memory: 2048Mi
+    initContainers:
+    - name: init-dind-externals
+      image: 292896548013.dkr.ecr.ap-southeast-1.amazonaws.com/actions-runner:latest
+      command: ["cp", "-r", "/home/runner/externals/.", "/home/runner/tmpDir/"]
+      volumeMounts:
+        - name: dind-externals
+          mountPath: /home/runner/tmpDir
+    - name: dind
+      image: 292896548013.dkr.ecr.ap-southeast-1.amazonaws.com/actions-runner:docker-dind
+      args:
+        - dockerd
+        - --host=unix:///var/run/docker.sock
+        - --group=$(DOCKER_GROUP_GID)
+      env:
+        - name: DOCKER_GROUP_GID
+          value: "123"
+      securityContext:
+        privileged: true
+      restartPolicy: Always
+      startupProbe:
+        exec:
+          command:
+            - docker
+            - info
+        initialDelaySeconds: 0
+        failureThreshold: 24
+        periodSeconds: 5
+      volumeMounts:
+        - name: work
+          mountPath: /home/runner/_work
+        - name: dind-sock
+          mountPath: /var/run
+        - name: dind-externals
+          mountPath: /home/runner/externals
+    containers:
+    - name: runner
+      image: 292896548013.dkr.ecr.ap-southeast-1.amazonaws.com/actions-runner:latest
+      command: ["/home/runner/run.sh"]
+      env:
+        - name: DOCKER_HOST
+          value: unix:///var/run/docker.sock
+        - name: RUNNER_WAIT_FOR_DOCKER_IN_SECONDS
+          value: "120"
+      volumeMounts:
+        - name: work
+          mountPath: /home/runner/_work
+        - name: dind-sock
+          mountPath: /var/run
+    volumes:
+    - name: work
+      emptyDir: {}
+    - name: dind-sock
+      emptyDir: {}
+    - name: dind-externals
+      emptyDir: {}

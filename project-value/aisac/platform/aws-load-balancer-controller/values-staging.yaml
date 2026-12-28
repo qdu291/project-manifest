@@ -1,0 +1,8 @@
+clusterName: aisac-staging
+serviceAccount:
+  create: true
+  name: aws-load-balancer-controller
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::873579225208:role/aisac-staging-aws-lb-controller-role
+region: ap-southeast-1
+vpcId: vpc-0becae2e31953f3b8

@@ -1,0 +1,76 @@
+serviceName: ptp-s3-proxy
+vaultEnvFromPaths:
+  - ptp/data/service/s3-proxy
+  - ptp/data/common/service/s3-proxy
+image:
+  repository: 061051247257.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-dev-s3-proxy
+  tag: 5cc66d8
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: 51m
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    # CORS configuration
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "https://dt-dev.vnsilicon.cloud, http://localhost:3000, http://localhost:8080"
+    nginx.ingress.kubernetes.io/cors-allow-methods: "GET, PUT, POST, DELETE, PATCH, OPTIONS"
+    nginx.ingress.kubernetes.io/cors-allow-headers: "Content-Type, Authorization, x-source-channel, x-e-trace-source, x-app-language"
+    nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
+  rules:
+    - host: dt-dev.vnsilicon.cloud
+      paths:
+        - path: /api/s3-proxy(/|$)(.*)
+          pathType: ImplementationSpecific
+extraIngress:
+  - name: ptp-s3-proxy-private
+    ingressClassName: nginx-private
+    rules:
+      - host: s3-proxy.i.ptp-dev.io
+        paths:
+          - path: /
+            pathType: Prefix
+configmap:
+  enabled: true
+  data:
+    JWT_SECRET: vault:ptp/data/service/directus#SECRET
+    DIRECTUS_TOKEN: vault:ptp/data/service/controller-be#DIRECTUS_TOKEN
+externalSecret:
+  enabled: false
+cronjobServiceAccount: s3-proxy-cronjob
+serviceAccount:
+  create: true
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::061051247257:role/ptp-dev-ap-southeast-1-s3-proxy-cronjob-role
+  name: s3-proxy-cronjob
+cronjobs:
+  - name: ptp-s3-proxy-cronjob
+    enabled: true
+    image: 061051247257.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-dev-s3-proxy-cronjob:latest
+    schedule: 0 17 28 * *
+    imagePullPolicy: Always
+    envFrom:
+      # - secretRef:
+      #     name: ptp-s3-proxy
+      - configMapRef:
+          name: ptp-s3-proxy
+    # env:
+    #   - name: S3_BUCKET
+    #     value: ptp-dev-bucket
+    #   - name: CSV_S3_BUCKET
+    #     value: ptp-dev-deleted-list-bucket
+    #   - name: DAYS_UNUSED
+    #     value: "90"
+    #   - name: DAYS_RECYCLE
+    #     value: "30"
+resources:
+  requests:
+    cpu: 10m
+    memory: 128Mi
+  limits:
+    cpu: 100m
+nodeSelector:
+  kubernetes.io/arch: "arm64"

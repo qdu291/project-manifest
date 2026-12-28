@@ -1,0 +1,38 @@
+config:
+  monitor:
+    enabled: true
+  jetstream:
+    fileStore:
+      pvc:
+        size: 10Gi
+
+podDisruptionBudget:
+  enabled: false
+
+container:
+  env:
+    NATS_USERNAME:
+      valueFrom:
+        configMapKeyRef:
+          name: nats-creds
+          key: username
+    NATS_PASSWORD:
+      valueFrom:
+        configMapKeyRef:
+          name: nats-creds
+          key: password
+
+podTemplate:
+  merge:
+    spec:
+      nodeSelector:
+        kubernetes.io/arch: "arm64"
+
+  # websocket:
+  #   ingress:
+  #     enabled: false
+  #     hosts:
+  #       - nats.ptp-dev.vnsilicon.site
+  #     path: /
+  #     pathType: Exact
+  #     className: nginx

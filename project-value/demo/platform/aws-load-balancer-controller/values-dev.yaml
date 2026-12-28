@@ -1,0 +1,8 @@
+clusterName: demo
+serviceAccount:
+  create: true
+  name: aws-load-balancer-controller
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::817557336329:role/demo-aws-lb-controller-role
+region: ap-southeast-1
+vpcId: vpc-0f77a47e881a21d3d

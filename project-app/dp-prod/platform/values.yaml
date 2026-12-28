@@ -1,0 +1,12 @@
+spec:
+  project: dp-prod
+  destination:
+    server: https://A2AB18430B2A0AB4BBC74C6EF85F57CE.gr7.ap-southeast-7.eks.amazonaws.com
+    project: dp-prod
+    folder: platform
+  source:
+    repoURL: git@github.com:Vietnam-Silicon/project-manifest.git
+    targetRevision: master
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

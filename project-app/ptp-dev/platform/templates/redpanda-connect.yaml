@@ -1,0 +1,30 @@
+{{/* apiVersion: argoproj.io/v1alpha1 */}}
+{{/* kind: Application */}}
+{{/* metadata: */}}
+{{/*   name: {{ .Values.spec.project }}-redpanda-connect */}}
+{{/*   namespace: argocd */}}
+{{/* spec: */}}
+{{/*   destination: */}}
+{{/*     namespace: redpanda */}}
+{{/*     server: {{ .Values.spec.destination.server }} */}}
+{{/*   project: {{ .Values.spec.project }} */}}
+{{/*   sources: */}}
+{{/*     - repoURL: https://charts.redpanda.com */}}
+{{/*       chart: connect */}}
+{{/*       targetRevision: 3.0.3 */}}
+{{/*       helm: */}}
+{{/*         releaseName: redpanda-connect */}}
+{{/*         valueFiles: */}}
+{{/*           - $values/project-value/base-platform-value/ptp/redpanda-connect/values.yaml */}}
+{{/*           - $values/project-value/ptp/{{ .Values.spec.destination.folder }}/redpanda-connect/values-dev.yaml */}}
+{{/*     - repoURL: {{ .Values.spec.source.repoURL }} */}}
+{{/*       targetRevision: {{ .Values.spec.source.targetRevision }} */}}
+{{/*       ref: values */}}
+{{/*     - repoURL: {{ .Values.spec.source.repoURL }} */}}
+{{/*       targetRevision: {{ .Values.spec.source.targetRevision }} */}}
+{{/*       path: project-value/base-platform-value/ptp/redpanda-connect/pipelines */}}
+{{/*   syncPolicy: */}}
+{{/*     managedNamespaceMetadata: */}}
+{{/*       labels: */}}
+{{/*         sidecar-injector: enabled */}}
+{{/*     {{- toYaml .Values.spec.syncPolicy | nindent 4 }} */}}

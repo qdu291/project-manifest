@@ -1,0 +1,167 @@
+// Dedicated pipeline to parse ingress-nginx controller access logs and emit JSON payloads.
+
+discovery.relabel "ingress_nginx_logs" {
+    targets = discovery.kubernetes.pods.targets
+
+    rule {
+        source_labels = ["__meta_kubernetes_namespace"]
+        action = "replace"
+        target_label = "namespace"
+    }
+
+    rule {
+        source_labels = ["__meta_kubernetes_pod_name"]
+        action = "replace"
+        target_label = "pod"
+    }
+
+    rule {
+        source_labels = ["__meta_kubernetes_pod_container_name"]
+        action = "replace"
+        target_label = "container"
+    }
+
+    rule {
+        source_labels = ["__meta_kubernetes_pod_label_app_kubernetes_io_name"]
+        action = "replace"
+        target_label = "app"
+    }
+
+    rule {
+        source_labels = ["__meta_kubernetes_namespace", "__meta_kubernetes_pod_container_name"]
+        action = "replace"
+        target_label = "job"
+        separator = "/"
+        replacement = "$1"
+    }
+
+    rule {
+        source_labels = ["__meta_kubernetes_pod_uid", "__meta_kubernetes_pod_container_name"]
+        action = "replace"
+        target_label = "__path__"
+        separator = "/"
+        replacement = "/var/log/pods/*$1/*.log"
+    }
+
+    rule {
+        source_labels = ["namespace"]
+        action = "keep"
+        regex = "ingress-nginx(.*)"
+    }
+
+    rule {
+        source_labels = ["container"]
+        action = "keep"
+        regex = "controller"
+    }
+}
+
+
+loki.source.kubernetes "ingress_nginx" {
+    targets    = discovery.relabel.ingress_nginx_logs.output
+    forward_to = [loki.process.ingress_nginx_json.receiver]
+}
+
+
+loki.process "ingress_nginx_json" {
+    forward_to = [loki.write.loki.receiver]
+
+    // Extract the actual log line from Kubernetes container JSON format
+    stage.json {
+        expressions = {
+            log = "log",
+            stream = "stream",
+        }
+    }
+
+    // Parse the main nginx access log format
+    stage.regex {
+        source = "log"
+        expression = "^(?P<remote_addr>[^ ]+) - (?P<remote_user>[^ ]+) \\[(?P<time_local>[^\\]]+)\\] \"(?P<request>[^\"]*)\" (?P<status>[^ ]+) (?P<body_bytes_sent>[^ ]+) \"(?P<http_referer>[^\"]*)\" \"(?P<http_user_agent>[^\"]*)\" (?P<request_length>[^ ]+) (?P<request_time>[^ ]+) \\[(?P<proxy_upstream_name>[^\\]]*)\\] \\[(?P<proxy_alternative_upstream_name>[^\\]]*)\\] (?P<upstream_addr>[^ ]*) (?P<upstream_response_length>[^ ]*) (?P<upstream_response_time>[^ ]*) (?P<upstream_status>[^ ]*) (?P<request_id>[^ ]*) (?P<rest>.*)$"
+        drop_on_failure = false
+    }
+
+    // Parse the request string into method, uri, and protocol
+    stage.regex {
+        source = "request"
+        expression = "^(?P<request_method>[A-Z]+) (?P<request_uri>[^ ]+) (?P<protocol>[^ ]+)$"
+        drop_on_failure = false
+    }
+
+    // Parse the rest of the log line for additional fields
+    stage.regex {
+        source = "rest"
+        expression = "\"(?P<host>[^\"]*)\" sn=\"(?P<server_name>[^\"]*)\" rt=(?P<log_request_time>[^ ]*) ua=\"(?P<upstream_addr_alt>[^\"]*)\" us=\"(?P<upstream_status_alt>[^\"]*)\" ut=\"(?P<upstream_response_time_alt>[^\"]*)\" ul=\"(?P<upstream_response_length_alt>[^\"]*)\" cs=(?P<cache_status>[^ ]*)"
+        drop_on_failure = false
+    }
+
+    // Parse timestamp from nginx log
+    stage.timestamp {
+        source = "time_local"
+        format = "02/Jan/2006:15:04:05 -0700"
+    }
+
+    // Add labels for easier filtering in Loki
+    stage.labels {
+        values = {
+            status = "",
+            nginx_ingress = "",
+            ingress_host = "",
+        }
+    }
+
+    stage.label_keep {
+        values = ["namespace", "pod", "container", "app", "job", "status", "nginx_ingress", "ingress_host"]
+    }
+
+    // Only set labels if fields were successfully parsed
+    stage.labels {
+        values = {
+            status = "{{ if .status }}{{ .status }}{{ end }}",
+            nginx_ingress = "{{ if .proxy_upstream_name }}{{ .proxy_upstream_name }}{{ end }}",
+            ingress_host = "{{ if .host }}{{ .host }}{{ end }}",
+        }
+    }
+
+    // Create JSON output with all parsed fields
+    stage.template {
+        source = "nginx_json"
+        template = <<-EOT
+        {{- if .request_method -}}
+        {{- $data := dict 
+          "remote_addr" .remote_addr
+          "remote_user" .remote_user
+          "time_local" .time_local
+          "request_method" .request_method
+          "request_uri" .request_uri
+          "protocol" .protocol
+          "status" .status
+          "body_bytes_sent" .body_bytes_sent
+          "http_referer" .http_referer
+          "http_user_agent" .http_user_agent
+          "request_length" .request_length
+          "request_time" .request_time
+          "proxy_upstream_name" .proxy_upstream_name
+          "proxy_alternative_upstream_name" .proxy_alternative_upstream_name
+          "upstream_addr" .upstream_addr
+          "upstream_response_length" .upstream_response_length
+          "upstream_response_time" .upstream_response_time
+          "upstream_status" .upstream_status
+          "request_id" .request_id
+          "host" .host
+          "server_name" .server_name
+          "cache_status" .cache_status
+        -}}
+        {{- $data | toJson -}}
+        {{- else -}}
+        {{- dict "message" .log "parsed" false | toJson -}}
+        {{- end -}}
+        EOT
+    }
+
+    // Output the JSON formatted log
+    stage.output {
+        source = "nginx_json"
+    }
+}
+

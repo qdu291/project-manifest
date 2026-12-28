@@ -1,0 +1,45 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-featureflag
+  namespace: argocd
+spec:
+  destination:
+    namespace: ptp
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  sources:
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      path: charts/featureflag
+      helm:
+        releaseName: featureflag-be
+        valueFiles:
+        #   - $values/project-value/base-platform-value/ptp/featureflag/values.yaml
+          - $values/project-value/ptp/{{ .Values.spec.destination.folder }}/featureflag/templates-dev/values-be.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      path: charts/featureflag
+      helm:
+        releaseName: featureflag-fe
+        valueFiles:
+        #   - $values/project-value/base-platform-value/ptp/featureflag/values.yaml
+          - $values/project-value/ptp/{{ .Values.spec.destination.folder }}/featureflag/templates-dev/values-fe.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      path: charts/featureflag
+      helm:
+        releaseName: featureflag-mobile
+        valueFiles:
+        #   - $values/project-value/base-platform-value/ptp/featureflag/values.yaml
+          - $values/project-value/ptp/{{ .Values.spec.destination.folder }}/featureflag/templates-dev/values-mobile.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      ref: values
+    # - repoURL: {{ .Values.spec.source.repoURL }}
+    #   targetRevision: {{ .Values.spec.source.targetRevision }}
+    #   path: project-value/ptp/{{ .Values.spec.destination.folder }}/featureflag/templates-dev
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

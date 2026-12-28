@@ -1,0 +1,410 @@
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::312983086047:role/md-dev-grafana-alloy-role
+
+alloy:
+  configMap:
+    create: false
+    name: alloy
+    key: ' '
+    # content: |
+    #   logging {
+    #     level  = "info"
+    #     format = "logfmt"
+    #   }
+
+    #   discovery.kubernetes "pods" {
+    #     role = "pod"
+    #   }
+
+    #   discovery.kubernetes "nodes" {
+    #     role = "node"
+    #   }
+
+    #   discovery.kubernetes "services" {
+    #     role = "service"
+    #   }
+
+    #   discovery.kubernetes "endpointslices" {
+    #     role = "endpointslice"
+    #   }
+
+    #   discovery.kubernetes "ingresses" {
+    #     role = "ingress"
+    #   }
+
+    #   // Pod relabeling
+    #   discovery.relabel "pod_logs" {
+    #     targets = discovery.kubernetes.pods.targets
+
+    #     // Label creation - "namespace" field from "__meta_kubernetes_namespace"
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_namespace"]
+    #       action = "replace"
+    #       target_label = "namespace"
+    #     }
+
+    #     // Label creation - "pod" field from "__meta_kubernetes_pod_name"
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_pod_name"]
+    #       action = "replace"
+    #       target_label = "pod"
+    #     }
+
+    #     // Label creation - "container" field from "__meta_kubernetes_pod_container_name"
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_pod_container_name"]
+    #       action = "replace"
+    #       target_label = "container"
+    #     }
+
+    #     // Label creation -  "app" field from "__meta_kubernetes_pod_label_app_kubernetes_io_name"
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_pod_label_app_kubernetes_io_name"]
+    #       action = "replace"
+    #       target_label = "app"
+    #     }
+
+    #     // Label creation -  "job" field from "__meta_kubernetes_namespace" and "__meta_kubernetes_pod_container_name"
+    #     // Concatenate values __meta_kubernetes_namespace/__meta_kubernetes_pod_container_name
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_namespace", "__meta_kubernetes_pod_container_name"]
+    #       action = "replace"
+    #       target_label = "job"
+    #       separator = "/"
+    #       replacement = "$1"
+    #     }
+
+    #     // Label creation - "container" field from "__meta_kubernetes_pod_uid" and "__meta_kubernetes_pod_container_name"
+    #     // Concatenate values __meta_kubernetes_pod_uid/__meta_kubernetes_pod_container_name.log
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_pod_uid", "__meta_kubernetes_pod_container_name"]
+    #       action = "replace"
+    #       target_label = "__path__"
+    #       separator = "/"
+    #       replacement = "/var/log/pods/*$1/*.log"
+    #     }
+
+    #     // Label creation -  "container_runtime" field from "__meta_kubernetes_pod_container_id"
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_pod_container_id"]
+    #       action = "replace"
+    #       target_label = "container_runtime"
+    #       regex = "^(\\S+):\\/\\/.+$"
+    #       replacement = "$1"
+    #     }
+
+    #     // Keep logs from specific namespaces
+    #     rule {
+    #       source_labels = ["namespace"]
+    #       action = "keep"
+    #       regex = "md|ingress-nginx.*|aidata"
+    #     }
+    #   }
+
+    #   loki.source.kubernetes "pods" {
+    #     targets    = discovery.relabel.pod_logs.output
+    #     forward_to = [loki.process.default.receiver]
+    #   }
+
+    #   loki.process "default" {
+    #     forward_to = [loki.write.loki.receiver]
+
+    #     stage.drop {
+    #       expression = "fargate.*"
+    #     }
+    #   }
+
+    #   loki.write "loki" {
+    #     endpoint {
+    #       url = "https://loki-gw.dip-dev.vnsilicon.cloud/loki/api/v1/push"
+    #       basic_auth {
+    #         username = sys.env("LOKI_USERNAME")
+    #         password = sys.env("LOKI_PASSWORD")
+    #       }
+
+    #       tenant_id = "md-dev"
+    #     }
+    #   }
+
+    #   // Metrics relabeling
+    #   discovery.relabel "metrics" {
+    #     targets = discovery.kubernetes.pods.targets
+
+    #     // Relabeling
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_namespace"]
+    #       action = "replace"
+    #       target_label = "namespace"
+    #     }
+
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_pod_name"]
+    #       action = "replace"
+    #       target_label = "pod"
+    #     }
+
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_pod_container_name"]
+    #       action = "replace"
+    #       target_label = "container"
+    #     }
+
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_pod_label_app_kubernetes_io_name"]
+    #       action = "replace"
+    #       target_label = "app"
+    #     }
+
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_namespace", "__meta_kubernetes_pod_container_name"]
+    #       action = "replace"
+    #       target_label = "job"
+    #       separator = "/"
+    #       replacement = "$1"
+    #     }
+
+    #     rule {
+    #       source_labels = ["app", "__meta_kubernetes_pod_label_k8s_app"]
+    #       regex         = ";(.+)"
+    #       replacement   = "$1"
+    #       action        = "replace"
+    #       target_label  = "app"
+    #     }
+
+    #     // Keep metrics from specific namespaces and apps
+    #     rule {
+    #       source_labels = ["namespace"]
+    #       action = "keep"
+    #       regex = "md|aidata|ingress-nginx.*"
+    #     }
+
+    #     rule {
+    #       source_labels = ["app"]
+    #       action = "keep"
+    #       regex = "md.*|oathkeeper.*|ingress-nginx.*"
+    #     }
+
+    #     // Drop metrics from specific apps
+    #     rule {
+    #       source_labels = ["app"]
+    #       action = "drop"
+    #       regex = "md-forecast-engine"
+    #     }
+
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_pod_container_port_number"]
+    #       action = "keep"
+    #       regex = "4480|8080|9000|8002|10254"
+    #     }
+    #   }
+
+    #   // Node metrics relabeling
+    #   discovery.relabel "node_metrics" {
+    #     targets = discovery.kubernetes.nodes.targets
+
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_node_name"]
+    #       action = "replace"
+    #       target_label = "node"
+    #     }
+
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_node_label_kubernetes_io_hostname"]
+    #       action = "replace"
+    #       target_label = "hostname"
+    #     }
+    #   }
+
+    #   // Forecast Engine metrics relabeling
+    #   discovery.relabel "forecast_engine_metrics" {
+    #     targets = discovery.kubernetes.pods.targets
+
+    #     // Relabeling
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_namespace"]
+    #       action = "replace"
+    #       target_label = "namespace"
+    #     }
+
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_pod_name"]
+    #       action = "replace"
+    #       target_label = "pod"
+    #     }
+
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_pod_container_name"]
+    #       action = "replace"
+    #       target_label = "container"
+    #     }
+
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_pod_label_app_kubernetes_io_name"]
+    #       action = "replace"
+    #       target_label = "app"
+    #     }
+
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_namespace", "__meta_kubernetes_pod_container_name"]
+    #       action = "replace"
+    #       target_label = "job"
+    #       separator = "/"
+    #       replacement = "$1"
+    #     }
+
+    #     // Keep metrics for Forecast Engine only with specific port
+    #     rule {
+    #       source_labels = ["app", "namespace", "__meta_kubernetes_pod_container_port_number"]
+    #       action = "keep"
+    #       regex = "md-forecast-engine;aidata;8002"
+    #     }
+    #   }
+
+    #   prometheus.scrape "forecast_engine" {
+    #     targets = discovery.relabel.forecast_engine_metrics.output
+    #     forward_to = [prometheus.remote_write.mimir.receiver]
+
+    #     job_name = "md-forecast-engine"
+    #     metrics_path = "/metrics"
+    #     scheme = "http"
+    #     honor_labels = true
+    #     scrape_interval = "30s"
+    #     scrape_timeout = "10s"
+    #   }
+
+    #   prometheus.scrape "kubernetes_pods" {
+    #     targets = discovery.relabel.metrics.output
+    #     forward_to = [prometheus.remote_write.mimir.receiver]
+
+    #     job_name = "md-services"
+    #     metrics_path = "/metrics"
+    #     scheme = "http"
+    #     honor_labels = true
+    #     scrape_interval = "30s"
+    #     scrape_timeout = "10s"
+    #   }
+
+    #   prometheus.scrape "kubernetes_nodes" {
+    #     targets = discovery.relabel.node_metrics.output
+    #     forward_to = [prometheus.remote_write.mimir.receiver]
+
+    #     job_name = "kubernetes-nodes"
+    #     metrics_path = "/metrics"
+
+    #     scrape_interval = "30s"
+    #     scrape_timeout = "10s"
+    #   }
+
+    #   prometheus.operator.servicemonitors "kubernetes_servicemonitors" {
+    #     forward_to = [prometheus.remote_write.mimir.receiver]
+
+    #     scrape {
+    #       default_scrape_interval = "30s"
+    #       default_scrape_timeout = "10s"
+    #     }
+    #   }
+
+    #   prometheus.exporter.unix "kubernetes_node_exporters" {
+    #     include_exporter_metrics = true
+    #   }
+
+    #   prometheus.scrape "kubernetes_node_exporters" {
+    #     targets    = prometheus.exporter.unix.kubernetes_node_exporters.targets
+    #     forward_to = [prometheus.remote_write.mimir.receiver]
+    #   }
+
+    #   discovery.relabel "cadvisor" {
+    #     targets = discovery.kubernetes.nodes.targets
+
+    #     rule {
+    #       replacement   = "/metrics/cadvisor"
+    #       target_label  = "__metrics_path__"
+    #     }
+    #   }
+
+    #   prometheus.scrape "cadvisor" {
+    #     job_name   = "integrations/kubernetes/cadvisor"
+    #     targets    = discovery.relabel.cadvisor.output
+    #     scheme     = "https"
+    #     honor_labels = true
+    #     scrape_interval = "60s"
+    #     bearer_token_file = "/var/run/secrets/kubernetes.io/serviceaccount/token"
+    #     tls_config {
+    #       insecure_skip_verify = true
+    #     }
+
+    #     forward_to = [prometheus.remote_write.mimir.receiver]
+    #   }
+
+    #   discovery.relabel "blackbox_monitor" {
+    #     targets = discovery.kubernetes.services.targets
+        
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_namespace"]
+    #       action = "keep"
+    #       regex = "md|aidata"
+    #     }
+
+    #     rule {
+    #       source_labels = ["__meta_kubernetes_service_name"]
+    #       action = "replace"
+    #       target_label = "name"
+    #     }
+
+    #     rule {
+    #       source_labels = ["__address__"]
+    #       action = "replace"
+    #       target_label = "address"
+    #     }
+
+    #     rule {
+    #       action = "replace"
+    #       source_labels = ["__meta_kubernetes_service_name"]
+    #       target_label = "service"
+    #     }
+
+    #     rule {
+    #       action = "replace"
+    #       target_label = "module"
+    #       replacement = "tcp_connect"
+    #     }
+    #   }
+
+    #   prometheus.exporter.blackbox "blackbox_exporter" {
+    #     config = "{ modules: { http_2xx: { prober: http, timeout: 5s }, tcp_connect: { prober: tcp, timeout: 5s, tcp: { ip_protocol_fallback: false, preferred_ip_protocol: ipv4 } } } }"
+    #     targets = discovery.relabel.blackbox_monitor.output
+    #   }
+
+    #   discovery.relabel "blackbox_relabel" {
+    #     targets = prometheus.exporter.blackbox.blackbox_exporter.targets
+    #     rule {
+    #       action = "replace"
+    #       target_label = "cluster"
+    #       replacement = "md"
+    #     }
+
+    #     rule {
+    #       source_labels = ["__param_target"]
+    #       target_label = "instance"
+    #     }
+    #   }
+
+    #   prometheus.scrape "blackbox_exporter" {
+    #     targets = discovery.relabel.blackbox_relabel.output
+    #     forward_to = [prometheus.remote_write.mimir.receiver]
+
+    #   }
+
+    #   prometheus.remote_write "mimir" {
+    #     endpoint {
+    #       url = "https://mimir.dip-dev.vnsilicon.cloud/api/v1/push"
+    #       basic_auth {
+    #         username = sys.env("MIMIR_USERNAME")
+    #         password = sys.env("MIMIR_PASSWORD")
+    #       }
+    #       headers = {
+    #         "X-Scope-OrgID" = "md-dev",
+    #       }
+    #     }
+    #   }

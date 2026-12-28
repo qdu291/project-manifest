@@ -1,0 +1,176 @@
+server:
+  workers: 1
+  node:
+    # server.node.environment -- Supports templating with `tpl`.
+    environment: production
+    dataDir: /data/trino
+    pluginDir: /usr/lib/trino/plugin
+  log:
+    trino:
+      level: DEBUG
+additionalCatalogs:
+  glue_staging: |
+    connector.name=iceberg
+    iceberg.catalog.type=glue
+    iceberg.file-format=PARQUET
+    fs.native-s3.enabled=true
+    hive.metastore.glue.region=ap-southeast-1
+    hive.metastore.glue.catalogid=127669645465
+    hive.metastore.glue.iam-role=arn:aws:iam::127669645465:role/md-staging-aidata-dph-trino-role
+    hive.metastore.glue.use-web-identity-token-credentials-provider=true
+    s3.iam-role=arn:aws:iam::127669645465:role/md-staging-aidata-dph-trino-role
+  glue_dp: |
+    connector.name=iceberg
+    iceberg.catalog.type=glue
+    iceberg.file-format=PARQUET
+    fs.native-s3.enabled=true
+    hive.metastore.glue.region=ap-southeast-7
+    hive.metastore.glue.catalogid=797051843292
+    hive.metastore.glue.iam-role=arn:aws:iam::797051843292:role/dp-prod-trino-role
+    hive.metastore.glue.use-web-identity-token-credentials-provider=true
+    s3.iam-role=arn:aws:iam::797051843292:role/dp-prod-trino-role
+    s3.region=ap-southeast-7
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::312983086047:role/md-dev-aidata-dph-trino-role
+
+ingress:
+  className: nginx-private
+  hosts:
+    - host: trino.md-dev.vnsilicon.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+          backend:
+            service:
+              name: trino
+              port:
+                number: 8080
+
+accessControl:
+  type: configmap
+  refreshPeriod: 60s
+  configFile: "rules.json"
+  rules:
+    rules.json: |-
+      {
+        "catalogs": [
+          {
+            "user": "admin",
+            "catalog": "system",
+            "allow": "all"
+          },
+          {
+            "user": "admin",
+            "catalog": ".*",
+            "allow": "all"
+          },
+          {
+            "user": "de",
+            "catalog": "iceberg|glue_staging|glue_dp",
+            "allow": "all"
+          },
+          {
+            "user": "md-ai-service",
+            "catalog": "iceberg|glue_staging|glue_dp",
+            "allow": "read-only"
+          },
+          {
+            "user": "da",
+            "catalog": "iceberg|glue_staging|glue_dp",
+            "allow": "read-only"
+          },
+          {
+            "user": "be",
+            "catalog": "iceberg|glue_staging|glue_dp",
+            "allow": "read-only"
+          },
+          {
+            "user": "da_personal",
+            "catalog": ".*",
+            "allow": "read-only"
+          },
+          {
+            "catalog": "system",
+            "allow": "read-only"
+          }
+        ],
+        "schemas": [
+          {
+            "user": "admin",
+            "schema": ".*",
+            "owner": true
+          },
+          {
+            "user": "de",
+            "schema": ".*",
+            "owner": false
+          },
+          {
+            "user": "da",
+            "schema": ".*",
+            "owner": false
+          },
+          {
+            "user": "md-ai-service",
+            "schema": ".*",
+            "owner": false
+          },
+          {
+            "user": "be",
+            "schema": ".*",
+            "owner": false
+          },
+          {
+            "user": "da_personal",
+            "schema": ".*",
+            "owner": false
+          }
+        ],
+        "tables": [
+          {
+            "user": "admin",
+            "table": ".*",
+            "privileges": ["SELECT", "INSERT", "UPDATE", "DELETE", "OWNERSHIP"]
+          },
+          {
+            "user": "md-ai-service",
+            "table": ".*",
+            "privileges": ["SELECT"]
+          },
+          {
+            "user": "da",
+            "catalog": "iceberg",
+            "schema": "agriculture",
+            "table": ".*",
+            "privileges": []
+          },
+          {
+            "user": "da",
+            "table": ".*",
+            "privileges": ["SELECT"]
+          },
+          {
+            "user": "be",
+            "table": ".*",
+            "privileges": ["SELECT"]
+          },
+          {
+            "user": "de",
+            "table": ".*",
+            "privileges": ["SELECT", "INSERT", "UPDATE"]
+          },
+          {
+            "user": "da_personal",
+            "catalog": "iceberg",
+            "schema": "agriculture",
+            "table": ".*",
+            "privileges": []
+          },
+          {
+            "user": "da_personal",
+            "table": ".*",
+            "privileges": ["SELECT", "INSERT"]
+          }
+        ]
+      }

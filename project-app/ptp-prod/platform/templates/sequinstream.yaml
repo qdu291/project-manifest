@@ -1,0 +1,31 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-sequinstream
+  namespace: argocd
+spec:
+  destination:
+    namespace: sequinstream
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  sources:
+    # - repoURL: registry-1.docker.io/sequinstream
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      path: charts/sequinstream
+      helm:
+        releaseName: sequinstream
+        valueFiles:
+          # - $values/project-value/base-platform-value/ptp/redpanda/values.yaml
+          - $values/project-value/ptp/{{ .Values.spec.destination.folder }}/sequinstream/values-prod.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      ref: values
+    # - repoURL: {{ .Values.spec.source.repoURL }}
+    #   targetRevision: {{ .Values.spec.source.targetRevision }}
+    #   path: project-value/ptp/{{ .Values.spec.destination.folder }}/sequinstream/templates-prod
+  syncPolicy:
+    managedNamespaceMetadata:
+      labels:
+        sidecar-injector: enabled
+    {{- toYaml .Values.spec.syncPolicy | nindent 4 }}

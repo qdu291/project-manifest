@@ -1,0 +1,971 @@
+apiVersion: "vault.banzaicloud.com/v1alpha1"
+kind: "Vault"
+metadata:
+  name: "vault"
+  namespace: "vault"
+  labels:
+    app.kubernetes.io/name: vault
+    vault_cr: vault
+spec:
+  size: 1
+  image: hashicorp/vault:1.21
+
+  nodeSelector:
+    karpenter.sh/capacity-type: "on-demand"
+
+  annotations:
+    common/annotation: "true"
+
+  vaultAnnotations:
+    type/instance: "vault"
+
+  vaultConfigurerAnnotations:
+    type/instance: "vaultconfigurer"
+
+  vaultLabels:
+    example.com/log-format: "json"
+    vault-active: "true"
+
+  vaultConfigurerLabels:
+    example.com/log-format: "string"
+
+  serviceAccount: vault
+
+  serviceType: ClusterIP
+
+  ingress:
+    annotations:
+      kubernetes.io/ingress.class: "nginx"
+      # nginx.ingress.kubernetes.io/whitelist-source-range: >-
+      #   115.31.137.226/32,
+      #   203.152.56.34/32,
+      #   118.69.69.118/32,
+      #   118.68.195.182/32,
+      #   115.78.233.219/32,
+      #   210.245.10.76/29,
+      #   58.186.37.180/29,
+      #   3.1.169.223/32,
+      #   13.215.38.95/32,
+      #   47.130.33.152/32,
+      #   10.0.0.0/16,
+      #   172.16.0.0/16
+      external-dns.alpha.kubernetes.io/hostname: vault.dip-staging.vnsilicon.cloud
+    spec:
+      rules:
+        - host: vault.dip-staging.vnsilicon.cloud
+          http:
+            paths:
+              - path: /
+                pathType: Prefix
+                backend:
+                  service:
+                    name: vault
+                    port:
+                      number: 8200
+
+  veleroEnabled: false
+
+  caNamespaces:
+    - "*"
+
+  unsealConfig:
+    options:
+      preFlightChecks: true
+      storeRootToken: true
+      secretThreshold: 3
+      secretShares: 5
+    aws:
+      kmsKeyId: "arn:aws:kms:ap-southeast-1:292896548013:key/2c38c30f-e272-483d-a820-d3b7df8dc56c"
+      kmsRegion: "ap-southeast-1"
+      kmsEncryptionContext: "bankvault=unseal"
+      s3Bucket: "dip-staging-bankvault-bucket"
+      s3Region: "ap-southeast-1"
+      s3Prefix: ""
+
+  config:
+    storage:
+      s3:
+        bucket: "dip-staging-bankvault-bucket"
+        region: "ap-southeast-1"
+    seal:
+      awskms:
+        kms_key_id: "arn:aws:kms:ap-southeast-1:292896548013:key/2c38c30f-e272-483d-a820-d3b7df8dc56c"
+        region: "ap-southeast-1"
+        disabled: false
+    listener:
+      tcp:
+        address: "0.0.0.0:8200"
+        tls_disable: true
+    api_addr: http://vault.vault.svc.cluster.local:8200
+    log_level: debug
+    disable_clustering: true
+    ui: true
+
+  statsdDisabled: true
+
+  serviceRegistrationEnabled: true
+
+  resources:
+    vault:
+      requests:
+        memory: "512Mi"
+        cpu: "50m"
+
+  vaultEnvsConfig:
+    - name: VAULT_LOG_LEVEL
+      value: debug
+    - name: VAULT_API_ADDR
+      value: http://vault.vault.svc.cluster.local:8200
+
+  serviceMonitorEnabled: false
+
+  externalConfig:
+    purgeUnmanagedConfig:
+      enabled: true
+      exclude:
+        secrets: true
+    secrets:
+      - path: secret
+        type: kv
+        description: VNS Secret for Staging Environment
+        options:
+          version: 2
+        configuration:
+          config:
+            - max_versions: 100
+      - path: dip
+        type: kv
+        description: DIP Project's Secret
+        options:
+          version: 2
+        configuration:
+          config:
+            - max_versions: 100
+      - path: md
+        type: kv
+        description: MD Project's Secret
+        options:
+          version: 2
+        configuration:
+          config:
+            - max_versions: 100
+      - path: ptp
+        type: kv
+        description: PTP Project's Secret
+        options:
+          version: 2
+        configuration:
+          config:
+            - max_versions: 100
+      - path: aisac
+        type: kv
+        description: AISAC Project's Secret
+        options:
+          version: 2
+        configuration:
+          config:
+            - max_versions: 100
+      - path: aidata
+        type: kv
+        description: AIDATA Project's Secret
+        options:
+          version: 2
+        configuration:
+          config:
+            - max_versions: 100
+      - path: sops
+        type: transit
+    policies:
+      - name: dip-k8s
+        rules: |
+          # Comprehensive DIP DEV Policy - Secrets Management
+          path "dip/data/*" {
+            capabilities = ["read", "list", "create", "update"]
+          }
+
+          path "dip/metadata/*" {
+            capabilities = ["list", "read"]
+          }
+
+          # Token management permissions for Kubernetes auth method
+          path "auth/token/*" {
+            capabilities = ["create", "read", "update", "delete", "list", "sudo"]
+          }
+
+          # SOPS Transit Engine Access for DIP DEV
+          path "sops/encrypt/dip-key" {
+            capabilities = ["update"]
+          }
+
+          path "sops/decrypt/dip-key" {
+            capabilities = ["update"]
+          }
+
+          path "sops/keys/dip-key" {
+            capabilities = ["read", "list"]
+          }
+
+          path "sops/rewrap/dip-key" {
+            capabilities = ["update"]
+          }
+      - name: md-k8s
+        rules: |
+          # Full access for MD Kubernetes apps (create, update, read, list)
+          path "md/data/*" {
+            capabilities = ["read", "list", "create", "update"]
+          }
+
+          path "md/metadata/*" {
+            capabilities = ["list", "read"]
+          }
+
+          # Token management permissions for Kubernetes auth method
+          path "auth/token/*" {
+            capabilities = ["create", "read", "update", "delete", "list", "sudo"]
+          }
+
+          # SOPS Transit Engine Access for MD
+          path "sops/encrypt/md-key" {
+            capabilities = ["update"]
+          }
+
+          path "sops/decrypt/md-key" {
+            capabilities = ["update"]
+          }
+
+          path "sops/keys/md-key" {
+            capabilities = ["read", "list"]
+          }
+
+          path "sops/rewrap/md-key" {
+            capabilities = ["update"]
+          }
+
+          # SOPS Transit Engine Access for MD-AIData shared secrets
+          path "sops/encrypt/md-aidata-key" {
+            capabilities = ["update"]
+          }
+
+          path "sops/decrypt/md-aidata-key" {
+            capabilities = ["update"]
+          }
+
+          path "sops/keys/md-aidata-key" {
+            capabilities = ["read", "list"]
+          }
+
+          path "sops/rewrap/md-aidata-key" {
+            capabilities = ["update"]
+          }
+
+      - name: ptp-k8s
+        rules: |
+          # Full access for PTP Kubernetes apps (create, update, read, list)
+          path "ptp/data/*" {
+            capabilities = ["read", "list", "create", "update"]
+          }
+
+          path "ptp/metadata/*" {
+            capabilities = ["list", "read"]
+          }
+
+          # Token management permissions for Kubernetes auth method
+          path "auth/token/*" {
+            capabilities = ["create", "read", "update", "delete", "list", "sudo"]
+          }
+
+          # SOPS Transit Engine Access for PTP
+          path "sops/encrypt/ptp-key" {
+            capabilities = ["update"]
+          }
+
+          path "sops/decrypt/ptp-key" {
+            capabilities = ["update"]
+          }
+
+          path "sops/keys/ptp-key" {
+            capabilities = ["read", "list"]
+          }
+
+          path "sops/rewrap/ptp-key" {
+            capabilities = ["update"]
+          }
+
+          # SOPS Transit Engine Access for PTP-AIData shared secrets
+          path "sops/encrypt/ptp-aidata-key" {
+            capabilities = ["update"]
+          }
+
+          path "sops/decrypt/ptp-aidata-key" {
+            capabilities = ["update"]
+          }
+
+          path "sops/keys/ptp-aidata-key" {
+            capabilities = ["read", "list"]
+          }
+
+          path "sops/rewrap/ptp-aidata-key" {
+            capabilities = ["update"]
+          }
+
+      - name: aisac-k8s
+        rules: |
+          # Full access for AISAC Kubernetes apps (create, update, read, list)
+          path "aisac/data/*" {
+            capabilities = ["read", "list", "create", "update"]
+          }
+
+          path "aisac/metadata/*" {
+            capabilities = ["list", "read"]
+          }
+
+          # Token management permissions for Kubernetes auth method
+          path "auth/token/*" {
+            capabilities = ["create", "read", "update", "delete", "list", "sudo"]
+          }
+
+          # SOPS Transit Engine Access for AISAC
+          path "sops/encrypt/aisac-key" {
+            capabilities = ["update"]
+          }
+
+          path "sops/decrypt/aisac-key" {
+            capabilities = ["update"]
+          }
+
+          path "sops/keys/aisac-key" {
+            capabilities = ["read", "list"]
+          }
+
+          path "sops/rewrap/aisac-key" {
+            capabilities = ["update"]
+          }
+
+          # SOPS Transit Engine Access for AISAC-AIData shared secrets
+          path "sops/encrypt/aisac-aidata-key" {
+            capabilities = ["update"]
+          }
+
+          path "sops/decrypt/aisac-aidata-key" {
+            capabilities = ["update"]
+          }
+
+          path "sops/keys/aisac-aidata-key" {
+            capabilities = ["read", "list"]
+          }
+
+          path "sops/rewrap/aisac-aidata-key" {
+            capabilities = ["update"]
+          }
+
+      - name: aidata-k8s
+        rules: |
+          # Full access for AI-Data Kubernetes apps (create, update, read, list)
+          path "aidata/data/*" {
+            capabilities = ["read", "list", "create", "update"]
+          }
+
+          path "aidata/metadata/*" {
+            capabilities = ["list", "read"]
+          }
+
+          # Full access for AI-Data to another project's secret that have been shared to AI-Data
+
+          path "*/data/*/aidata/*" {
+            capabilities = ["read", "list", "create", "update"]
+          }
+
+          path "*/metadata/*/aidata/*" {
+            capabilities = ["read", "list", "create", "update"]
+          }
+
+          # Token management permissions for Kubernetes auth method
+          path "auth/token/*" {
+            capabilities = ["create", "read", "update", "delete", "list", "sudo"]
+          }
+
+          # SOPS Transit Engine Access for AI-Data
+          path "sops/encrypt/aidata-key" {
+            capabilities = ["update"]
+          }
+
+          path "sops/decrypt/aidata-key" {
+            capabilities = ["update"]
+          }
+
+          path "sops/keys/aidata-key" {
+            capabilities = ["read", "list"]
+          }
+
+          path "sops/rewrap/aidata-key" {
+            capabilities = ["update"]
+          }
+
+      - name: md-oidc
+        rules: |
+          # Read-only access for MD OIDC users (no create/update secrets)
+          path "md/data/*" {
+            capabilities = ["read", "list"]
+          }
+
+          path "md/metadata/*" {
+            capabilities = ["list", "read"]
+          }
+
+          # Deny access to AI-Data shared secrets
+          path "md/data/platform/aidata*" {
+            capabilities = ["deny"]
+          }
+
+          path "md/data/base/aidata*" {
+            capabilities = ["deny"]
+          }
+
+          path "md/data/service/aidata*" {
+            capabilities = ["deny"]
+          }
+
+          path "md/metadata/platform/aidata*" {
+            capabilities = ["deny"]
+          }
+
+          path "md/metadata/base/aidata*" {
+            capabilities = ["deny"]
+          }
+
+          path "md/metadata/service/aidata*" {
+            capabilities = ["deny"]
+          }
+
+          # SOPS Transit Engine Access for MD (OIDC users can still use SOPS)
+          path "sops/encrypt/md-key" {
+            capabilities = ["update"]
+          }
+
+          path "sops/decrypt/md-key" {
+            capabilities = ["update"]
+          }
+
+          path "sops/keys/md-key" {
+            capabilities = ["read", "list"]
+          }
+
+          path "sops/rewrap/md-key" {
+            capabilities = ["update"]
+          }
+
+      - name: md-aidata-oidc
+        rules: |
+          # Read-only access for MD OIDC users (no create/update secrets)
+          path "md/data/+/aidata*" {
+            capabilities = ["read", "list"]
+          }
+
+          path "md/metadata/*" {
+            capabilities = ["list", "read"]
+          }
+
+          path "sops/encrypt/md-aidata-key" {
+            capabilities = ["update"]
+          }
+
+          path "sops/decrypt/md-aidata-key" {
+            capabilities = ["update"]
+          }
+
+          path "sops/keys/md-aidata-key" {
+            capabilities = ["read", "list"]
+          }
+
+          path "sops/rewrap/md-aidata-key" {
+            capabilities = ["update"]
+          }
+
+      - name: ptp-oidc
+        rules: |
+          # Read-only access for PTP OIDC users (no create/update secrets)
+          path "ptp/data/*" {
+            capabilities = ["read", "list"]
+          }
+
+          path "ptp/metadata/*" {
+            capabilities = ["list", "read"]
+          }
+
+          # Deny access to AI-Data shared secrets
+          path "ptp/data/platform/aidata*" {
+            capabilities = ["deny"]
+          }
+
+          path "ptp/data/service/aidata*" {
+            capabilities = ["deny"]
+          }
+
+          path "ptp/data/base/aidata*" {
+            capabilities = ["deny"]
+          }
+
+          path "ptp/metadata/platform/aidata*" {
+            capabilities = ["deny"]
+          }
+
+          path "ptp/metadata/service/aidata*" {
+            capabilities = ["deny"]
+          }
+
+          path "ptp/metadata/base/aidata*" {
+            capabilities = ["deny"]
+          }
+
+          # SOPS Transit Engine Access for PTP
+          path "sops/encrypt/ptp-key" {
+            capabilities = ["update"]
+          }
+
+          path "sops/decrypt/ptp-key" {
+            capabilities = ["update"]
+          }
+
+          path "sops/keys/ptp-key" {
+            capabilities = ["read", "list"]
+          }
+
+          path "sops/rewrap/ptp-key" {
+            capabilities = ["update"]
+          }
+
+      - name: ptp-aidata-oidc
+        rules: |
+          # Read-only access for MD OIDC users (no create/update secrets)
+          path "ptp/data/+/aidata/*" {
+            capabilities = ["read", "list"]
+          }
+
+          path "ptp/metadata/*" {
+            capabilities = ["list", "read"]
+          }
+
+          path "sops/encrypt/ptp-aidata-key" {
+            capabilities = ["update"]
+          }
+
+          path "sops/decrypt/ptp-aidata-key" {
+            capabilities = ["update"]
+          }
+
+          path "sops/keys/ptp-aidata-key" {
+            capabilities = ["read", "list"]
+          }
+
+          path "sops/rewrap/ptp-aidata-key" {
+            capabilities = ["update"]
+          }
+
+      - name: aisac-oidc
+        rules: |
+          # Read-only access for AISAC OIDC users (no create/update secrets)
+          path "aisac/data/*" {
+            capabilities = ["read", "list"]
+          }
+
+          path "aisac/metadata/*" {
+            capabilities = ["list", "read"]
+          }
+
+          # Deny access to AI-Data shared secrets
+          path "aisac/data/platform/aidata*" {
+            capabilities = ["deny"]
+          }
+
+          path "aisac/data/service/aidata*" {
+            capabilities = ["deny"]
+          }
+
+          path "aisac/data/base/aidata*" {
+            capabilities = ["deny"]
+          }
+
+          path "aisac/metadata/platform/aidata*" {
+            capabilities = ["deny"]
+          }
+
+          path "aisac/metadata/service/aidata*" {
+            capabilities = ["deny"]
+          }
+
+          path "aisac/metadata/base/aidata*" {
+            capabilities = ["deny"]
+          }
+
+          # SOPS Transit Engine Access for AISAC
+          path "sops/encrypt/aisac-key" {
+            capabilities = ["update"]
+          }
+
+          path "sops/decrypt/aisac-key" {
+            capabilities = ["update"]
+          }
+
+          path "sops/keys/aisac-key" {
+            capabilities = ["read", "list"]
+          }
+
+          path "sops/rewrap/aisac-key" {
+            capabilities = ["update"]
+          }
+
+      - name: aisac-aidata-oidc
+        rules: |
+          # Read-only access for MD OIDC users (no create/update secrets)
+          path "aisac/data/+/aidata/*" {
+            capabilities = ["read", "list"]
+          }
+
+          path "aisac/metadata/*" {
+            capabilities = ["list", "read"]
+          }
+
+          path "sops/encrypt/aisac-aidata-key" {
+            capabilities = ["update"]
+          }
+
+          path "sops/decrypt/aisac-aidata-key" {
+            capabilities = ["update"]
+          }
+
+          path "sops/keys/aisac-aidata-key" {
+            capabilities = ["read", "list"]
+          }
+
+          path "sops/rewrap/aisac-aidata-key" {
+            capabilities = ["update"]
+          }
+
+      - name: vns-admin
+        rules: |
+          # Full admin capabilities for VNS administrators
+
+          # System administration
+          path "sys/*" {
+            capabilities = ["create", "read", "update", "delete", "list", "sudo"]
+          }
+
+          # Auth method management
+          path "auth/*" {
+            capabilities = ["create", "read", "update", "delete", "list", "sudo"]
+          }
+
+          # Policy management
+          path "sys/policies/acl/*" {
+            capabilities = ["create", "read", "update", "delete", "list"]
+          }
+
+          # Secret engine management
+          path "sys/mounts/*" {
+            capabilities = ["create", "read", "update", "delete", "list"]
+          }
+
+          # Full access to all secrets
+          path "secret/*" {
+            capabilities = ["create", "read", "update", "delete", "list"]
+          }
+
+          path "dip/*" {
+            capabilities = ["create", "read", "update", "delete", "list"]
+          }
+
+          path "md/*" {
+            capabilities = ["create", "read", "update", "delete", "list"]
+          }
+
+          path "ptp/*" {
+            capabilities = ["create", "read", "update", "delete", "list"]
+          }
+
+          path "aisac/*" {
+            capabilities = ["create", "read", "update", "delete", "list"]
+          }
+
+          path "aidata/*" {
+            capabilities = ["create", "read", "update", "delete", "list"]
+          }
+
+          # Full access to all sops
+          path "sops/*" {
+            capabilities = ["create", "read", "update", "delete", "list"]
+          }
+
+          # Identity management (groups, entities, aliases)
+          path "identity/*" {
+            capabilities = ["create", "read", "update", "delete", "list"]
+          }
+
+          # Audit device management
+          path "sys/audit" {
+            capabilities = ["read", "sudo"]
+          }
+          path "sys/audit/*" {
+            capabilities = ["create", "read", "update", "delete", "sudo"]
+          }
+
+          # Health and status
+          path "sys/health" {
+            capabilities = ["read", "sudo"]
+          }
+
+          # Seal/unseal operations
+          path "sys/seal" {
+            capabilities = ["update", "sudo"]
+          }
+          path "sys/unseal" {
+            capabilities = ["update", "sudo"]
+          }
+
+          # Token management
+          path "auth/token/*" {
+            capabilities = ["create", "read", "update", "delete", "list", "sudo"]
+          }
+    groups:
+      - name: VNS-AWS-DevOps-Member
+        type: external
+        policies:
+          - vns-admin
+        metadata:
+          description: "VNS DevOps Team"
+          team: "DevOps"
+      # MD Group Configuration
+      - name: VNS-AWS-MD-Leaders
+        type: external
+        policies:
+          - md-oidc
+        metadata:
+          description: "VNS-AWS-MD-Leaders"
+          team: "MD"
+      - name: VNS-AWS-MD-Members
+        type: external
+        policies:
+          - md-oidc
+        metadata:
+          description: "VNS-AWS-MD-Members"
+          team: "MD"
+      - name: VNS-AWS-MD-DE-Members
+        type: external
+        policies:
+          - md-aidata-oidc
+        metadata:
+          description: "VNS-AWS-MD-DE-Members"
+          team: "DE"
+      - name: VNS-AWS-MD-DS-Members
+        type: external
+        policies:
+          - md-aidata-oidc
+        metadata:
+          description: "VNS-AWS-MD-DS-Members"
+          team: "DS"
+      # PTP Group Configuration
+      - name: VNS-AWS-PTP-Members
+        type: external
+        policies:
+          - ptp-oidc
+        metadata:
+          description: "VNS-AWS-PTP-Members"
+          team: "PTP"
+      - name: VNS-AWS-PTP-DS-Members
+        type: external
+        policies:
+          - ptp-aidata-oidc
+        metadata:
+          description: "VNS-AWS-PTP-DS-Members"
+          team: "PTP"
+      # AISAC Group Configuration
+      - name: VNS-AWS-AISAC-Members
+        type: external
+        policies:
+          - aisac-oidc
+        metadata:
+          description: "VNS-AWS-AISAC-Members"
+          team: "AISAC"
+      - name: VNS-AWS-AISAC-DS-Members
+        type: external
+        policies:
+          - aisac-aidata-oidc
+        metadata:
+          description: "VNS-AWS-AISAC-DS-Members"
+          team: "AISAC"
+      - name: VNS-AWS-AISAC-DE-Members
+        type: external
+        policies:
+          - aisac-aidata-oidc
+        metadata:
+          description: "VNS-AWS-AISAC-DE-Members"
+          team: "AISAC"
+    group-aliases:
+      - name: 60e92402-ce7a-4a56-beaf-a746054e7d4c
+        mountpath: oidc
+        group: VNS-AWS-DevOps-Member
+      # MD Group Alias
+      - name: 7b278870-850a-4880-b2ff-f3340d87f7cb
+        mountpath: oidc
+        group: VNS-AWS-MD-Members
+      - name: 213a78cc-7402-4bff-8397-03ac91259e28
+        mountpath: oidc
+        group: VNS-AWS-MD-DE-Members
+      - name: 765e6be3-fe72-4a3e-a4ae-aa9a79c1d375
+        mountpath: oidc
+        group: VNS-AWS-MD-DS-Members
+      # PTP Group Alias
+      - name: c7b7dc0e-b771-47cc-b74d-d70fcf4b4f04
+        mountpath: oidc
+        group: VNS-AWS-PTP-Members
+      - name: cc397ed0-8f9d-4b52-bef5-3027c38b538c
+        mountpath: oidc
+        group: VNS-AWS-PTP-DS-Members
+      # AISAC Group Alias
+      - name: 8e6c504b-43ad-4756-bbba-153ee5fdf506
+        mountpath: oidc
+        group: VNS-AWS-AISAC-Members
+      - name: 23dd2fbe-f3d5-4b19-863f-a76946eaeefd
+        mountpath: oidc
+        group: VNS-AWS-AISAC-DS-Members
+      - name: 9f020d78-0202-4be0-8ea1-aa4b98bf0f51
+        mountpath: oidc
+        group: VNS-AWS-AISAC-DE-Members
+      - name: f5459f43-f29f-4585-8a84-8def9b050033
+        mountpath: oidc
+        group: VNS-AWS-MD-Leaders
+    auth:
+      - type: kubernetes
+        path: dip
+        config:
+          kubernetes_host: https://42D69D89D27825EAAA0C5B6B90A6A5CE.gr7.ap-southeast-1.eks.amazonaws.com
+        roles:
+          - name: dip-app
+            bound_service_account_names:
+              - "*"
+            bound_service_account_namespaces:
+              - "*"
+            policies:
+              - "dip-k8s"
+            ttl: "1h"
+            max_ttl: "4h"
+      - type: kubernetes
+        path: md
+        config:
+          kubernetes_host: https://9D2E71F3F675FDB947C2B7A851E96503.gr7.ap-southeast-1.eks.amazonaws.com
+          token_reviewer_jwt: "${ awskms (blob `s3://dip-staging-bankvault-bucket/md_staging_token`) }"
+          kubernetes_ca_cert: |
+            -----BEGIN CERTIFICATE-----
+            MIIDBTCCAe2gAwIBAgIIbf/m4VAYWe0wDQYJKoZIhvcNAQELBQAwFTETMBEGA1UE
+            AxMKa3ViZXJuZXRlczAeFw0yNTA1MTUwMzAwMTZaFw0zNTA1MTMwMzA1MTZaMBUx
+            EzARBgNVBAMTCmt1YmVybmV0ZXMwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEK
+            AoIBAQCh+ilCkIBTWQWLN2z90Bu+hj0n9cT/wgJdUZPzK3lZg4Z9jRXfngHCEVP3
+            CVZW8NFcYyh+v3l2PltboKCtLzXn1WkBLoBErFRJjsGukKqYbJSrNsppyVcqE8UT
+            pTy9xXDrVcd/vSFLNw6u6orJWiEYvHseO++fhCsz74ZyegJ8Ewhk153xF2CLFr7z
+            X8NNGQ8Q9UL5VFFS67IzZ3WQINF6p1FZRvWJLCB9+zITcYUEBARIxgU6lZm2Itp8
+            nsvYe/lDHEsTRKRzMKqMIf8AMUqT2pKhr1IHim8wKRtNJdNa+5jRu7hz9WWxcSu4
+            qDVJppjfrOtZjULh8m/S/LdUgzk1AgMBAAGjWTBXMA4GA1UdDwEB/wQEAwICpDAP
+            BgNVHRMBAf8EBTADAQH/MB0GA1UdDgQWBBTG2dDMDDJlGpFTXQQ3astkxPi9VjAV
+            BgNVHREEDjAMggprdWJlcm5ldGVzMA0GCSqGSIb3DQEBCwUAA4IBAQB20L3bkoqM
+            9w2E/W8UiIpXmHmymUmG6wfO92QDDU7MFddfql87Rx1vHMv7QCXOcetwZlkYWEYo
+            cOMOEEjxQW9nE+TdNbYkPKQS1EmFniQXMdWDMtK3hM54T/mW1dOxgkmQSjVl3VsL
+            Ppsw4af7Px+pehd2HFPFrz2d1APUtOcmZUlTrlxxqMnWFdmnApE5QOUK8CVayt2F
+            O/C6aXGyCueAkvt5C4+xofMHFsLzdd+J2vKNmc9maCXR4EU+qKMoxf0XeUcQj08i
+            rHzpeYmWoLK6Cb7hEEQDmkGQ3HbbbT4He7tYtVoN/kugf5Dq8TLeCmi3XT/3RBfU
+            Qs1Jk44JVDzD
+            -----END CERTIFICATE-----
+        roles:
+          - name: md-app
+            bound_service_account_names:
+              - "*"
+            bound_service_account_namespaces:
+              - "*"
+            policies:
+              - "md-k8s"
+            ttl: "1h"
+            max_ttl: "4h"
+      - type: kubernetes
+        path: ptp
+        config:
+          kubernetes_host: https://87459F20DD5EC430F51ABF1C9E27F532.gr7.ap-southeast-1.eks.amazonaws.com
+          token_reviewer_jwt: "${ awskms (blob `s3://dip-staging-bankvault-bucket/ptp_staging_token`) }"
+          kubernetes_ca_cert: |
+            -----BEGIN CERTIFICATE-----
+            MIIDBTCCAe2gAwIBAgIIOmzcNMSdV/IwDQYJKoZIhvcNAQELBQAwFTETMBEGA1UE
+            AxMKa3ViZXJuZXRlczAeFw0yNTA0MTgwNDMzMzZaFw0zNTA0MTYwNDM4MzZaMBUx
+            EzARBgNVBAMTCmt1YmVybmV0ZXMwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEK
+            AoIBAQDXhJv/QLBC0A3HHfnN6PpllRxATSuG2FxOLNmGHO2kwCrYKCeqijbkbfMz
+            pnxEHF6/0kAuy0S+PPVZfR/HvfErTD1F7PQ9LTJu5gfBk28iGl3IJoOJ8KMeaj1h
+            P46GOp4/HNsozgLhUYqpVB1kD5DQNt/ixogD0s0mPW/lBVcJPPLMPEUhcIkDtIED
+            p/FXyaUYi6N5Vbkj0gi85W7soqNfPGfKwIO7ttBugJOvOHlfB1/cqLs0g8AbhnLV
+            66j3UZPXLOiaEgh9hTzZ0s+ZMw5UWuJ2MPqXns3+T8K12AGv+DQuBE8QoAwPe28E
+            cdr4NiXIVRfJdFxY+lIDoBRUmXAfAgMBAAGjWTBXMA4GA1UdDwEB/wQEAwICpDAP
+            BgNVHRMBAf8EBTADAQH/MB0GA1UdDgQWBBTLGLi32qc2eY8AahX5TiOx+qGZxDAV
+            BgNVHREEDjAMggprdWJlcm5ldGVzMA0GCSqGSIb3DQEBCwUAA4IBAQDGqDs/cjJQ
+            TOu9CsIOz2QF73Xb4/MojFtPrLjTTtpABaJMDTAog9+y5JuZMLAadokjrO38iFI5
+            9HwDmzB5KDn9NhJUZ6e7EBpA9sNJCvfTfAhcZLngtMEUUu1ZOSuiNxnG/bfD2zhm
+            JV/0RZhF7tKtFk+k9QGxPn1zTKNF+hUDo0QWWE6UTF9BGKqN/4/1LGDUEjO5ReFK
+            yy3/a5B/+EtbP4TbsrLpLVSnoAkmdcW8hhoq2c7pyT1nJUvIAbgGGvNBEM4oBWKj
+            Gis10KTEBUYpRYtDe9y/aQTzlzVa7CEbzqPpq4wcVF1DMTvXDqw46Yrb9qBvj83A
+            w/E4nKtpJZ5Y
+            -----END CERTIFICATE-----
+        roles:
+          - name: ptp-app
+            bound_service_account_names:
+              - "*"
+            bound_service_account_namespaces:
+              - "*"
+            policies:
+              - "ptp-k8s"
+            ttl: "1h"
+            max_ttl: "4h"
+      - type: kubernetes
+        path: aisac
+        config:
+          kubernetes_host: https://4A31E46E008F441E12E4A5527F8D3F59.gr7.ap-southeast-1.eks.amazonaws.com
+          token_reviewer_jwt: "${ awskms (blob `s3://dip-staging-bankvault-bucket/aisac_staging_token`) }"
+          kubernetes_ca_cert: |
+            -----BEGIN CERTIFICATE-----
+            MIIDBTCCAe2gAwIBAgIIPbCdE9e8srIwDQYJKoZIhvcNAQELBQAwFTETMBEGA1UE
+            AxMKa3ViZXJuZXRlczAeFw0yNTExMjAwNjU2MTZaFw0zNTExMTgwNzAxMTZaMBUx
+            EzARBgNVBAMTCmt1YmVybmV0ZXMwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEK
+            AoIBAQDJJtPPT6D2hqvaWRp+v56qiCX1lcns+gikTag3lEYPC1BAY1ifAirmfnOG
+            ldHIVznYahc8vlUHpPYcodygqMoAN15QPV2l8suRwqbCPk1TkFJJI579WfhTM81W
+            mcE3pxQQ3hxHdJitrYQQTEUnp/CoViVDLt1S44mMAizENam9yQVCYHcBlYWSyuLz
+            8uLZVf86b25hIZlTv8ykuYiz6mcqxhJ+BG7lhMUyZkIsQBqmd4i3Pdpyeam07w0i
+            AokQFScdpebO06Sw/+BxZUZcAhPS6KQf5L9/YUrp/gMmZfwXgWW92rvQ/YIoTXB4
+            KdrShHEARGrARysYId3m+cQbBJzlAgMBAAGjWTBXMA4GA1UdDwEB/wQEAwICpDAP
+            BgNVHRMBAf8EBTADAQH/MB0GA1UdDgQWBBQUy5AsGi2kGWh6YnRNXzpUv427QTAV
+            BgNVHREEDjAMggprdWJlcm5ldGVzMA0GCSqGSIb3DQEBCwUAA4IBAQAZ9vYkdgAV
+            PVK2GrNBbXya48iUDyk1oFM03grfCebeZoAmJF+NMVykA+wePZzoQyO9ZUy23Ghi
+            QXQdQbIcyDOtlsUKtrZ0Vg8OTdVVqzqzQQWVYHCT02tsGxFwNxyJ0Jn4PUTKW9xA
+            d9YyhvDPej7dXLWKiEriIWRZnPGigYW9IC5YgfzNNu53yU8ar2p+B4Qgs++Pdf8L
+            e/YMeaW20sWlWRRrm2oJo2/N5nav9FblaqElyI7K8S5tljxEHfXiSgJFI1tdiqAc
+            /y0cm+9Fx2cMiQe9ISXWzFmqG0DNlKIJASIlzVn6R2pimYj+CllFnEoCLabUCxwY
+            v4/Z1J3w2Z3i
+            -----END CERTIFICATE-----
+        roles:
+          - name: aisac-app
+            bound_service_account_names:
+              - "*"
+            bound_service_account_namespaces:
+              - "*"
+            policies:
+              - "aisac-k8s"
+            ttl: "1h"
+            max_ttl: "4h"
+      - type: oidc
+        path: oidc
+        config:
+          oidc_discovery_url: https://login.microsoftonline.com/e76f460d-a4a2-47b4-b265-b01c752b49f2/v2.0
+          oidc_client_id: bc231460-b358-41d3-b4ca-e2ab51cac0c1
+          oidc_client_secret: "${ awskms (blob `s3://dip-staging-bankvault-bucket/oidc_client_secret`) }"
+          default_role: default
+        roles:
+          - name: default
+            user_claim: "email"
+            allowed_redirect_uris: "https://vault.dip-staging.vnsilicon.cloud/ui/vault/auth/oidc/oidc/callback,https://vault.dip-staging.vnsilicon.cloud/oidc/callback,http://localhost:8250/oidc/callback"
+            groups_claim: "groups"
+            oidc_scopes: "https://graph.microsoft.com/.default profile openid"
+            policies: "default"
+            ttl: "8h"
+            max_ttl: "12h"

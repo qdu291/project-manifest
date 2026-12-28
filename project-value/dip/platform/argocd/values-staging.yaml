@@ -1,0 +1,133 @@
+server:
+  serviceAccount:
+    annotations:
+      eks.amazonaws.com/role-arn: arn:aws:iam::292896548013:role/dip-staging-argocd-mgmt-role
+  ingress:
+    annotations:
+      external-dns.alpha.kubernetes.io/hostname: argocd.dip-staging.vnsilicon.cloud
+    hostname: argocd.dip-staging.vnsilicon.cloud
+
+controller:
+  serviceAccount:
+    annotations:
+      eks.amazonaws.com/role-arn: arn:aws:iam::292896548013:role/dip-staging-argocd-mgmt-role
+
+configs:
+  cm:
+    url: https://argocd.dip-staging.vnsilicon.cloud/
+    timeout.reconciliation: 60s
+  rbac:
+    policy.default: role:denyall
+    policy.csv: |
+      p, role:org-admin, exec, create, */*, allow
+      p, role:org-admin, applications, *, */*, allow
+      p, role:org-admin, clusters, get, *, allow
+      p, role:org-admin, repositories, get, *, allow
+      p, role:org-admin, repositories, create, *, allow
+      p, role:org-admin, repositories, update, *, allow
+      p, role:org-admin, repositories, delete, *, allow
+      p, role:org-admin, projects, *, *, allow
+      p, role:org-admin, logs, *, *, allow
+      g, "0e4ee4e0-c30f-4ae8-82c7-b7997d02ef81", role:org-admin
+      g, "60e92402-ce7a-4a56-beaf-a746054e7d4c", role:org-admin
+      g, "24de6620-96f3-4188-a696-c88a39dc7d0d", role:org-admin
+
+      p, role:denyall, applications, get, */*, deny
+      p, role:denyall, certificates, get, *, deny
+      p, role:denyall, clusters, get, *, deny
+      p, role:denyall, repositories, get, *, deny
+      p, role:denyall, write-repositories, get, *, deny
+      p, role:denyall, projects, get, *, deny
+      p, role:denyall, accounts, get, *, deny
+      p, role:denyall, gpgkeys, get, *, deny
+      p, role:denyall, logs, get, */*, deny
+
+      p, role:ptp-developer, applications, get, ptp-staging/*, allow
+      p, role:ptp-developer, applications, sync, ptp-staging/*, allow
+      p, role:ptp-developer, logs, get, ptp-staging/*, allow
+      p, role:ptp-developer, exec, create, ptp-staging/*, allow
+      p, role:ptp-developer, applications, action/apps/Deployment/restart, ptp-staging/*, allow
+      p, role:ptp-developer, applications, action/apps/StatefulSet/restart, ptp-staging/*, allow
+      p, role:ptp-developer, applications, action/batch/CronJob/create-job, ptp-staging/*, allow
+      g, "89a8a4d5-c7a4-485f-963a-78831adf6f89", role:ptp-developer
+      g, "c7b7dc0e-b771-47cc-b74d-d70fcf4b4f04", role:ptp-developer
+
+
+      p, role:ptp-ds, applications, get, ptp-staging/*, allow
+      p, role:ptp-ds, applications, sync, ptp-staging/*, allow
+      p, role:ptp-ds, logs, get, ptp-staging/*, allow
+      p, role:ptp-ds, applications, action/apps/Deployment/restart, ptp-staging/ptp-egap-lkagent-data, allow
+      g, "cc397ed0-8f9d-4b52-bef5-3027c38b538c", role:ptp-ds
+
+      p, role:md-ds, applications, get, md-*/md-ai-service*, allow
+      p, role:md-ds, applications, get, md-*/md-ai-voice*, allow
+      p, role:md-ds, applications, get, md-*/md-fastapi*, allow
+      p, role:md-ds, applications, get, md-*/md-forecast-engine*, allow
+      p, role:md-ds, applications, sync, md-*/md-ai-service*, allow
+      p, role:md-ds, applications, sync, md-*/md-ai-voice*, allow
+      p, role:md-ds, applications, sync, md-*/md-fastapi*, allow
+      p, role:md-ds, applications, sync, md-*/md-forecast-engine*, allow
+      p, role:md-ds, logs, get, md-*/md-ai-service*, allow
+      p, role:md-ds, logs, get, md-*/md-ai-voice*, allow
+      p, role:md-ds, logs, get, md-*/md-fastapi*, allow
+      p, role:md-ds, logs, get, md-*/md-forecast-engine*, allow
+      p, role:md-ds, applications, action/apps/Deployment/restart, md-*/md-ai-service*, allow
+      p, role:md-ds, applications, action/apps/Deployment/restart, md-*/md-ai-voice*, allow
+      p, role:md-ds, applications, action/apps/Deployment/restart, md-*/md-fastapi*, allow
+      p, role:md-ds, applications, action/apps/Deployment/restart, md-*/md-forecast-engine*, allow
+      g, "213a78cc-7402-4bff-8397-03ac91259e28", role:md-ds
+      g, "765e6be3-fe72-4a3e-a4ae-aa9a79c1d375", role:md-ds
+      g, "trang.nguyen@vnsilicon.net", role:md-ds
+
+      p, role:md-developer, applications, get, md-*/*, allow
+      p, role:md-developer, applications, sync, md-*/*, allow
+      p, role:md-developer, logs, get, md-*/*, allow
+      p, role:md-developer, exec, create, md-*/*, allow
+      p, role:md-developer, applications, action/apps/Deployment/restart, md-*/*, allow
+      p, role:md-developer, applications, action/apps/StatefulSet/restart, md-*/*, allow
+      p, role:md-developer, applications, action/batch/CronJob/create-job, md-*/*, allow
+      g, "f5459f43-f29f-4585-8a84-8def9b050033", role:md-developer
+      g, "7b278870-850a-4880-b2ff-f3340d87f7cb", role:md-developer
+
+      p, role:aisac-developer, applications, get, aisac-*/*, allow
+      p, role:aisac-developer, applications, sync, aisac-*/*, allow
+      p, role:aisac-developer, logs, get, aisac-*/*, allow
+      p, role:aisac-developer, exec, create, aisac-*/*, allow
+      g, "8e6c504b-43ad-4756-bbba-153ee5fdf506", role:aisac-developer
+      g, "23dd2fbe-f3d5-4b19-863f-a76946eaeefd", role:aisac-developer
+      g, "9f020d78-0202-4be0-8ea1-aa4b98bf0f51", role:aisac-developer
+    scopes: "[groups, email]"
+  clusterCredentials:
+    ptp-staging:
+      name: ptp-staging
+      server: https://87459F20DD5EC430F51ABF1C9E27F532.gr7.ap-southeast-1.eks.amazonaws.com
+      shard: "0"
+      config:
+        awsAuthConfig:
+          clusterName: ptp-staging
+          roleARN: arn:aws:iam::235494779130:role/ptp-staging-argocd-deployer-role
+        tlsClientConfig:
+          insecure: false
+          caData: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURCVENDQWUyZ0F3SUJBZ0lJT216Y05NU2RWL0l3RFFZSktvWklodmNOQVFFTEJRQXdGVEVUTUJFR0ExVUUKQXhNS2EzVmlaWEp1WlhSbGN6QWVGdzB5TlRBME1UZ3dORE16TXpaYUZ3MHpOVEEwTVRZd05ETTRNelphTUJVeApFekFSQmdOVkJBTVRDbXQxWW1WeWJtVjBaWE13Z2dFaU1BMEdDU3FHU0liM0RRRUJBUVVBQTRJQkR3QXdnZ0VLCkFvSUJBUURYaEp2L1FMQkMwQTNISGZuTjZQcGxsUnhBVFN1RzJGeE9MTm1HSE8ya3dDcllLQ2VxaWpia2JmTXoKcG54RUhGNi8wa0F1eTBTK1BQVlpmUi9IdmZFclREMUY3UFE5TFRKdTVnZkJrMjhpR2wzSUpvT0o4S01lYWoxaApQNDZHT3A0L0hOc296Z0xoVVlxcFZCMWtENURRTnQvaXhvZ0QwczBtUFcvbEJWY0pQUExNUEVVaGNJa0R0SUVECnAvRlh5YVVZaTZONVZia2owZ2k4NVc3c29xTmZQR2ZLd0lPN3R0QnVnSk92T0hsZkIxL2NxTHMwZzhBYmhuTFYKNjZqM1VaUFhMT2lhRWdoOWhUelowcytaTXc1VVd1SjJNUHFYbnMzK1Q4SzEyQUd2K0RRdUJFOFFvQXdQZTI4RQpjZHI0TmlYSVZSZkpkRnhZK2xJRG9CUlVtWEFmQWdNQkFBR2pXVEJYTUE0R0ExVWREd0VCL3dRRUF3SUNwREFQCkJnTlZIUk1CQWY4RUJUQURBUUgvTUIwR0ExVWREZ1FXQkJUTEdMaTMycWMyZVk4QWFoWDVUaU94K3FHWnhEQVYKQmdOVkhSRUVEakFNZ2dwcmRXSmxjbTVsZEdWek1BMEdDU3FHU0liM0RRRUJDd1VBQTRJQkFRREdxRHMvY2pKUQpUT3U5Q3NJT3oyUUY3M1hiNC9Nb2pGdFByTGpUVHRwQUJhSk1EVEFvZzkreTVKdVpNTEFhZG9ranJPMzhpRkk1CjlId0RtekI1S0RuOU5oSlVaNmU3RUJwQTlzTkpDdmZUZkFoY1pMbmd0TUVVVXUxWk9TdWlOeG5HL2JmRDJ6aG0KSlYvMFJaaEY3dEt0RmsrazlRR3hQbjF6VEtORitoVURvMFFXV0U2VVRGOUJHS3FOLzQvMUxHRFVFak81UmVGSwp5eTMvYTVCLytFdGJQNFRic3JMcExWU25vQWttZGNXOGhob3EyYzdweVQxbkpVdklBYmdHR3ZOQkVNNG9CV0tqCkdpczEwS1RFQlVZcFJZdERlOXkvYVFUemx6VmE3Q0VienFQcHE0d2NWRjFETVR2WERxdzQ2WXJiOXFCdmo4M0EKdy9FNG5LdHBKWjVZCi0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K
+    md-staging:
+      name: md-staging
+      server: https://9D2E71F3F675FDB947C2B7A851E96503.gr7.ap-southeast-1.eks.amazonaws.com
+      shard: "1"
+      config:
+        awsAuthConfig:
+          clusterName: md-staging
+          roleARN: arn:aws:iam::127669645465:role/md-staging-argocd-deployer-role
+        tlsClientConfig:
+          insecure: false
+          caData: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURCVENDQWUyZ0F3SUJBZ0lJYmYvbTRWQVlXZTB3RFFZSktvWklodmNOQVFFTEJRQXdGVEVUTUJFR0ExVUUKQXhNS2EzVmlaWEp1WlhSbGN6QWVGdzB5TlRBMU1UVXdNekF3TVRaYUZ3MHpOVEExTVRNd016QTFNVFphTUJVeApFekFSQmdOVkJBTVRDbXQxWW1WeWJtVjBaWE13Z2dFaU1BMEdDU3FHU0liM0RRRUJBUVVBQTRJQkR3QXdnZ0VLCkFvSUJBUUNoK2lsQ2tJQlRXUVdMTjJ6OTBCdStoajBuOWNUL3dnSmRVWlB6SzNsWmc0WjlqUlhmbmdIQ0VWUDMKQ1ZaVzhORmNZeWgrdjNsMlBsdGJvS0N0THpYbjFXa0JMb0JFckZSSmpzR3VrS3FZYkpTck5zcHB5VmNxRThVVApwVHk5eFhEclZjZC92U0ZMTnc2dTZvckpXaUVZdkhzZU8rK2ZoQ3N6NzRaeWVnSjhFd2hrMTUzeEYyQ0xGcjd6Clg4Tk5HUThROVVMNVZGRlM2N0l6WjNXUUlORjZwMUZaUnZXSkxDQjkreklUY1lVRUJBUkl4Z1U2bFptMkl0cDgKbnN2WWUvbERIRXNUUktSek1LcU1JZjhBTVVxVDJwS2hyMUlIaW04d0tSdE5KZE5hKzVqUnU3aHo5V1d4Y1N1NApxRFZKcHBqZnJPdFpqVUxoOG0vUy9MZFVnemsxQWdNQkFBR2pXVEJYTUE0R0ExVWREd0VCL3dRRUF3SUNwREFQCkJnTlZIUk1CQWY4RUJUQURBUUgvTUIwR0ExVWREZ1FXQkJURzJkRE1EREpsR3BGVFhRUTNhc3RreFBpOVZqQVYKQmdOVkhSRUVEakFNZ2dwcmRXSmxjbTVsZEdWek1BMEdDU3FHU0liM0RRRUJDd1VBQTRJQkFRQjIwTDNia29xTQo5dzJFL1c4VWlJcFhtSG15bVVtRzZ3Zk85MlFERFU3TUZkZGZxbDg3UngxdkhNdjdRQ1hPY2V0d1psa1lXRVlvCmNPTU9FRWp4UVc5bkUrVGROYllrUEtRUzFFbUZuaVFYTWRXRE10SzNoTTU0VC9tVzFkT3hna21RU2pWbDNWc0wKUHBzdzRhZjdQeCtwZWhkMkhGUEZyejJkMUFQVXRPY21aVWxUcmx4eHFNbldGZG1uQXBFNVFPVUs4Q1ZheXQyRgpPL0M2YVhHeUN1ZUFrdnQ1QzQreG9mTUhGc0x6ZGQrSjJ2S05tYzltYUNYUjRFVStxS01veGYwWGVVY1FqMDhpCnJIenBlWW1Xb0xLNkNiN2hFRVFEbWtHUTNIYmJiVDRIZTd0WXRWb04va3VnZjVEcThUTGVDbWkzWFQvM1JCZlUKUXMxSms0NEpWRHpECi0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K
+    aisac-staging:
+      name: aisac-staging
+      server: https://4A31E46E008F441E12E4A5527F8D3F59.gr7.ap-southeast-1.eks.amazonaws.com
+      shard: "1"
+      config:
+        awsAuthConfig:
+          clusterName: aisac-staging
+          roleARN: arn:aws:iam::873579225208:role/aisac-staging-argocd-deployer-role
+        tlsClientConfig:
+          insecure: false
+          caData: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURCVENDQWUyZ0F3SUJBZ0lJUGJDZEU5ZThzckl3RFFZSktvWklodmNOQVFFTEJRQXdGVEVUTUJFR0ExVUUKQXhNS2EzVmlaWEp1WlhSbGN6QWVGdzB5TlRFeE1qQXdOalUyTVRaYUZ3MHpOVEV4TVRnd056QXhNVFphTUJVeApFekFSQmdOVkJBTVRDbXQxWW1WeWJtVjBaWE13Z2dFaU1BMEdDU3FHU0liM0RRRUJBUVVBQTRJQkR3QXdnZ0VLCkFvSUJBUURKSnRQUFQ2RDJocXZhV1JwK3Y1NnFpQ1gxbGNucytnaWtUYWczbEVZUEMxQkFZMWlmQWlybWZuT0cKbGRISVZ6bllhaGM4dmxVSHBQWWNvZHlncU1vQU4xNVFQVjJsOHN1UndxYkNQazFUa0ZKSkk1NzlXZmhUTTgxVwptY0UzcHhRUTNoeEhkSml0cllRUVRFVW5wL0NvVmlWREx0MVM0NG1NQWl6RU5hbTl5UVZDWUhjQmxZV1N5dUx6Cjh1TFpWZjg2YjI1aElabFR2OHlrdVlpejZtY3F4aEorQkc3bGhNVXlaa0lzUUJxbWQ0aTNQZHB5ZWFtMDd3MGkKQW9rUUZTY2RwZWJPMDZTdy8rQnhaVVpjQWhQUzZLUWY1TDkvWVVycC9nTW1aZndYZ1dXOTJydlEvWUlvVFhCNApLZHJTaEhFQVJHckFSeXNZSWQzbStjUWJCSnpsQWdNQkFBR2pXVEJYTUE0R0ExVWREd0VCL3dRRUF3SUNwREFQCkJnTlZIUk1CQWY4RUJUQURBUUgvTUIwR0ExVWREZ1FXQkJRVXk1QXNHaTJrR1doNlluUk5YenBVdjQyN1FUQVYKQmdOVkhSRUVEakFNZ2dwcmRXSmxjbTVsZEdWek1BMEdDU3FHU0liM0RRRUJDd1VBQTRJQkFRQVo5dllrZGdBVgpQVksyR3JOQmJYeWE0OGlVRHlrMW9GTTAzZ3JmQ2ViZVpvQW1KRitOTVZ5a0Erd2VQWnpvUXlPOVpVeTIzR2hpClFYUWRRYkljeURPdGxzVUt0clowVmc4T1RkVlZxenF6UVFXVllIQ1QwMnRzR3hGd054eUowSm40UFVUS1c5eEEKZDlZeWh2RFBlajdkWExXS2lFcmlJV1JablBHaWdZVzlJQzVZZ2Z6Tk51NTN5VThhcjJwK0I0UWdzKytQZGY4TAplL1lNZWFXMjBzV2xXUlJybTJvSm8yL041bmF2OUZibGFxRWx5STdLOFM1dGxqeEVIZlhpU2dKRkkxdGRpcUFjCi95MGNtKzlGeDJjTWlRZTlJU1hXekZtcUcwRE5sS0lKQVNJbHpWbjZSMnBpbVlqK0NsbEZuRW9DTGFiVUN4d1kKdjQvWjFKM3cyWjNpCi0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K

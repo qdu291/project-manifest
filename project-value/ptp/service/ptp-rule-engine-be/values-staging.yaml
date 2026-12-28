@@ -1,0 +1,25 @@
+serviceName: ptp-rule-engine-be
+vaultEnvFromPaths:
+  - ptp/data/common/service/rule-engine
+  - ptp/data/base/postgres/directusro
+  - ptp/data/base/common
+image:
+  repository: 235494779130.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-staging-rule-engine-be
+  tag: v1.0.6-hf-arm
+
+podLabels:
+  metrics_scraping: "false"
+
+service:
+  enabled: true
+  type: ClusterIP
+  port: 3000
+  containerPort: 3000
+  targetPort: 3000
+  protocol: TCP
+configmap:
+  enabled: false
+externalSecret:
+  enabled: false
+nodeSelector:
+  kubernetes.io/arch: "arm64"

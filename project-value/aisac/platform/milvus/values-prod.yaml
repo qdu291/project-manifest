@@ -1,0 +1,14 @@
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::615443371200:role/aisac-prod-aidata-milvus-role
+
+externalS3:
+  bucketName: aisac-prod-aidata-artifacts
+  rootPath: "milvus"  
+  cloudProvider: aws
+  enabled: true
+  host: s3.ap-southeast-7.amazonaws.com
+  port: "443"
+  region: ap-southeast-7
+  useIAM: true
+  useSSL: true

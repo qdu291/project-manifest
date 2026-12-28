@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-meilisearch
+  namespace: argocd
+spec:
+  destination:
+    namespace: meilisearch
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  sources:
+    - repoURL: https://meilisearch.github.io/meilisearch-kubernetes
+      chart: meilisearch
+      targetRevision: 0.17.1
+      helm:
+        releaseName: meilisearch
+        valueFiles:
+          # - $values/project-value/base-platform-value/ptp/meilisearch/values.yaml
+          - $values/project-value/ptp/{{ .Values.spec.destination.folder }}/meilisearch/values-prod.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      ref: values
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      path: project-value/ptp/{{ .Values.spec.destination.folder }}/meilisearch/templates-prod
+  syncPolicy:
+    managedNamespaceMetadata:
+      labels:
+        sidecar-injector: enabled
+    {{- toYaml .Values.spec.syncPolicy | nindent 4 }}

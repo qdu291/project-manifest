@@ -1,0 +1,47 @@
+reloader:
+  image:
+    repository: 235494779130.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-staging-nats
+    tag: nats-server-config-reloader-0.17.1
+    pullPolicy: IfNotPresent
+
+natsBox:
+  enabled: true
+  container:
+    image:
+      repository: 235494779130.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-staging-nats
+      tag: nats-box-0.17.0
+      pullPolicy: IfNotPresent
+
+config:
+  cluster:
+    enabled: true
+    port: 6222
+    replicas: 3
+  jetstream:
+    fileStore:
+      pvc:
+        size: 20Gi
+
+  websocket:
+    ingress:
+      enabled: false
+
+podDisruptionBudget:
+  enabled: false
+  
+container:
+  image:
+    repository: 235494779130.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-staging-nats
+    tag: 2.11.1-alpine
+    pullPolicy: IfNotPresent
+  env:
+    NATS_USERNAME:
+      valueFrom:
+        configMapKeyRef:
+          name: nats-creds
+          key: username
+    NATS_PASSWORD:
+      valueFrom:
+        configMapKeyRef:
+          name: nats-creds
+          key: password

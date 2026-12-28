@@ -1,0 +1,55 @@
+serviceName: ptp-propass-website
+vaultEnvFromPaths:
+  - ptp/data/service/propass-website
+  - ptp/data/base/common
+image:
+  repository: 495456316963.dkr.ecr.ap-southeast-7.amazonaws.com/ptp-prod-propass-website
+  tag: v1.4.6-hf-arm
+
+podLabels:
+  metrics_scraping: "false"
+
+service:
+  enabled: true
+  type: ClusterIP
+  port: 3000
+  containerPort: 3000
+  targetPort: 3000
+  protocol: TCP
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+  rules:
+    - host: e-trace.doa.go.th
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: propass.doa.go.th
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: e-trace.bks.com
+      paths:
+        - path: /
+          pathType: Prefix
+configmap:
+  enabled: false
+externalSecret:
+  enabled: false
+
+resources:
+  requests:
+    cpu: 30m
+    memory: 300Mi
+
+nodeSelector: 
+  kubernetes.io/arch: "arm64"
+
+tolerations:
+- key: "architecture"
+  operator: "Equal"
+  value: "arm64"
+  effect: "NoSchedule"

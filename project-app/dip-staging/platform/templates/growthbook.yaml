@@ -1,0 +1,35 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-growthbook
+  namespace: argocd
+spec:
+  destination:
+    namespace: growthbook
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  sources:
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      path: charts/growthbook
+      helm:
+        releaseName: growthbook
+        valueFiles:
+          - $values/project-value/base-platform-value/dip/growthbook/values.yaml
+          - $values/project-value/dip/{{ $.Values.spec.destination.folder }}/growthbook/values-staging.yaml
+    - repoURL: registry-1.docker.io/bitnamicharts
+      chart: mongodb
+      targetRevision: 16.5.24
+      helm:
+        releaseName: growthbook
+        valueFiles:
+          - $values/project-value/base-platform-value/dip/growthbook/values-mongodb.yaml
+          - $values/project-value/dip/{{ .Values.spec.destination.folder }}/growthbook/values-mongodb-staging.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      ref: values
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      path: project-value/dip/{{ .Values.spec.destination.folder }}/growthbook/templates-staging
+  syncPolicy:
+    {{- toYaml .Values.spec.syncPolicy | nindent 8 }}

@@ -1,0 +1,8 @@
+reloader:
+  deployment:
+    tolerations:
+      - key: platform
+        value: "true"
+        effect: NoSchedule
+    nodeSelector:
+      platform: "true"

@@ -1,0 +1,1289 @@
+grafana-alert:  
+  # Global configuration for all alerts
+  global:
+    orgId: 1
+    datasourceUid: P922BCAC97AC3C9A8
+    timeRange:
+      from: 300
+      to: 0
+    runbookUrl: https://runbook_url.com
+
+  # Alert Groups
+  alertGroups:
+    # ALB
+    - name: HTTP ALB 4xx
+      folder: PTP-ALB
+      interval: 1m
+      alerts:
+        - uid: alb-4xx
+          title: HttpAlb4xx
+          alertType: alb
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 5m
+          severities:
+            - level: warning
+              expr: 'aws_applicationelb_httpcode_elb_4_xx_count_sum{dimension_LoadBalancer=~"app/ptp.*"} > 20'
+              description: 'HTTP 4xx error count for ELB {{ $labels.dimension_LoadBalancer }} (>20 in 2m)'
+            - level: critical
+              expr: 'aws_applicationelb_httpcode_elb_4_xx_count_sum{dimension_LoadBalancer=~"app/ptp.*"} > 50'
+              description: 'HTTP 4xx error count for ELB {{ $labels.dimension_LoadBalancer }} (>50 in 2m)'
+
+    - name: HTTP ALB 5xx
+      folder: PTP-ALB
+      interval: 1m
+      alerts:
+        - uid: alb-5xx
+          title: HttpAlb5xx
+          alertType: alb
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 5m
+          severities:
+            - level: warning
+              expr: 'aws_applicationelb_httpcode_elb_5_xx_count_sum{dimension_LoadBalancer=~"app/ptp.*"} > 5'
+              description: 'HTTP 5xx error count for ELB {{ $labels.dimension_LoadBalancer }} (>5 in 2m)'
+            - level: critical
+              expr: 'aws_applicationelb_httpcode_elb_5_xx_count_sum{dimension_LoadBalancer=~"app/ptp.*"} > 20'
+              description: 'HTTP 5xx error count for ELB {{ $labels.dimension_LoadBalancer }} (>20 in 2m)'
+
+    - name: HTTP ALB Target 4xx
+      folder: PTP-ALB
+      interval: 1m
+      alerts:
+        - uid: alb-target-4xx
+          title: HttpAlbTarget4xx
+          alertType: alb
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 5m
+          severities:
+            - level: warning
+              expr: 'aws_applicationelb_httpcode_target_4_xx_count_sum{dimension_LoadBalancer=~"app/ptp.*"} > 20'
+              description: 'HTTP 4xx target error count for ELB {{ $labels.dimension_LoadBalancer }} (>20 in 2m)'
+            - level: critical
+              expr: 'aws_applicationelb_httpcode_target_4_xx_count_sum{dimension_LoadBalancer=~"app/ptp.*"} > 50'
+              description: 'HTTP 4xx target error count for ELB {{ $labels.dimension_LoadBalancer }} (>50 in 2m)'
+
+    - name: HTTP ALB Target 5xx
+      folder: PTP-ALB
+      interval: 1m
+      alerts:
+        - uid: alb-target-5xx
+          title: HttpAlbTarget5xx
+          alertType: alb
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 5m
+          severities:
+            - level: warning
+              expr: 'aws_applicationelb_httpcode_target_5_xx_count_sum{dimension_LoadBalancer=~"app/ptp.*"} > 5'
+              description: 'HTTP 5xx target error count for ELB {{ $labels.dimension_LoadBalancer }} (>5 in 2m)'
+            - level: critical
+              expr: 'aws_applicationelb_httpcode_target_5_xx_count_sum{dimension_LoadBalancer=~"app/ptp.*"} > 20'
+              description: 'HTTP 5xx target error count for ELB {{ $labels.dimension_LoadBalancer }} (>20 in 2m)'
+
+    - name: HTTP ALB New Connections
+      folder: PTP-ALB
+      interval: 1m
+      alerts:
+        - uid: alb-new-conn
+          title: HttpAlbNewConn
+          alertType: alb
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 5m
+          severities:
+            - level: warning
+              expr: 'aws_applicationelb_new_connection_count_sum{dimension_LoadBalancer=~"app/ptp.*"} > 1000'
+              description: 'High new connection count for ELB {{ $labels.dimension_LoadBalancer }} (>1000 in 2m)'
+            - level: critical
+              expr: 'aws_applicationelb_new_connection_count_sum{dimension_LoadBalancer=~"app/ptp.*"} > 5000'
+              description: 'High new connection count for ELB {{ $labels.dimension_LoadBalancer }} (>2000 in 2m)'
+
+    # Application HTTP Probe
+    - name: HTTP Probe Latency
+      folder: PTP-APP
+      interval: 1m
+      alerts:
+        - uid: app-http-probe-latency
+          title: HttpProbeLatency
+          alertType: application
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 5m
+          severities:
+            - level: warning
+              expr: '(avg_over_time(probe_duration_seconds[5m])) > 10'
+              description: 'HTTP probe latency is high (>2s) for {{ $labels.target_address }}'
+            - level: critical
+              expr: '(avg_over_time(probe_duration_seconds[5m])) > 20'
+              description: 'HTTP probe latency is high (>5s) for {{ $labels.target_address }}'
+
+    # RDS (Database)
+    - name: RDS CPU
+      folder: PTP-RDS
+      interval: 1m
+      alerts:
+        - uid: rds-high-cpu
+          title: HighCPU
+          alertType: database
+          instant: true
+          intervalMs: 60000
+          maxDataPoints: 1440
+          for: 5m
+          severities:
+            - level: warning
+              expr: 'aws_rds_cpuutilization_average{dimension_DBInstanceIdentifier=~"ptp.*"} > 75'
+              description: 'High CPU usage detected for RDS instance {{ $labels.dimension_DBInstanceIdentifier }} (>75%)'
+            - level: critical
+              expr: 'aws_rds_cpuutilization_average{dimension_DBInstanceIdentifier=~"ptp.*"} > 90'
+              description: 'High CPU usage detected for RDS instance {{ $labels.dimension_DBInstanceIdentifier }} (>90%)'
+
+    - name: RDS Memory Usage
+      folder: PTP-RDS
+      interval: 1m
+      alerts:
+        - uid: rds-memory-usage
+          title: HighMemoryUsage
+          alertType: database
+          instant: true
+          intervalMs: 60000
+          maxDataPoints: 1440
+          for: 5m
+          severities:
+            - level: warning
+              expr: 'aws_rds_freeable_memory_average{dimension_DBInstanceIdentifier=~"ptp.*"} / 1000000000 < 2'
+              description: 'High memory usage detected for RDS instance {{ $labels.dimension_DBInstanceIdentifier }} (>75%)'
+            - level: critical
+              expr: 'aws_rds_freeable_memory_average{dimension_DBInstanceIdentifier=~"ptp.*"} / 1000000000 < 1'
+              description: 'High memory usage detected for RDS instance {{ $labels.dimension_DBInstanceIdentifier }} (>90%)'
+
+    - name: RDS Database Connection
+      folder: PTP-RDS
+      interval: 1m
+      alerts:
+        - uid: rds-db-connection
+          title: HighDBConnection
+          alertType: database
+          instant: true
+          intervalMs: 60000
+          maxDataPoints: 1440
+          for: 5m
+          severities:
+            - level: warning
+              expr: 'aws_rds_database_connections_average{dimension_DBInstanceIdentifier=~"ptp.*"} > 80'
+              description: 'High database connections for RDS instance {{ $labels.dimension_DBInstanceIdentifier }} (>80)'
+            - level: critical
+              expr: 'aws_rds_database_connections_average{dimension_DBInstanceIdentifier=~"ptp.*"} > 95'
+              description: 'High database connections for RDS instance {{ $labels.dimension_DBInstanceIdentifier }} (>95)'
+
+    - name: RDS Long Transaction
+      folder: PTP-RDS
+      interval: 1m
+      alerts:
+        - uid: rds-long-transaction
+          title: LongTransaction
+          alertType: database
+          instant: true
+          intervalMs: 60000
+          maxDataPoints: 1440
+          for: 5m
+          severities:
+            - level: warning
+              expr: 'pg_stat_activity_max_tx_duration{datname="directus",state="active"} > 300'
+              description: 'Long transaction detected for RDS instance {{ $labels.datname }} (>300s)'
+            - level: critical
+              expr: 'pg_stat_activity_max_tx_duration{datname="directus",state="active"} > 900'
+              description: 'Long transaction detected for RDS instance {{ $labels.datname }} (>900s)'
+
+    - name: RDS Read Latency
+      folder: PTP-RDS
+      interval: 1m
+      alerts:
+        - uid: rds-read-latency
+          title: HighReadLatency
+          alertType: database
+          instant: true
+          intervalMs: 60000
+          maxDataPoints: 1440
+          for: 5m
+          severities:
+            - level: warning
+              expr: 'aws_rds_read_latency_average{dimension_DBInstanceIdentifier=~"ptp.*"} > 0.01'
+              description: 'High read latency for RDS instance {{ $labels.dimension_DBInstanceIdentifier }} (>10ms)'
+            - level: critical
+              expr: 'aws_rds_read_latency_average{dimension_DBInstanceIdentifier=~"ptp.*"} > 0.05'
+              description: 'High read latency for RDS instance {{ $labels.dimension_DBInstanceIdentifier }} (>50ms)'
+
+    - name: RDS Write Latency
+      folder: PTP-RDS
+      interval: 1m
+      alerts:
+        - uid: rds-write-latency
+          title: HighWriteLatency
+          alertType: database
+          instant: true
+          intervalMs: 60000
+          maxDataPoints: 1440
+          for: 5m
+          severities:
+            - level: warning
+              expr: 'aws_rds_write_latency_average{dimension_DBInstanceIdentifier=~"ptp.*"} > 0.01'
+              description: 'High write latency for RDS instance {{ $labels.dimension_DBInstanceIdentifier }} (>10ms)'
+            - level: critical
+              expr: 'aws_rds_write_latency_average{dimension_DBInstanceIdentifier=~"ptp.*"} > 0.05'
+              description: 'High write latency for RDS instance {{ $labels.dimension_DBInstanceIdentifier }} (>50ms)'
+
+    - name: RDS Replication Lag
+      folder: PTP-RDS
+      interval: 1m
+      alerts:
+        - uid: rds-replication-lag
+          title: HighReplicationLag
+          alertType: database
+          instant: true
+          intervalMs: 60000
+          maxDataPoints: 1440
+          for: 5m
+          severities:
+            - level: warning
+              expr: 'aws_rds_replica_lag_average{dimension_DBInstanceIdentifier=~"ptp.*"} > 60'
+              description: 'High replication lag for RDS replica {{ $labels.dimension_DBInstanceIdentifier }} (>60s)'
+            - level: critical
+              expr: 'aws_rds_replica_lag_average{dimension_DBInstanceIdentifier=~"ptp.*"} > 300'
+              description: 'High replication lag for RDS replica {{ $labels.dimension_DBInstanceIdentifier }} (>300s)'
+
+    - name: RDS Storage Space
+      folder: PTP-RDS
+      interval: 1m
+      alerts:
+        - uid: rds-storage-space
+          title: LowStorageSpace
+          alertType: database
+          instant: true
+          intervalMs: 60000
+          maxDataPoints: 1440
+          for: 5m
+          severities:
+            - level: warning
+              expr: 'aws_rds_free_storage_space_average{dimension_DBInstanceIdentifier=~"ptp.*"} < 21474836480'
+              description: 'Low storage space for RDS instance {{ $labels.dimension_DBInstanceIdentifier }} (<20GB)'
+            - level: critical
+              expr: 'aws_rds_free_storage_space_average{dimension_DBInstanceIdentifier=~"ptp.*"} < 10737418240'
+              description: 'Low storage space for RDS instance {{ $labels.dimension_DBInstanceIdentifier }} (<10GB)'
+
+    # Redis (Cache)
+    - name: Redis CPU Usage
+      folder: PTP-REDIS
+      interval: 1m
+      alerts:
+        - uid: redis-high-cpu-usage
+          title: HighCPUUsage
+          alertType: cache
+          instant: true
+          intervalMs: 60000
+          maxDataPoints: 1440
+          for: 5m
+          severities:
+            - level: warning
+              expr: 'aws_elasticache_cpuutilization_average{dimension_CacheClusterId=~"ptp.*"} > 75'
+              description: 'High CPU usage detected for Redis cluster {{ $labels.dimension_CacheClusterId }} (>75%)'
+            - level: critical
+              expr: 'aws_elasticache_cpuutilization_average{dimension_CacheClusterId=~"ptp.*"} > 90'
+              description: 'High CPU usage detected for Redis cluster {{ $labels.dimension_CacheClusterId }} (>90%)'
+
+    - name: Redis Memory
+      folder: PTP-REDIS
+      interval: 1m
+      alerts:
+        - uid: redis-memory
+          title: HighMemory
+          alertType: cache
+          instant: true
+          intervalMs: 60000
+          maxDataPoints: 1440
+          for: 5m
+          severities:
+            - level: warning
+              expr: 'aws_elasticache_database_memory_usage_percentage_average{dimension_CacheClusterId=~"ptp.*"} > 80'
+              description: 'High memory usage detected for Redis cluster {{ $labels.dimension_CacheClusterId }} (>80%)'
+            - level: critical
+              expr: 'aws_elasticache_database_memory_usage_percentage_average{dimension_CacheClusterId=~"ptp.*"} > 90'
+              description: 'High memory usage detected for Redis cluster {{ $labels.dimension_CacheClusterId }} (>90%)'
+
+    - name: Redis Connection
+      folder: PTP-REDIS
+      interval: 1m
+      alerts:
+        - uid: redis-high-connection
+          title: RedisHighConnection
+          alertType: cache
+          instant: true
+          intervalMs: 60000
+          maxDataPoints: 1440
+          for: 5m
+          severities:
+            - level: warning
+              expr: '100 * (aws_elasticache_curr_connections_average{dimension_CacheClusterId=~"ptp.*"} / 65000) > 75'
+              description: 'High connection usage detected for Redis cluster {{ $labels.dimension_CacheClusterId }} (>75%)'
+            - level: critical
+              expr: '100 * (aws_elasticache_curr_connections_average{dimension_CacheClusterId=~"ptp.*"} / 65000) > 90'
+              description: 'High connection usage detected for Redis cluster {{ $labels.dimension_CacheClusterId }} (>90%)'
+
+    - name: Redis Cache Hit
+      folder: PTP-REDIS
+      interval: 1m
+      alerts:
+        - uid: redis-cache-hit
+          title: RedisLowCacheHit
+          alertType: cache
+          instant: true
+          intervalMs: 60000
+          maxDataPoints: 1440
+          for: 5m
+          severities:
+            - level: warning
+              expr: 'aws_elasticache_cache_hit_rate_average{dimension_CacheClusterId=~"ptp.*"} < 95'
+              description: 'Low cache hit rate detected for Redis cluster {{ $labels.dimension_CacheClusterId }} (<95%)'
+            - level: critical
+              expr: 'aws_elasticache_cache_hit_rate_average{dimension_CacheClusterId=~"ptp.*"} < 85'
+              description: 'Low cache hit rate detected for Redis cluster {{ $labels.dimension_CacheClusterId }} (<85%)'
+
+    # NATS (Messaging)
+    - name: NATS CPU
+      folder: PTP-NATS
+      interval: 1m
+      alerts:
+        - uid: nats-high-cpu
+          title: NATSHighCpu
+          alertType: nats
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 5m
+          severities:
+            - level: warning
+              expr: 'nats_varz_cpu > 75'
+              description: 'High CPU usage (>75%) at {{ $labels.instance }}'
+            - level: critical
+              expr: 'nats_varz_cpu > 90'
+              description: 'High CPU usage (>90%) at {{ $labels.instance }}'
+
+    - name: NATS Memory
+      folder: PTP-NATS
+      interval: 1m
+      alerts:
+        - uid: nats-high-memory
+          title: NATSHighMemory
+          alertType: nats
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 5m
+          severities:
+            - level: warning
+              expr: '(sum(avg_over_time(nats_varz_mem[5m])) / sum(kube_pod_container_resource_limits{container="nats", resource="memory", unit="byte"})) * 100 > 75'
+              description: 'Memory usage >75%'
+            - level: critical
+              expr: '(sum(avg_over_time(nats_varz_mem[5m])) / sum(kube_pod_container_resource_limits{container="nats", resource="memory", unit="byte"})) * 100 > 90'
+              description: 'Memory usage >90%'
+
+    - name: NATS JetStream Storage
+      folder: PTP-NATS
+      interval: 1m
+      alerts:
+        - uid: nats-high-storage
+          title: NATSJetStreamHightStorage
+          alertType: nats
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 5m
+          severities:
+            - level: warning
+              expr: '(nats_varz_jetstream_stats_storage / nats_varz_jetstream_config_max_storage) > 0.8'
+              description: 'JetStream storage usage high (>80%) at {{ $labels.instance }}'
+            - level: critical
+              expr: '(nats_varz_jetstream_stats_storage / nats_varz_jetstream_config_max_storage) > 0.9'
+              description: 'JetStream storage usage high (>90%) at {{ $labels.instance }}'
+
+    - name: NATS Pending Messages
+      folder: PTP-NATS
+      interval: 1m
+      alerts:
+        - uid: nats-high-pending-messages
+          title: HighNATSPendingMessages
+          alertType: nats
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 5m
+          severities:
+            - level: warning
+              expr: 'avg_over_time(nats_consumer_num_pending[5m]) > 100000'
+              description: 'Pending messages > 100K at {{ $labels.consumer_name }} ({{ $labels.instance }})'
+            - level: critical
+              expr: 'avg_over_time(nats_consumer_num_pending[5m]) > 500000'
+              description: 'Pending messages > 500K at {{ $labels.consumer_name }} ({{ $labels.instance }})'
+
+    - name: EKS Pod crashloopback
+      folder: PTP-EKS
+      interval: 1m  
+      alerts:
+        - uid: pod-crashLoopBackOff
+          title: PodCrashLoopBack
+          alertType: eks pod
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 5m
+          severities:
+            - level: warning
+              expr: 'increase(kube_pod_container_status_restarts_total{job="kube-state-metrics"}[20m]) > 3'
+              description: 'Pod {{ $labels.pod }} in namespace {{ $labels.namespace }} has been crashloopbackoff >3 times in the last 20 minutes.'
+            - level: critical
+              expr: 'increase(kube_pod_container_status_restarts_total{job="kube-state-metrics"}[20m]) > 10'
+              description: 'Pod {{ $labels.pod }} in namespace {{ $labels.namespace }} has been crashloopbackoff >10 times in the last 20 minutes.'
+
+    - name: EKS Pod not healthy
+      folder: PTP-EKS
+      interval: 1m 
+      alerts:
+        - uid: pod-not-healthy
+          title: PodNotHealthy
+          alertType: eks pod
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 5m
+          severities:
+            - level: warning
+              expr: min_over_time(sum by (namespace, pod) (kube_pod_status_phase{phase=~"Pending|Unknown|Failed",namespace!~"airflow",pod!~"lk-.*"})[15m:1m]) > 0
+              description: "Pod {{ $labels.pod }} in namespace {{ $labels.namespace }} has been in a non-ready state for longer than 15 minutes.\n"
+
+    - name: EKS Pod OOMKilled
+      folder: PTP-EKS
+      interval: 1m
+      alerts:
+        - uid: pod-OOMKilled
+          title: PodOOMKilled
+          alertType: eks pod
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 5m
+          severities:
+            - level: warning
+              expr: (kube_pod_container_status_restarts_total - kube_pod_container_status_restarts_total offset 10m >= 1) and ignoring (reason) min_over_time(kube_pod_container_status_last_terminated_reason{reason="OOMKilled"}[10m]) == 1
+              description: "pod {{ $labels.pod }} in namespace {{ $labels.namespace }} has been OOMKilled {{ $values.A.Value }} times in the last 10 minutes."
+            - level: critical
+              expr: (kube_pod_container_status_restarts_total - kube_pod_container_status_restarts_total offset 20m >= 1) and ignoring (reason) min_over_time(kube_pod_container_status_last_terminated_reason{reason="OOMKilled"}[20m]) == 1
+              description: "pod {{ $labels.pod }} in namespace {{ $labels.namespace }} has been OOMKilled {{ $values.A.Value }} times in the last 20 minutes."
+
+    - name: EKS Worker high cpu
+      folder: PTP-EKS
+      interval: 1m
+      alerts:
+        - uid: worker-high-cpu
+          title: WorkerHighCpu
+          alertType: eks node
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 5m
+          severities:
+            - level: warning
+              expr: 100 * (1 - avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m]))) > 80
+              description: "CPU load is > 80% ({{ $values.A.Value }}) for instance {{ $labels.instance }}"
+            - level: critical
+              expr: 100 * (1 - avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m]))) > 90
+              description: "CPU load is > 90% ({{ $values.A.Value }}) for instance {{ $labels.instance }}"
+
+    - name: EKS Worker high memory
+      folder: PTP-EKS
+      interval: 1m
+      alerts:
+        - uid: worker-high-memory
+          title: WorkerHighMemory
+          alertType: eks node
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 5m
+          severities:
+            - level: warning
+              expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.1
+              description: "Node {{ $labels.instance }} memory is filling up (< 10% left) ({{ $values.A.Value }})"
+            - level: critical
+              expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.05
+              description: "Node {{ $labels.instance }} memory is filling up (< 5% left) ({{ $values.A.Value }})"
+
+    - name: EKS Worker not ready
+      folder: PTP-EKS
+      interval: 1m
+      alerts:
+        - uid: worker-not-ready
+          title: WorkerNotReady
+          alertType: eks node
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 5m
+          severities:
+            - level: warning
+              expr: avg_over_time(kube_node_status_condition{condition="Ready", status!="true"}[5m]) == 1
+              description: "Node {{ $labels.instance }} has been unready for a long time"
+
+    - name: EKS Worker underutilized memory
+      folder: PTP-EKS
+      interval: 1m
+      alerts:
+        - uid: WorkerUnderutilizedMem
+          title: WorkerUnderutilizedMem
+          alertType: eks node
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 5m
+          severities:
+            - level: warning
+              expr: min_over_time(node_memory_MemFree_bytes[1w]) > node_memory_MemTotal_bytes * .8
+              description: "Node is using ({{ $values.A.Value }}) memory, the usage is < 20% for 1 week. Consider reducing memory space. ({{ $labels.instance }})"
+
+    # Trino alerts
+    - name: Trino Pod crashloopback
+      folder: MD-EKS
+      interval: 1m 
+      alerts:
+        - uid: trino-pod-crashLoopBacksOff
+          title: TrinoPodCrashLoopBack
+          alertType: eks pod
+          datasourceUid: P632AB3A0444F2B76
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 3m
+          extraLabels:
+            project: md
+            app: trino
+          execErrState: OK
+          severities:
+            - level: warning
+              expr: 'increase(kube_pod_container_status_restarts_total{job="kube-state-metrics", namespace="trino"}[10m]) > 3'
+              description: 'Pod {{ $labels.pod }} in namespace {{ $labels.namespace }} has been crashloopbackoff >3 times in the last 10 minutes.'
+            - level: critical
+              expr: 'increase(kube_pod_container_status_restarts_total{job="kube-state-metrics", namespace="trino"}[20m]) > 10'
+              description: 'Pod {{ $labels.pod }} in namespace {{ $labels.namespace }} has been crashloopbackoff >10 times in the last 20 minutes.'
+
+    - name: Trino Pod not healthy
+      folder: MD-EKS
+      interval: 1m
+      alerts:
+        - uid: trino-pod-not-healthy
+          title: TrinoPodNotHealthy
+          alertType: eks pod
+          datasourceUid: P632AB3A0444F2B76
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 3m
+          extraLabels:
+            project: md
+            app: trino
+          execErrState: OK
+          severities:
+            - level: warning
+              expr: min_over_time(sum by (namespace, pod) (kube_pod_status_phase{phase=~"Pending|Unknown|Failed", namespace="trino"} == 1)[5m:]) > 0
+              description: "Pod {{ $labels.pod }} in namespace {{ $labels.namespace }} has been in a non-ready state for longer than 5 minutes.\n"
+
+    - name: Trino Pod OOMKilled
+      folder: MD-EKS
+      interval: 1m
+      alerts:
+        - uid: trino-pod-OOMKilled
+          title: TrinoPodOOMKilled
+          alertType: eks pod
+          datasourceUid: P632AB3A0444F2B76
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 3m
+          extraLabels:
+            project: md
+            app: trino
+          execErrState: OK
+          severities:
+            - level: warning
+              expr: (increase(kube_pod_container_status_restarts_total{namespace="trino"}[5m]) >= 1) and ignoring (reason) min_over_time(kube_pod_container_status_last_terminated_reason{reason="OOMKilled", namespace="trino"}[5m]) == 1
+              description: "pod {{ $labels.pod }} in namespace {{ $labels.namespace }} has been OOMKilled {{ $values.A.Value }} times in the last 5 minutes."
+            - level: critical
+              expr: (increase(kube_pod_container_status_restarts_total{namespace="trino"}[10m]) >= 1) and ignoring (reason) min_over_time(kube_pod_container_status_last_terminated_reason{reason="OOMKilled", namespace="trino"}[10m]) == 1
+              description: "pod {{ $labels.pod }} in namespace {{ $labels.namespace }} has been OOMKilled {{ $values.A.Value }} times in the last 10 minutes."
+
+    # AISAC alerts
+    # Availability and health alerts
+    - name: AISAC EKS Pod crashloopback
+      folder: AISAC-EKS
+      interval: 1m  
+      alerts:
+        - uid: aisac-pod-crashLoopBackOff
+          title: AISACPodCrashLoopBack
+          alertType: eks pod
+          datasourceUid: P14DAE851038C3475
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 5m
+          extraLabels:
+            project: aisac
+          severities:
+            - level: warning
+              expr: 'increase(kube_pod_container_status_restarts_total{job="kube-state-metrics",namespace=~"aisac-.*"}[20m]) > 3'
+              description: 'Pod {{ $labels.pod }} in namespace {{ $labels.namespace }} has been crashloopbackoff >3 times in the last 20 minutes.'
+            - level: critical
+              expr: 'increase(kube_pod_container_status_restarts_total{job="kube-state-metrics",namespace=~"aisac-.*"}[20m]) > 10'
+              description: 'Pod {{ $labels.pod }} in namespace {{ $labels.namespace }} has been crashloopbackoff >10 times in the last 20 minutes.'
+
+    - name: AISAC EKS Pod not healthy
+      folder: AISAC-EKS
+      interval: 1m
+      alerts:
+        - uid: aisac-pod-not-healthy
+          title: AISACPodNotHealthy
+          alertType: eks pod
+          datasourceUid: P14DAE851038C3475
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 5m
+          extraLabels:
+            project: aisac
+          severities:
+            - level: warning
+              expr: 'min_over_time(sum by (namespace, pod) (kube_pod_status_phase{phase=~"Pending|Unknown|Failed",namespace=~"aisac-.*",pod=~"aisac-.*"})[15m:1m]) > 0'
+              description: "Pod {{ $labels.pod }} in namespace {{ $labels.namespace }} has been in a non-ready state for longer than 15 minutes."
+
+    - name: AISAC EKS Pod OOMKilled
+      folder: AISAC-EKS
+      interval: 1m
+      alerts:
+        - uid: aisac-pod-OOMKilled
+          title: AISACPodOOMKilled
+          alertType: eks pod
+          datasourceUid: P14DAE851038C3475
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 5m
+          extraLabels:
+            project: aisac
+          severities:
+            - level: warning
+              expr: '(kube_pod_container_status_restarts_total{namespace=~"aisac-.*"} - kube_pod_container_status_restarts_total{namespace=~"aisac-.*"} offset 10m >= 1) and ignoring (reason) min_over_time(kube_pod_container_status_last_terminated_reason{reason="OOMKilled",namespace=~"aisac-.*"}[10m]) == 1'
+              description: "pod {{ $labels.pod }} in namespace {{ $labels.namespace }} has been OOMKilled {{ $values.A.Value }} times in the last 10 minutes."
+            - level: critical
+              expr: '(kube_pod_container_status_restarts_total{namespace=~"aisac-.*"} - kube_pod_container_status_restarts_total{namespace=~"aisac-.*"} offset 20m >= 1) and ignoring (reason) min_over_time(kube_pod_container_status_last_terminated_reason{reason="OOMKilled",namespace=~"aisac-.*"}[20m]) == 1'
+              description: "pod {{ $labels.pod }} in namespace {{ $labels.namespace }} has been OOMKilled {{ $values.A.Value }} times in the last 20 minutes."
+
+    # Application alerts
+    - name: Application high error rate
+      folder: AISAC-APP
+      interval: 1m
+      alerts:
+        - uid: app-high-error-rate
+          title: AppHighErrorRate
+          alertType: application
+          datasourceUid: P14DAE851038C3475
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 2m
+          extraLabels:
+            project: aisac
+          severities:
+            - level: warning
+              expr: '(sum(rate(http_server_duration_milliseconds_count{app=~"aisac-.*",http_response_status_code=~"5.."}[5m])) by (app, instance) / sum(rate(http_server_duration_milliseconds_count{app=~"aisac-.*"}[5m])) by (app, instance)) * 100 > 5'
+              description: "Error rate is {{ $value }}% for instance {{ $labels.instance }}{{ with $labels.pod }} in pod {{ . }}{{ end }}{{ with $labels.namespace }} (namespace: {{ . }}){{ end }}"
+            - level: critical
+              expr: '(sum(rate(http_server_duration_milliseconds_count{app=~"aisac-.*",http_response_status_code=~"5.."}[5m])) by (app, instance) / sum(rate(http_server_duration_milliseconds_count{app=~"aisac-.*"}[5m])) by (app, instance)) * 100 > 10'
+              description: "Error rate is {{ $value }}% for instance {{ $labels.instance }}{{ with $labels.pod }} in pod {{ . }}{{ end }}{{ with $labels.namespace }} (namespace: {{ . }}){{ end }}"
+
+    - name: Application high request rate
+      folder: AISAC-APP
+      interval: 1m
+      alerts:
+        - uid: app-high-request-rate
+          title: AppHighRequestRate
+          alertType: application
+          datasourceUid: P14DAE851038C3475
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 2m
+          extraLabels:
+            project: aisac
+          severities:
+            - level: warning
+              expr: 'sum(rate(http_server_duration_milliseconds_count{app=~"aisac-.*"}[1m])) by (app, instance) > 100'
+              description: "Request rate is {{ $value | humanize }} req/s for instance {{ $labels.instance }}{{ with $labels.pod }} in pod {{ . }}{{ end }}{{ with $labels.namespace }} (namespace: {{ . }}){{ end }}"
+            - level: critical
+              expr: 'sum(rate(http_server_duration_milliseconds_count{app=~"aisac-.*"}[1m])) by (app, instance) > 200'
+              description: "Request rate is {{ $value | humanize }} req/s for instance {{ $labels.instance }}{{ with $labels.pod }} in pod {{ . }}{{ end }}{{ with $labels.namespace }} (namespace: {{ . }}){{ end }}"
+
+    - name: Application high response time
+      folder: AISAC-APP
+      interval: 1m
+      alerts:
+        - uid: app-high-response-time
+          title: AppHighResponseTime
+          alertType: application
+          datasourceUid: P14DAE851038C3475
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 5m
+          extraLabels:
+            project: aisac
+          severities:
+            - level: warning
+              expr: 'histogram_quantile(0.95, sum(rate(http_server_request_duration_seconds_bucket{app=~"aisac-.*"}[5m])) by (le, app, instance)) > 2'
+              description: "95th percentile response time is {{ $value }}s for instance {{ $labels.instance }}{{ with $labels.pod }} in pod {{ . }}{{ end }}{{ with $labels.namespace }} (namespace: {{ . }}){{ end }}"
+            - level: critical
+              expr: 'histogram_quantile(0.95, sum(rate(http_server_request_duration_seconds_bucket{app=~"aisac-.*"}[5m])) by (le, app, instance)) > 5'
+              description: "95th percentile response time is {{ $value }}s for instance {{ $labels.instance }}{{ with $labels.pod }} in pod {{ . }}{{ end }}{{ with $labels.namespace }} (namespace: {{ . }}){{ end }}"
+    
+    - name: Application high memory usage
+      folder: AISAC-APP
+      interval: 1m
+      alerts:
+        - uid: app-high-memory-usage
+          title: HighMemoryUsage
+          alertType: application
+          datasourceUid: P14DAE851038C3475
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 5m
+          extraLabels:
+            project: aisac
+          severities:
+            - level: warning
+              expr: 'go_memstats_alloc_bytes{job=~"aisac-.*"} / (1024 * 1024 * 1024) > 1'
+              description: "Memory usage is {{ $value }}GB for instance {{ $labels.instance }}{{ with $labels.pod }} in pod {{ . }}{{ end }}{{ with $labels.namespace }} (namespace: {{ . }}){{ end }}"
+            - level: critical
+              expr: 'go_memstats_alloc_bytes{job=~"aisac-.*"} / (1024 * 1024 * 1024) > 2'
+              description: "Memory usage is {{ $value }}GB for instance {{ $labels.instance }}{{ with $labels.pod }} in pod {{ . }}{{ end }}{{ with $labels.namespace }} (namespace: {{ . }}){{ end }}"
+
+    - name: Application too many goroutines
+      folder: AISAC-APP
+      interval: 1m
+      alerts:
+        - uid: app-high-cpu-usage-goroutines 
+          title: TooManyGoroutines
+          alertType: application
+          datasourceUid: P14DAE851038C3475
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 5m
+          extraLabels:
+            project: aisac
+          severities:
+            - level: warning
+              expr: 'go_goroutines{job=~"aisac-.*"} > 1000'
+              description: "Number of goroutines is {{ $value }} for instance {{ $labels.instance }}{{ with $labels.pod }} in pod {{ . }}{{ end }}{{ with $labels.namespace }} (namespace: {{ . }}){{ end }}"
+            - level: critical
+              expr: 'go_goroutines{job=~"aisac-.*"} > 2000'
+              description: "Number of goroutines is {{ $value }} for instance {{ $labels.instance }}{{ with $labels.pod }} in pod {{ . }}{{ end }}{{ with $labels.namespace }} (namespace: {{ . }}){{ end }}"
+
+    - name: Application high heap memory usage
+      folder: AISAC-APP
+      interval: 1m
+      alerts:
+        - uid: app-high-heap-memory-usage
+          title: HighHeapMemoryUsage
+          alertType: application
+          datasourceUid: P14DAE851038C3475
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 5m
+          extraLabels:
+            project: aisac
+          severities:
+            - level: warning
+              expr: 'go_memstats_heap_inuse_bytes{job=~"aisac-.*"} > 1073741824'
+              description: "Heap memory usage is {{ $value | humanize1024 }}B for instance {{ $labels.instance }}{{ with $labels.pod }} in pod {{ . }}{{ end }}{{ with $labels.namespace }} (namespace: {{ . }}){{ end }}. This may indicate memory leaks or heavy load."
+            - level: critical
+              expr: 'go_memstats_heap_inuse_bytes{job=~"aisac-.*"} > 2147483648'
+              description: "Heap memory usage is {{ $value | humanize1024 }}B for instance {{ $labels.instance }}{{ with $labels.pod }} in pod {{ . }}{{ end }}{{ with $labels.namespace }} (namespace: {{ . }}){{ end }}. This may indicate memory leaks or heavy load."
+      
+    - name: Application high process memory usage
+      folder: AISAC-APP
+      interval: 1m
+      alerts:
+        - uid: app-high-process-memory-usage
+          title: HighProcessMemoryUsage
+          alertType: application
+          datasourceUid: P14DAE851038C3475
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 5m
+          extraLabels:
+            project: aisac
+          severities:
+            - level: warning
+              expr: 'process_resident_memory_bytes{job=~"aisac-.*"} > 2147483648'
+              description: "Process memory usage is {{ $value | humanize1024 }}B for instance {{ $labels.instance }}{{ with $labels.pod }} in pod {{ . }}{{ end }}{{ with $labels.namespace }} (namespace: {{ . }}){{ end }}. Consider investigating memory consumption."
+            - level: critical
+              expr: 'process_resident_memory_bytes{job=~"aisac-.*"} > 4294967296'
+              description: "Process memory usage is {{ $value | humanize1024 }}B for instance {{ $labels.instance }}{{ with $labels.pod }} in pod {{ . }}{{ end }}{{ with $labels.namespace }} (namespace: {{ . }}){{ end }}. Consider investigating memory consumption."
+
+    - name: Application high CPU usage
+      folder: AISAC-APP
+      interval: 1m
+      alerts:
+        - uid: app-high-cpu-usage
+          title: HighCPUUsage
+          alertType: application
+          datasourceUid: P14DAE851038C3475
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 5m
+          extraLabels:
+            project: aisac
+          severities:
+            - level: warning
+              expr: 'process_cpu_seconds_total{job=~"aisac-.*"} > 0.8'
+              description: "CPU usage rate is {{ $value | humanizePercentage }} for instance {{ $labels.instance }}{{ with $labels.pod }} in pod {{ . }}{{ end }}{{ with $labels.namespace }} (namespace: {{ . }}){{ end }}. This may indicate CPU-intensive operations or inefficient algorithms."
+            - level: critical
+              expr: 'process_cpu_seconds_total{job=~"aisac-.*"} > 1.6'
+              description: "CPU usage rate is {{ $value | humanizePercentage }} for instance {{ $labels.instance }}{{ with $labels.pod }} in pod {{ . }}{{ end }}{{ with $labels.namespace }} (namespace: {{ . }}){{ end }}. This may indicate CPU-intensive operations or inefficient algorithms."
+
+    - name: Application high 4xx error rate
+      folder: AISAC-APP
+      interval: 1m
+      alerts:
+        - uid: app-high-4xx-error-rate
+          title: High4xxErrorRate
+          alertType: application
+          datasourceUid: P14DAE851038C3475
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 5m
+          extraLabels:
+            project: aisac
+          severities:
+            - level: warning
+              expr: "( sum(rate(http_server_duration_milliseconds_count{app=~\"aisac-.*\",http_response_status_code=~\"4..\"}[5m])) by (app, instance, http_route) / sum(rate(http_server_duration_milliseconds_count{app=~\"aisac-.*\"}[5m])) by (app, instance, http_route) ) * 100 > 20"
+              description: "App {{ $labels.app }} in namespace {{ $labels.namespace }} has a high 4xx error rate ({{ $values.A.Value | printf \"%.2f\" }}%) on route {{ $labels.http_route }} on instance {{ $labels.instance }}."
+            - level: critical
+              expr: "( sum(rate(http_server_duration_milliseconds_count{app=~\"aisac-.*\",http_response_status_code=~\"4..\"}[5m])) by (app, instance, http_route) / sum(rate(http_server_duration_milliseconds_count{app=~\"aisac-.*\"}[5m])) by (app, instance, http_route) ) * 100 > 30"
+              description: "App {{ $labels.app }} in namespace {{ $labels.namespace }} has a high 4xx error rate ({{ $values.A.Value | printf \"%.2f\" }}%) on route {{ $labels.http_route }} on instance {{ $labels.instance }}."
+
+    - name: Application high slow request rate
+      folder: AISAC-APP
+      interval: 1m
+      alerts:
+        - uid: app-high-slow-request-rate
+          title: HighSlowRequestRate
+          alertType: application
+          datasourceUid: P14DAE851038C3475
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 5m
+          extraLabels:
+            project: aisac
+          severities:
+            - level: warning
+              expr: "( sum(rate(http_server_duration_milliseconds_bucket{app=~\"aisac-.*\",le=\"+Inf\"}[5m])) by (app, instance) - sum(rate(http_server_duration_milliseconds_bucket{app=~\"aisac-.*\",le=\"1000\"}[5m])) by (app, instance) ) > 5"
+              description: "{{ $value | humanize }} requests/sec are taking >1 second to complete. This may impact user experience."
+            - level: critical
+              expr: "( sum(rate(http_server_duration_milliseconds_bucket{app=~\"aisac-.*\",le=\"+Inf\"}[5m])) by (app, instance) - sum(rate(http_server_duration_milliseconds_bucket{app=~\"aisac-.*\",le=\"1000\"}[5m])) by (app, instance) ) > 10"
+              description: "{{ $value | humanize }} requests/sec are taking >1 second to complete. This may impact user experience."
+    
+    - name: Application high very slow request rate
+      folder: AISAC-APP
+      interval: 1m
+      alerts:
+        - uid: app-high-very-slow-request-rate
+          title: VerySlowP99Latency
+          alertType: application
+          datasourceUid: P14DAE851038C3475
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 5m
+          extraLabels:
+            project: aisac
+          severities:
+            - level: warning
+              expr: "histogram_quantile(0.99, sum by (le, http_route, app, instance) ( rate(http_server_duration_milliseconds_bucket{app=~\"aisac-.*\"}[5m]) ) ) > 5000"
+              description: "P99 latency for route {{ $labels.http_route }} is {{ $value | humanize }}ms. Investigate slow queries or operations."
+            - level: critical
+              expr: "histogram_quantile(0.99, sum by (le, http_route, app, instance) ( rate(http_server_duration_milliseconds_bucket{app=~\"aisac-.*\"}[5m]) ) ) > 10000"
+              description: "P99 latency for route {{ $labels.http_route }} is {{ $value | humanize }}ms. Investigate slow queries or operations."
+    - name: Application low request rate
+      folder: AISAC-APP
+      interval: 1m
+      alerts:
+        - uid: app-low-request-rate
+          title: LowRequestRate
+          alertType: application
+          datasourceUid: P14DAE851038C3475
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 10m
+          extraLabels:
+            project: aisac
+          severities:
+            - level: warning
+              expr: 'sum(rate(http_server_duration_milliseconds_count{app=~"aisac-.*"}[5m])) by (app, instance) < 0.1'
+              description: "Request rate is {{ $value | printf \"%.2f\" }} req/sec. This may indicate connectivity issues or upstream problems."
+            - level: critical
+              expr: 'sum(rate(http_server_duration_milliseconds_count{app=~"aisac-.*"}[5m])) by (app, instance) < 0.05'
+              description: "Request rate is {{ $value | printf \"%.2f\" }} req/sec. This may indicate connectivity issues or upstream problems."
+    - name: Application high message processing latency
+      folder: AISAC-APP
+      interval: 1m
+      alerts:
+        - uid: app-high-msg-proc-latency
+          title: HighMessageProcessingLatency
+          alertType: application
+          datasourceUid: P14DAE851038C3475
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 5m
+          extraLabels:
+            project: aisac
+          severities:
+            - level: warning
+              expr: "histogram_quantile(0.95, sum by (messaging_subject, le, app) ( rate(messages_consumed_duration_milliseconds_bucket{ app=~\"aisac-.*\" }[5m]) ) ) > 5000"
+              description: "P95 message processing time for {{ $labels.messaging_subject }} is {{ $value | humanize }}ms. This may cause queue buildup."
+            - level: critical
+              expr: "histogram_quantile(0.95, sum by (messaging_subject, le, app) ( rate(messages_consumed_duration_milliseconds_bucket{ app=~\"aisac-.*\" }[5m]) ) ) > 10000"
+              description: "P95 message processing time for {{ $labels.messaging_subject }} is {{ $value | humanize }}ms. This may cause queue buildup."
+    - name: Application high message queue lag
+      folder: AISAC-APP
+      interval: 1m
+      alerts:
+        - uid: app-high-message-queue-lag
+          title: HighMessageQueueLag
+          alertType: application
+          datasourceUid: P14DAE851038C3475
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 5m
+          extraLabels:
+            project: aisac
+          severities:
+            - level: warning
+              expr: 'rate(messages_consumed_queue_lag_milliseconds{app=~"aisac-.*"}[5m]) > 10000'
+              description: "Queue lag rate is {{ $value | humanize }}ms. Messages are processing slower than they arrive."
+            - level: critical
+              expr: 'rate(messages_consumed_queue_lag_milliseconds{app=~"aisac-.*"}[5m]) > 20000'
+              description: "Queue lag rate is {{ $value | humanize }}ms. Messages are processing slower than they arrive."
+   
+    - name: Application high messages in flight ratio
+      folder: AISAC-APP
+      interval: 1m
+      alerts:
+        - uid: app-high-msgs-in-flight
+          title: HighMessagesInFlightRatio
+          alertType: application
+          datasourceUid: P14DAE851038C3475
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 5m
+          extraLabels:
+            project: aisac
+          severities:
+            - level: warning
+              expr: "sum by (messaging_subject, app) ( rate(messages_in_flight_ratio{app=~\"aisac-.*\"}[5m]) ) > 0.8"
+              description: "In-flight ratio for {{ $labels.messaging_subject }} is {{ $value | humanizePercentage }}. Consumer may be overwhelmed."
+            - level: critical
+              expr: "sum by (messaging_subject, app) ( rate(messages_in_flight_ratio{app=~\"aisac-.*\"}[5m]) ) > 0.9"
+              description: "In-flight ratio for {{ $labels.messaging_subject }} is {{ $value | humanizePercentage }}. Consumer may be overwhelmed."
+
+    - name: Application low message consumption rate
+      folder: AISAC-APP
+      interval: 1m
+      alerts:
+        - uid: app-low-msg-consume-rate
+          title: LowMessageConsumptionRate
+          alertType: application
+          datasourceUid: P14DAE851038C3475
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 10m
+          extraLabels:
+            project: aisac
+          severities:
+            - level: warning
+              expr: "sum by (messaging_subject, app) ( rate(messages_consumed_ratio_total{app=~\"aisac-.*\"}[5m]) ) < 0.01"
+              description: "Message consumption rate for {{ $labels.messaging_subject }} is {{ $value | printf \"%.4f\" }}. Consumer may be idle or disconnected."
+            - level: critical
+              expr: "sum by (messaging_subject, app) ( rate(messages_consumed_ratio_total{app=~\"aisac-.*\"}[5m]) ) < 0.005"
+              description: "Message consumption rate for {{ $labels.messaging_subject }} is {{ $value | printf \"%.4f\" }}. Consumer may be idle or disconnected."
+      
+  ### Database alerts
+    - name: Database connection issue
+      folder: AISAC-RDS
+      interval: 1m
+      alerts:
+        - uid: database-connection-issue
+          title: DatabaseConnectionIssue
+          alertType: database
+          datasourceUid: P14DAE851038C3475
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 2m
+          extraLabels:
+            project: aisac
+          severities:
+            - level: warning
+              expr: 'avg_over_time(application_health_status{component="postgres", container=~"aisac-.*"}[2m]) == 0'
+              description: "Database health check failed for instance {{ $labels.instance }}{{ with $labels.pod }} in pod {{ . }}{{ end }}{{ with $labels.namespace }} (namespace: {{ . }}){{ end }}"
+            - level: critical
+              expr: 'avg_over_time(application_health_status{component="postgres", container=~"aisac-.*"}[5m]) == 0'
+              description: "Database health check failed for instance {{ $labels.instance }}{{ with $labels.pod }} in pod {{ . }}{{ end }}{{ with $labels.namespace }} (namespace: {{ . }}){{ end }}"
+
+    - name: PostgreSQL Cache Performance
+      folder: AISAC-RDS
+      interval: 1m
+      alerts:
+        - uid: low-postgres-cache-hit-ratio
+          title: LowPostgresCacheHitRatio
+          alertType: database
+          datasourceUid: P14DAE851038C3475
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 15m
+          extraLabels:
+            project: aisac
+          severities:
+            - level: warning
+              expr: "postgres_cache_hit_ratio_percent{app=~\"aisac-.*\"} < 90 and rate(http_server_duration_milliseconds_count{app=~\"aisac-.*\"}[5m]) > 1"
+              description: "Cache hit ratio is {{ $value }}% (target: >90%). This may indicate insufficient shared_buffers or query inefficiency. Only alerts during meaningful traffic (>1 req/sec)."
+            - level: critical
+              expr: "postgres_cache_hit_ratio_percent{app=~\"aisac-.*\"} < 85 and rate(http_server_duration_milliseconds_count{app=~\"aisac-.*\"}[5m]) > 1"
+              description: "Cache hit ratio is {{ $value }}% (target: >90%). This may indicate insufficient shared_buffers or query inefficiency. Only alerts during meaningful traffic (>1 req/sec)."
+    
+    - name: PostgreSQL Rollback Rate Performance
+      folder: AISAC-RDS
+      interval: 1m
+      alerts:
+        - uid: high-postgres-rollback-rate
+          title: HighPostgresRollbackRate
+          alertType: database
+          datasourceUid: P14DAE851038C3475
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 3m
+          extraLabels:
+            project: aisac
+          severities:
+            - level: warning
+              expr: 'rate(postgres_transaction_rollbacks_total{service_name=~"aisac-.*"}[5m]) > 10'
+              description: "Rollback rate: {{ $value | humanize }}/sec. This may indicate application errors or constraint violations."
+            - level: critical
+              expr: 'rate(postgres_transaction_rollbacks_total{service_name=~"aisac-.*"}[10m]) > 20'
+              description: "Rollback rate: {{ $value | humanize }}/sec. This may indicate application errors or constraint violations."
+
+    - name: PostgreSQL Database Size
+      folder: AISAC-RDS
+      interval: 1m
+      alerts:
+        - uid: large-postgres-database-size
+          title: LargePostgresDatabaseSize
+          alertType: database
+          datasourceUid: P14DAE851038C3475
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 10m
+          extraLabels:
+            project: aisac
+          severities:
+            - level: warning
+              expr: 'postgres_database_size_bytes{service_name=~"aisac-.*"} > 10737418240'
+              description: "Database size is {{ $value | humanize1024 }}B. Consider archiving old data or reviewing retention policies."
+            - level: critical
+              expr: 'postgres_database_size_bytes{service_name=~"aisac-.*"} > 21474836480'
+              description: "Database size is {{ $value | humanize1024 }}B. Consider archiving old data or reviewing retention policies."
+
+  ### Redis alerts
+    - name: Redis connection issue
+      folder: AISAC-REDIS
+      interval: 1m
+      alerts:
+        - uid: redis-connection-issue
+          title: RedisConnectionIssue
+          alertType: redis
+          datasourceUid: P14DAE851038C3475
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 2m
+          extraLabels:
+            project: aisac
+          severities:
+            - level: warning
+              expr: 'avg_over_time(application_health_status{component="redis", container=~"aisac-.*"}[2m]) == 0'
+              description: "Redis health check failed for instance {{ $labels.instance }}{{ with $labels.pod }} in pod {{ . }}{{ end }}{{ with $labels.namespace }} (namespace: {{ . }}){{ end }}"
+            - level: critical
+              expr: 'avg_over_time(application_health_status{component="redis", container=~"aisac-.*"}[5m]) == 0'
+              description: "Redis health check failed for instance {{ $labels.instance }}{{ with $labels.pod }} in pod {{ . }}{{ end }}{{ with $labels.namespace }} (namespace: {{ . }}){{ end }}"
+
+    - name: Redis Cache Performance
+      folder: AISAC-REDIS
+      interval: 1m
+      alerts:
+        - uid: low-redis-cache-hit-ratio
+          title: LowRedisCacheHitRatio
+          alertType: redis
+          datasourceUid: P14DAE851038C3475
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 15m
+          extraLabels:
+            project: aisac
+          severities:
+            - level: warning
+              expr: "redis_keyspace_hit_ratio_percent{app=~\"aisac-.*\"} < 70 and rate(http_server_duration_milliseconds_count{app=~\"aisac-.*\"}[5m]) > 1"
+              description: "Hit ratio is {{ $value }}% (target: >90%). Consider reviewing cache TTL or warming strategy. Only alerts during meaningful traffic (>1 req/sec)."
+            - level: critical
+              expr: "redis_keyspace_hit_ratio_percent{app=~\"aisac-.*\"} < 65 and rate(http_server_duration_milliseconds_count{app=~\"aisac-.*\"}[5m]) > 1"
+              description: "Hit ratio is {{ $value }}% (target: >90%). Consider reviewing cache TTL or warming strategy. Only alerts during meaningful traffic (>1 req/sec)."
+    - name: Redis Memory Usage
+      folder: AISAC-REDIS
+      interval: 1m
+      alerts:
+        - uid: high-redis-memory-usage
+          title: HighRedisMemoryUsage
+          alertType: redis
+          datasourceUid: P14DAE851038C3475
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 5m
+          extraLabels:
+            project: aisac
+          severities:
+            - level: warning
+              expr: 'redis_used_memory_bytes{app=~"aisac-.*"} > 536870912'
+              description: "Memory usage: {{ $value | humanize1024 }}B. Consider eviction policy or increasing max memory."
+            - level: critical
+              expr: 'redis_used_memory_bytes{app=~"aisac-.*"} > 1073741824'
+              description: "Memory usage: {{ $value | humanize1024 }}B. Consider eviction policy or increasing max memory."
+
+    - name: Redis Memory Fragmentation
+      folder: AISAC-REDIS
+      interval: 1m
+      alerts:
+        - uid: high-redis-memory-fragmentation
+          title: HighRedisMemoryFragmentation
+          alertType: redis
+          datasourceUid: P14DAE851038C3475
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 10m
+          extraLabels:
+            project: aisac
+          severities:
+            - level: warning
+              expr: '(redis_used_memory_rss_bytes{service_name=~"aisac-.*"} / redis_used_memory_bytes{service_name=~"aisac-.*"}) > 1.5'
+              description: "Fragmentation ratio: {{ $value | printf \"%.2f\" }}. Consider restarting Redis during maintenance window to reclaim memory."
+            - level: critical
+              expr: '(redis_used_memory_rss_bytes{service_name=~"aisac-.*"} / redis_used_memory_bytes{service_name=~"aisac-.*"}) > 2'
+              description: "Fragmentation ratio: {{ $value | printf \"%.2f\" }}. Consider restarting Redis during maintenance window to reclaim memory."
+    - name: Redis High Load
+      folder: AISAC-REDIS
+      interval: 1m
+      alerts:
+        - uid: high-redis-operations-rate
+          title: HighRedisOperationsRate
+          alertType: redis
+          datasourceUid: P14DAE851038C3475
+          instant: true
+          intervalMs: 1000
+          maxDataPoints: 43200
+          refId: A
+          for: 5m
+          extraLabels:
+            project: aisac
+          severities:
+            - level: warning
+              expr: 'redis_ops_per_sec{service_name=~"aisac-.*"} > 10000'
+              description: "Operations rate: {{ $value | humanize }}/sec. Monitor for potential performance degradation."
+            - level: critical
+              expr: 'redis_ops_per_sec{service_name=~"aisac-.*"} > 20000'
+              description: "Operations rate: {{ $value | humanize }}/sec. Monitor for potential performance degradation."

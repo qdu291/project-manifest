@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-tika
+  namespace: argocd
+spec:
+  destination:
+    namespace: document-portal
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  sources:
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      path: charts/vnsilicon-service
+      helm:
+        releaseName: tika
+        valueFiles:
+          - $values/project-value/base-platform-value/aisac/tika/values.yaml
+          # - $values/project-value/aisac/{{ $.Values.spec.destination.folder }}/tika/values-dev.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      ref: values
+  syncPolicy:
+    {{- toYaml .Values.spec.syncPolicy | nindent 8 }}

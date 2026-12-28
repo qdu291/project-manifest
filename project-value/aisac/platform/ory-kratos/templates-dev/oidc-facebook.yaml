@@ -1,0 +1,50 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kratos-oidc-facebook
+data:
+  oidc.facebook.jsonnet: |
+    local claims = std.extVar('claims');
+
+    {
+      identity: {
+        traits: {
+          // Extract email from Facebook claims
+          email: if 'email' in claims && claims.email != null
+                then claims.email
+                else if 'id' in claims
+                then 'facebook_' + claims.id + '@placeholder.local'
+                else if 'sub' in claims
+                then 'facebook_' + claims.sub + '@placeholder.local'
+                else 'unknown@placeholder.local',
+
+          // Extract name structure with first and last name
+          name: {
+            first: if 'first_name' in claims && claims.first_name != null
+                  then claims.first_name
+                  else if 'given_name' in claims && claims.given_name != null
+                  then claims.given_name
+                  else if 'name' in claims && claims.name != null
+                  then std.split(claims.name, ' ')[0]
+                  else 'Facebook',
+
+            last: if 'last_name' in claims && claims.last_name != null
+                  then claims.last_name
+                  else if 'family_name' in claims && claims.family_name != null
+                  then claims.family_name
+                  else if 'name' in claims && claims.name != null && std.length(std.split(claims.name, ' ')) > 1
+                  then std.join(' ', std.split(claims.name, ' ')[1:])
+                  else 'User',
+          },
+
+          // Extract profile picture if available
+          picture: if 'picture' in claims && claims.picture != null
+                  then if std.isObject(claims.picture) && 'data' in claims.picture && 'url' in claims.picture.data
+                        then claims.picture.data.url
+                        else if std.isString(claims.picture)
+                        then claims.picture
+                        else ''
+                  else '',
+        },
+      },
+    }

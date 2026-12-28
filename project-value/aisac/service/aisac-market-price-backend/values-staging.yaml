@@ -1,0 +1,34 @@
+serviceName: aisac-market-price-backend
+vaultEnvFromPaths:
+  - aisac/data/service/market-price-backend
+  - aisac/data/common/service/market-price-backend
+  - aisac/data/base/redis
+  - aisac/data/base/postgres
+  - aisac/data/base/postgres-market-price
+image:
+  repository: 873579225208.dkr.ecr.ap-southeast-1.amazonaws.com/aisac-staging-market-price-backend
+  tag: v1.2.4
+migration:
+  enabled: true
+  command: ['./main', 'migrate', 'up']
+service:
+  port: 8080
+  containerPort: 8080
+  targetPort: 8080
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: 'true'
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/proxy-body-size: "100m"
+  rules:
+    - host: api.aisac-staging.vnsilicon.cloud
+      paths:
+        - path: /market-price(/|$)(.*)
+          pathType: ImplementationSpecific
+resources:
+  requests:
+    cpu: 10m
+    memory: 128Mi

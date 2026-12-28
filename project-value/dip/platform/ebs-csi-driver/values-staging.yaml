@@ -1,0 +1,26 @@
+controller:
+  serviceAccount:
+    annotations:
+      eks.amazonaws.com/role-arn: arn:aws:iam::292896548013:role/dip-staging-ebs-csi-role
+
+node:
+  serviceAccount:
+    annotations:
+      eks.amazonaws.com/role-arn: arn:aws:iam::292896548013:role/dip-staging-ebs-csi-role
+
+storageClasses:
+- allowVolumeExpansion: true
+  annotations:
+    storageclass.kubernetes.io/is-default-class: "true"
+  name: gp3
+  parameters:
+    encrypted: "true"
+    fsType: ext4
+    kmsKeyID: arn:aws:kms:ap-southeast-1:292896548013:key/7c35f8ce-784d-450f-8076-8e8923060da1
+    type: gp3
+  reclaimPolicy: Retain
+  volumeBindingMode: WaitForFirstConsumer
+
+sidecars:
+  snapshotter:
+    forceEnable: true

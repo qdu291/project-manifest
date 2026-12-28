@@ -1,0 +1,25 @@
+serviceName: ptp-worker-process-event-be
+vaultEnvFromPaths:
+  - ptp/data/service/worker-process-event
+  - ptp/data/common/service/worker-process-event
+  - ptp/data/base/mongodb/log
+  - ptp/data/base/mongodb/workflow
+  - ptp/data/base/postgres/master
+  - ptp/data/base/common
+image:
+  repository: 061051247257.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-dev-worker-process-event-be
+  tag: ea4056b
+
+podLabels:
+  metrics_scraping: "false"
+
+configmap:
+  enabled: true
+  data:
+    DIRECTUS_TOKEN: vault:ptp/data/service/controller-be#DIRECTUS_TOKEN
+externalSecret:
+  enabled: false
+service:
+  enabled: false
+nodeSelector:
+  kubernetes.io/arch: "arm64"

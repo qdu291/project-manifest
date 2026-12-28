@@ -1,0 +1,31 @@
+images:
+  airflow:
+    repository: 107597587604.dkr.ecr.ap-southeast-1.amazonaws.com/aisac-dev-aidata-airflow
+    tag: c638bfb-202602031023-12281
+airflowPodAnnotations:
+  vault.security.banzaicloud.io/vault-addr: "https://vault-internal.dip-dev.vnsilicon.cloud:443"
+workers:
+  serviceAccount:
+    annotations:
+      eks.amazonaws.com/role-arn: arn:aws:iam::107597587604:role/aisac-dev-aidata-airflow-role
+webserver:
+  serviceAccount:
+    annotations:
+      eks.amazonaws.com/role-arn: arn:aws:iam::107597587604:role/aisac-dev-aidata-airflow-role
+config:
+  secrets:
+    backend_kwargs: '{"connections_path": "platform/aidata/airflow/connections", "mount_point": "aisac", "auth_type": "kubernetes", "kubernetes_role": "aisac-app", "url": "https://vault-internal.dip-dev.vnsilicon.cloud", "auth_mount_point": "aisac"}'
+  logging:
+    remote_base_log_folder: 's3://aisac-dev-aidata-operation/airflow-log/'
+  webserver:
+    base_url: 'https://airflow.aisac-dev.vnsilicon.cloud'
+  core:
+    plugins_folder: /opt/airflow/dags/repo/plugins
+externalRedis:
+  host: redis.i.aisac-dev.io
+ingress:
+  web:
+    host: airflow.aisac-dev.vnsilicon.cloud
+dags:
+  gitSync:
+    branch: main

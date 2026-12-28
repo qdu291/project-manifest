@@ -1,0 +1,13 @@
+clusterName: ptp-staging
+serviceAccount:
+  create: true
+  name: aws-load-balancer-controller
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::235494779130:role/ptp-staging-aws-lb-controller-role
+region: ap-southeast-1
+vpcId: vpc-037373b6bad496790
+
+configureDefaultAffinity: false
+affinity: {}
+
+replicaCount: 1

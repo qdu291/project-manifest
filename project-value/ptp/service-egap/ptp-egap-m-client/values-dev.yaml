@@ -1,0 +1,39 @@
+serviceName: ptp-egap-m-client
+image:
+  repository: 061051247257.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-egap-dev-m-client
+  tag: "302ca01-202601280616-1922"
+
+podLabels:
+  metrics_scraping: "false"
+
+service:
+  port: 3000 # Updated to match the backend service port in the kustomize patch
+  containerPort: 3000
+  targetPort: 3000
+ingress:
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+  rules:
+    - host: egap.dt-dev.vnsilicon.cloud
+      paths:
+        - path: /m
+          pathType: Prefix
+livenessProbe:
+  httpGet:
+    path: /
+    port: http
+readinessProbe:
+  httpGet:
+    path: /
+    port: http
+# nodeSelector:
+#   Component: GPASS
+# tolerations:
+#   - key: app
+#     value: gpass
+#     effect: NoSchedule
+
+nodeSelector:
+  kubernetes.io/arch: "amd64"

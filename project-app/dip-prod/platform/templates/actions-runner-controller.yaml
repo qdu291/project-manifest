@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-actions-runner-controller
+  namespace: argocd
+spec:
+  destination:
+    namespace: arc-systems
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  sources:
+    - repoURL: ghcr.io/actions/actions-runner-controller-charts
+      chart: gha-runner-scale-set-controller
+      targetRevision: 0.12.1
+      helm:
+        releaseName: actions-runner-controller
+        # valueFiles:
+        #   - $values/project-value/base-platform-value/dip/actions-runner-controller/values.yaml
+        #   - $values/project-value/dip/{{ .Values.spec.destination.folder }}/actions-runner-controller/values-prod.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      ref: values
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

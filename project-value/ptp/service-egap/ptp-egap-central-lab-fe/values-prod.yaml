@@ -1,0 +1,72 @@
+serviceName: ptp-egap-central-lab-fe
+vaultEnvFromPaths:
+  - ptp/data/service/egap/central-lab-fe
+image:
+  repository: 495456316963.dkr.ecr.ap-southeast-7.amazonaws.com/ptp-egap-prod-central-lab-fe
+  tag: "latest"
+
+podLabels:
+  metrics_scraping: "false"
+
+service:
+  enabled: true
+  type: ClusterIP
+  port: 3000 # Updated to match the backend service port in the kustomize patch
+  containerPort: 3000
+  targetPort: 3000
+ingress:
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+  rules:
+    - host: gpass.e-trace.bks.com
+      paths:
+        - path: /central-lab
+          pathType: Prefix
+    - host: gpass.doa.go.th
+      paths:
+        - path: /central-lab
+          pathType: Prefix
+    - host: gpass.bks.com
+      paths:
+        - path: /central-lab
+          pathType: Prefix
+configmap:
+  enabled: false
+externalSecret:
+  enabled: false
+# scaledObject:
+#   enabled: true
+#   cooldownPeriod: 300
+#   maxReplicaCount: 2
+#   minReplicaCount: 1
+#   pollingInterval: 60
+#   behavior:
+#     scaleDown:
+#       policies:
+#         - periodSeconds: 300
+#           type: Pods
+#           value: 1
+#       stabilizationWindowSeconds: 300
+#     scaleUp:
+#       policies:
+#         - periodSeconds: 60
+#           type: Pods
+#           value: 1
+#       stabilizationWindowSeconds: 60
+#   triggers:
+#     - metadata:
+#         value: "60"
+#       metricType: Utilization
+#       type: cpu
+#     - metadata:
+#         value: "60"
+#       metricType: Utilization
+#       type: memory
+nodeSelector:
+  Component: GPASS
+tolerations:
+  - key: app
+    value: gpass
+    effect: NoSchedule

@@ -1,0 +1,48 @@
+serviceName: ptp-edge-be
+vaultEnvFromPaths:
+  - ptp/data/service/edge
+  - ptp/data/common/service/edge
+  - ptp/data/base/postgres/master
+  - ptp/data/base/mongodb/log
+  - ptp/data/base/mongodb/workflow
+  - ptp/data/base/common
+  - ptp/data/base/meilisearch
+image:
+  repository: 061051247257.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-dev-edge-be
+  tag: "182e2e2"
+# ingress:
+#   enabled: true
+#   ingressClassName: nginx
+#   annotations:
+#     external-dns.alpha.kubernetes.io/exclude: "true"
+#     nginx.ingress.kubernetes.io/rewrite-target: /$2
+#     nginx.ingress.kubernetes.io/use-regex: "true"
+#     nginx.ingress.kubernetes.io/proxy-body-size: 15m
+#   rules:
+#     - host: dt-dev.vnsilicon.cloud
+#       paths:
+#         - path: /api/edge(/|$)(.*)
+#           pathType: ImplementationSpecific
+# extraIngress:
+#   - name: ptp-edge-be-private
+#     ingressClassName: nginx-private
+#     rules:
+#       - host: edge.i.ptp-dev.io
+#         paths:
+#           - path: /
+#             pathType: Prefix
+extraService:
+  - name: ptp-edge-be-private
+    type: ClusterIP
+    port: 8000
+    containerPort: 8000
+    protocol: TCP
+configmap:
+  enabled: true
+  data:
+    DIRECTUS_TOKEN: vault:ptp/data/service/controller-be#DIRECTUS_TOKEN
+externalSecret:
+  enabled: false
+
+nodeSelector: 
+  kubernetes.io/arch: "arm64"

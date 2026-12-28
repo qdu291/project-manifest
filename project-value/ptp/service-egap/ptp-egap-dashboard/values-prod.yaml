@@ -1,0 +1,50 @@
+serviceName: ptp-egap-dashboard
+vaultEnvFromPaths:
+  - ptp/data/service/egap/dashboard
+image:
+  repository: 495456316963.dkr.ecr.ap-southeast-7.amazonaws.com/ptp-egap-prod-dashboard
+  tag: v1.1.14-hf-arm
+
+podLabels:
+  metrics_scraping: "false"
+
+service:
+  enabled: true
+  type: ClusterIP
+  port: 3000 # Updated to match the backend service port in the kustomize patch
+  containerPort: 3000
+  targetPort: 3000
+ingress:
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+  rules:
+    - host: gpass.e-trace.bks.com
+      paths:
+        - path: /dashboard
+          pathType: Prefix
+    - host: gpass.doa.go.th
+      paths:
+        - path: /dashboard
+          pathType: Prefix
+    - host: gpass.bks.com
+      paths:
+        - path: /dashboard
+          pathType: Prefix
+configmap:
+  enabled: false
+
+resources:
+  requests:
+    cpu: 30m
+    memory: 256Mi
+
+nodeSelector: 
+  kubernetes.io/arch: "arm64"
+
+tolerations:
+- key: "architecture"
+  operator: "Equal"
+  value: "arm64"
+  effect: "NoSchedule"

@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-portkey-gateway
+  namespace: argocd
+spec:
+  destination:
+    namespace: portkey-gateway
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  sources:
+    - repoURL: https://portkey-ai.github.io/helm
+      chart: gateway
+      targetRevision: 1.5.0
+      helm:
+        releaseName: portkey-gateway
+        valueFiles:
+          - $values/project-value/base-platform-value/aisac/portkey-gateway/values.yaml
+          - $values/project-value/aisac/{{ .Values.spec.destination.folder }}/portkey-gateway/values-dev.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      ref: values
+  syncPolicy:
+    managedNamespaceMetadata:
+      labels:
+        sidecar-injector: enabled
+    {{- toYaml .Values.spec.syncPolicy | nindent 4 }}

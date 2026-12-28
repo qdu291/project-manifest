@@ -1,0 +1,48 @@
+serviceName: ptp-egap-gpass-website
+vaultEnvFromPaths:
+  - ptp/data/service/egap/gpass-website
+image:
+  repository: 235494779130.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-egap-staging-gpass-website
+  tag: "v1.4.6-hf-arm"
+
+podLabels:
+  metrics_scraping: "false"
+
+service:
+  enabled: true
+  type: ClusterIP
+  port: 3000
+  containerPort: 3000
+  targetPort: 3000
+  protocol: TCP
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+  rules:
+    - host: egap.dt-staging.bks.com
+      paths:
+        - path: /api/change-locale
+          pathType: Exact
+        - path: /
+          pathType: Prefix
+configmap:
+  enabled: false
+externalSecret:
+  enabled: false
+# nodeSelector:
+#   Component: GPASS
+# tolerations:
+#   - key: app
+#     value: gpass
+#     effect: NoSchedule
+
+nodeSelector:
+  kubernetes.io/arch: "amd64"
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 256Mi

@@ -1,0 +1,28 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: initdb-cm
+data:
+  init.sh: |
+    #!/bin/bash
+    set -e
+    echo "Starting database initialization..."
+
+    mysql -uroot -p"${DB_ROOT_PASSWORD}" <<EOF
+    CREATE DATABASE IF NOT EXISTS openmetadata_db;
+    CREATE USER IF NOT EXISTS 'openmetadata_user'@'%' IDENTIFIED BY "${DB_PASSWORD}";
+    GRANT ALL PRIVILEGES ON openmetadata_db.* TO 'openmetadata_user'@'%' WITH GRANT OPTION;
+    FLUSH PRIVILEGES;
+    EOF
+    
+    echo "OpenMetadata database and user created."
+
+    mysql -uroot -p"${DB_ROOT_PASSWORD}" <<EOF
+    CREATE DATABASE IF NOT EXISTS airflow_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+    CREATE USER IF NOT EXISTS 'airflow_user'@'%' IDENTIFIED BY "${AIRFLOW_DB_PASSWORD}";
+    GRANT ALL PRIVILEGES ON airflow_db.* TO 'airflow_user'@'%' WITH GRANT OPTION;
+    FLUSH PRIVILEGES;
+    EOF
+
+    echo "Airflow database and user created."
+    echo "Database initialization completed."

@@ -1,0 +1,43 @@
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::574205321059:role/dip-dev-mimir-sa-role
+
+mimir:
+  structuredConfig:
+    blocks_storage:
+      s3: 
+        bucket_name: dip-dev-mimir-bucket
+
+runtimeConfig:
+  overrides:
+    md-dev:
+      out_of_order_time_window: 4h
+    ptp-dev:
+      out_of_order_time_window: 4h
+    aisac-dev:
+      out_of_order_time_window: 4h
+    aidata-dev:
+      out_of_order_time_window: 4h
+
+nginx:
+  ingress:
+    hosts:
+      - host: mimir.dip-dev.vnsilicon.cloud
+        paths:
+          - path: /
+            pathType: ImplementationSpecific
+    tls: []
+
+  image:
+    registry: 574205321059.dkr.ecr.ap-southeast-1.amazonaws.com
+    repository: mimir
+    tag: nginx-1.28-alpine
+    
+  nodeSelector:
+    kubernetes.io/arch: "amd64"
+
+ingester:
+  replicas: 1
+  resources:
+    requests:
+      memory: 1.5Gi

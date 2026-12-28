@@ -1,0 +1,42 @@
+serviceName: ptp-ephyto-be
+vaultEnvFromPaths:
+  - ptp/data/service/ephyto
+  - ptp/data/common/service/ephyto
+  - ptp/data/base/mongodb/log
+  - ptp/data/base/mongodb/ephyto
+  - ptp/data/base/common
+image:
+  repository: 061051247257.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-dev-ephyto-be
+  tag: d4c8a28
+
+podLabels:
+  metrics_scraping: "false"
+
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+  rules:
+    - host: dt-dev.vnsilicon.cloud
+      paths:
+        - path: /api/ephyto(/|$)(.*)
+          pathType: ImplementationSpecific
+extraIngress:
+  - name: ptp-ephyto-private
+    ingressClassName: nginx-private
+    rules:
+      - host: ephyto.i.ptp-dev.io
+        paths:
+          - path: /
+            pathType: Prefix
+configmap:
+  enabled: false
+externalSecret:
+  enabled: false
+
+nodeSelector: 
+  kubernetes.io/arch: "arm64"

@@ -1,0 +1,17 @@
+controller:
+  serviceAccount:
+    automountServiceAccountToken: true
+    create: true
+    name: ebs-csi-controller-sa
+  tolerations:
+    - key: platform
+      value: "true"
+      effect: NoSchedule
+  nodeSelector:
+    platform: "true"
+
+node:
+  serviceAccount:
+    automountServiceAccountToken: true
+    create: true
+    name: ebs-csi-node-sa

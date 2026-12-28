@@ -1,0 +1,59 @@
+proxyAddr: "teleport.dip-dev.vnsilicon.cloud:443"
+authToken: "5ecfb40c627b47be320246e4a945d463"
+databases:
+  - name: postgres-aa-ocr-dev
+    uri: aa-ocr-dev.cdogeii44xg5.ap-southeast-1.rds.amazonaws.com:5432
+    protocol: postgres
+    description: "aa-ocr-dev postgres"
+    admin_user:
+      name: teleport-admin
+    aws:
+      region: "ap-southeast-1"
+    static_labels:
+      Project: AA-OCR
+      Environment: dev
+      db: postgres
+apps:
+  - name: growthbook-dev
+    uri: http://growthbook.growthbook.svc.cluster.local:3000
+    labels:
+      Project: shared
+      Environment: dev
+  - name: vault-dev
+    uri: tcp://vault-internal.dip-dev.vnsilicon.cloud:443
+    public_addr: vault-internal.dip-dev.vnsilicon.cloud
+    labels:
+      Project: shared
+      Environment: dev
+  - name: postgres-aa-ocr-dev-tcp
+    uri: tcp://aa-ocr-dev.cdogeii44xg5.ap-southeast-1.rds.amazonaws.com:5432
+    labels:
+      Project: AA-OCR
+      Environment: dev
+      db: postgres
+  - name: redis-aa-ocr-dev-tcp
+    uri: tcp://aa-ocr-dev.eea98v.ng.0001.apse1.cache.amazonaws.com:6379
+    labels:
+      Project: AA-OCR
+      Environment: dev
+      db: postgres
+  - name: guacamole-dev
+    uri: http://guacamole-client.guacamole.svc.cluster.local:8080/guacamole
+    labels:
+      Project: AA-OCR
+      Environment: dev
+  - name: featbit-ui
+    uri: http://featbit-ui.featbit.svc.cluster.local:8081
+    labels:
+      Project: shared
+      Environment: dev
+      FE: "true"
+  - name: dip-dev-navavej-health-checkup-ssh
+    uri: tcp://172.16.69.21:22
+    labels:
+      Project: shared
+      Environment: dev
+      FE: "true"
+annotations:
+  serviceAccount:
+    eks.amazonaws.com/role-arn: arn:aws:iam::574205321059:role/dip-dev-ap-southeast-1-teleport-role

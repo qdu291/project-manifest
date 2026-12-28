@@ -1,0 +1,8 @@
+env:
+  VAULT_ADDR: https://vault-internal.dip-dev.vnsilicon.cloud
+  VAULT_PATH: "aisac"
+  VAULT_ROLE: "aisac-app"
+
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::107597587604:role/aisac-dev-ap-southeast-1-bank-vault-webhook-role

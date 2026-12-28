@@ -1,0 +1,59 @@
+serviceName: aisac-notification-backend
+vaultEnvFromPaths:
+  - aisac/data/sandbox/service/notification-backend
+  - aisac/data/sandbox/base/postgres-notification-backend
+  - aisac/data/common/service/notification-backend
+image:
+  repository: 873579225208.dkr.ecr.ap-southeast-1.amazonaws.com/aisac-staging-notification-backend
+  tag: v1.2.5
+migration:
+  enabled: true
+  command: ['./main', 'migrate', 'up']
+serviceAccount:
+  create: true
+  name: aisac-notification-backend
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::873579225208:role/aisac-staging-notification-backend-role
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: 'true'
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+  rules:
+    - host: api.aisac-sandbox.vnsilicon.cloud
+      paths:
+        - path: /notification(/|$)(.*)
+          pathType: ImplementationSpecific
+externalSecret:
+  enabled: true
+  secrets:
+    - remoteRef:
+        key: "service/notification-backend"
+        property: FCM_CREDENTIALS
+      secretKey: fcm-credentials.json
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: clustersecretstore-vault
+extraVolumes:
+  - name: fcm-credentials
+    secret:
+      secretName: aisac-notification-backend
+extraVolumeMounts:
+  - name: fcm-credentials
+    mountPath: /tmp
+    readOnly: false
+tolerations:
+  - effect: NoSchedule
+    key: sandbox
+    operator: Equal
+    value: "true"
+nodeSelector:
+  sandbox: "true"
+  kubernetes.io/arch: amd64
+resources:
+  requests:
+    cpu: 10m
+    memory: 128Mi

@@ -1,0 +1,314 @@
+global:
+  imageRegistry: null
+  imagePullSecrets: []
+replicas: 1
+headlessService: false
+
+podAnnotations:
+  secrets-reloader.security.bank-vaults.io/reload-on-secret-change: "true"
+  vault.security.banzaicloud.io/vault-path: "dip"
+  vault.security.banzaicloud.io/vault-skip-verify: "true"
+  vault.security.banzaicloud.io/vault-env-from-path: "dip/data/platform/grafana"
+
+service:
+  enabled: true
+  type: ClusterIP
+resources:
+  requests:
+    cpu: 1000m
+    memory: 1024Mi
+nodeSelector: {}
+tolerations: []
+affinity: {}
+topologySpreadConstraints: []
+persistence:
+  type: pvc
+  enabled: true
+  accessModes:
+    - ReadWriteOnce
+  size: 10Gi
+datasources: {}
+alerting: {}
+notifiers: {}
+dashboardProviders:
+  dashboardproviders.yaml:
+    apiVersion: 1
+    providers:
+      - name: "eks-metric-api-server"
+        orgId: 1
+        folder: "Kubernetes"
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/eks-metric-api-server
+      - name: eks-metric-nats-jetstream
+        orgId: 1
+        folder: "Kubernetes"
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/eks-metric-nats-jetstream
+      - name: "eks-metric-nats"
+        orgId: 1
+        folder: "Kubernetes"
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/eks-metric-nats
+      - name: "eks-metric-nginx"
+        orgId: 1
+        folder: "Kubernetes"
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/eks-metric-nginx
+      - name: "rds-metric-postgres"
+        orgId: 1
+        folder: "RDS"
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/rds-metric-postgres
+      - name: "elasticache-metric-redis"
+        orgId: 1
+        folder: "Redis"
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/elasticache-metric-redis
+      - name: "eks-metric-dashboard"
+        orgId: 1
+        folder: "Kubernetes"
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/eks-metric-dashboard
+      - name: "eks-metric-coredns"
+        orgId: 1
+        folder: "Kubernetes"
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/eks-metric-coredns
+      - name: "eks-metric-global"
+        orgId: 1
+        folder: "Kubernetes"
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/eks-metric-global
+      - name: "eks-metric-namespaces"
+        orgId: 1
+        folder: "Kubernetes"
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/eks-metric-namespaces
+      - name: "eks-metric-pods"
+        orgId: 1
+        folder: "Kubernetes"
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/eks-metric-pods
+      - name: "eks-metric-view-node"
+        orgId: 1
+        folder: "Kubernetes"
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/eks-metric-view-node
+      - name: "eks-metric-deployment"
+        orgId: 1
+        folder: "Kubernetes"
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/eks-metric-deployment
+      - name: "eks-metric-statefulset"
+        orgId: 1
+        folder: "Kubernetes"
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/eks-metric-statefulset
+      - name: "eks-metric-node-exporter"
+        orgId: 1
+        folder: "Kubernetes"
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/eks-metric-node-exporter
+      - name: "eks-metric-blackbox"
+        orgId: 1
+        folder: "Kubernetes"
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/eks-metric-blackbox
+      - name: "app-log"
+        orgId: 1
+        folder: "App"
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/app-log
+      - name: "app-status"
+        orgId: 1
+        folder: "App"
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/app-status
+      - name: "app-metric-overview"
+        orgId: 1
+        folder: "App"
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/app-metric-overview
+      - name: "app-metric-resource-usage"
+        orgId: 1
+        folder: "App"
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/app-metric-resource-usage
+      - name: "app-metric-traffic-analyzer"
+        orgId: 1
+        folder: "App"
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/app-metric-traffic-analyzer
+      - name: "trino-dashboard"
+        orgId: 1
+        folder: "Trino"
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/trino-dashboard
+      - name: "app-md-metric"
+        orgId: 1
+        folder: "MD"
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/app-md-metric
+      - name: "forecast-engine"
+        orgId: 1
+        folder: "MD"
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/forecast-engine
+      - name: "md-ai-service"
+        orgId: 1
+        folder: "MD"
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/md-ai-service
+      - name: "ptp-egap-lkagent-data-service"
+        orgId: 1
+        folder: "PTP"
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/ptp-egap-lkagent-data-service
+      - name: "app-aisac-go-metrics"
+        orgId: 1
+        folder: "AISAC-APP"
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/app-aisac-go-metrics
+      - name: "app-aisac-k8s-metrics"
+        orgId: 1
+        folder: "AISAC-APP"
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/app-aisac-k8s-metrics
+      - name: "aisac-service-overview"
+        orgId: 1
+        folder: "AISAC-APP"
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/aisac-service-overview
+dashboardsConfigMaps: 
+  app-log: app-log
+  app-status: app-status
+  app-md-metric: app-md-metric
+  app-metric-overview: app-metric-overview
+  app-metric-resource-usage: app-metric-resource-usage
+  app-metric-traffic-analyzer: app-metric-traffic-analyzer
+  eks-metric-api-server: eks-metric-api-server
+  eks-metric-blackbox: eks-metric-blackbox
+  eks-metric-coredns: eks-metric-coredns
+  eks-metric-dashboard: eks-metric-dashboard
+  eks-metric-deployment: eks-metric-deployment
+  eks-metric-global: eks-metric-global
+  eks-metric-namespaces: eks-metric-namespaces
+  eks-metric-nats-jetstream: eks-metric-nats-jetstream
+  eks-metric-nats: eks-metric-nats
+  eks-metric-nginx: eks-metric-nginx
+  eks-metric-node-exporter: eks-metric-node-exporter
+  eks-metric-pods: eks-metric-pods
+  eks-metric-statefulset: eks-metric-statefulset
+  eks-metric-view-node: eks-metric-view-node
+  elasticache-metric-redis: elasticache-metric-redis
+  rds-metric-postgres: rds-metric-postgres
+  trino-dashboard: trino-dashboard
+  forecast-engine: forecast-engine
+  md-ai-service: md-ai-service
+  ptp-egap-lkagent-data-service: ptp-egap-lkagent-data-service
+  app-aisac-go-metrics: app-aisac-go-metrics
+  app-aisac-k8s-metrics: app-aisac-k8s-metrics
+  aisac-service-overview: aisac-service-overview
+
+sidecar:
+  logLevel: DEBUG
+  skipTlsVerify: true
+  datasources:
+    enabled: true
+  dashboards:
+    enabled: false
+  alerts:
+    enabled: true
+    label: grafana_alert
+    skipReload: false
+    initAlerts: false
+    searchNamespace: grafana
+    maxTotalRetries: 10
+    maxConnectRetries: 10

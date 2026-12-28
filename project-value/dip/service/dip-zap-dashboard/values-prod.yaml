@@ -1,0 +1,95 @@
+revisionHistoryLimit: 2
+serviceName: zap-dashboard
+vaultEnvFromPaths:
+  - dip/data/service/zap-dashboard
+podAnnotations:
+  reloader.stakater.com/auto: "true"
+  secrets-reloader.security.bank-vaults.io/reload-on-secret-change: "true"
+  vault.security.banzaicloud.io/vault-skip-verify: "true"
+  vault.security.banzaicloud.io/vault-image: "hashicorp/vault:1.21"
+image:
+  repository: 782483304189.dkr.ecr.ap-southeast-7.amazonaws.com/zap-dashboard
+  tag: v1.1.0
+  pullPolicy: IfNotPresent
+service:
+  enabled: true
+  type: ClusterIP
+  port: 8000
+  containerPort: 8000
+  targetPort: 8000
+  protocol: TCP
+resources:
+  requests:
+    cpu: 100m
+    memory: 512Mi
+affinity:
+  podAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+    - weight: 100
+      podAffinityTerm:
+        labelSelector:
+          matchExpressions:
+          - key: app.kubernetes.io/name
+            operator: In
+            values:
+            - zap-dashboard
+        topologyKey: kubernetes.io/hostname
+persistentVolumeClaims:
+  - name: zap-public
+    storageClassName: gp3
+    accessModes:
+      - ReadWriteOnce
+    resources:
+      requests:
+        storage: 20Gi
+extraVolumes:
+  - name: zap-public
+    persistentVolumeClaim:
+      claimName: zap-public
+extraVolumeMounts:
+  - name: zap-public
+    mountPath: /data
+    readOnly: false
+scaledObject:
+  enabled: false
+  cooldownPeriod: 300
+  maxReplicaCount: 1
+  minReplicaCount: 1
+  pollingInterval: 60
+  behavior:
+    scaleDown:
+      policies:
+        - periodSeconds: 300
+          type: Pods
+          value: 1
+      stabilizationWindowSeconds: 300
+    scaleUp:
+      policies:
+        - periodSeconds: 60
+          type: Pods
+          value: 1
+      stabilizationWindowSeconds: 60
+  triggers:
+    - metadata:
+        value: "60"
+      metricType: Utilization
+      type: cpu
+    - metadata:
+        value: "60"
+      metricType: Utilization
+      type: memory
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+    external-dns.alpha.kubernetes.io/hostname: zap.dip-prod.vnsilicon.cloud
+  rules:
+    - host: zap.dip-prod.vnsilicon.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+configmap:
+  enabled: false
+externalSecret:
+  enabled: false

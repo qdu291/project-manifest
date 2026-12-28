@@ -1,0 +1,16 @@
+console:
+  ingress:
+    enabled: true
+    className: nginx-private
+    hosts:
+      - host: redpanda.i.aisac-staging.io
+        paths:
+          - path: /
+            pathType: ImplementationSpecific
+    tls: []
+
+  console:
+    config:
+      redpanda:
+        adminApi:
+          enabled: true

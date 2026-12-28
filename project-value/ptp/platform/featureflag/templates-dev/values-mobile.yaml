@@ -1,0 +1,13 @@
+featureflag:
+  enabled: true
+  name: featureflag-mobile
+  flags:
+    fe:
+      state: "ENABLED"
+      variants:
+        "var-mobile-bar": "mobile-BAR"
+        "var-mobile-baz": "mobile-BAZ"
+      defaultVariant: "var-mobile-bar"
+      targeting: {}
+featureflagsource:
+  enabled: false

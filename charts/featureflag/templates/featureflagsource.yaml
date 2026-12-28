@@ -1,0 +1,17 @@
+{{- if .Values.featureflagsource.enabled -}}
+apiVersion: core.openfeature.dev/v1beta1
+kind: FeatureFlagSource
+metadata:
+  name: {{ .Values.featureflagsource.name }}
+spec:
+  sources:
+  {{- range $sourceKey, $sourceValue := .Values.featureflagsource.sources }}
+    - source: {{ $sourceValue.source }}
+      provider: {{ $sourceValue.provider }}
+    {{- if $sourceValue.port }}
+    port: {{ $sourceValue.port }}
+    {{- end }}
+  {{- end }}
+  resources:
+  {{- .Values.featureflagsource.resources | default dict | toYaml | nindent 4 }}
+{{- end }}

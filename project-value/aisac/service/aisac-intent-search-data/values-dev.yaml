@@ -1,0 +1,53 @@
+serviceName: aisac-intent-search-data
+vaultEnvFromPaths:
+  - aisac/data/service/aidata/intent-search-data
+  - aisac/data/common/service/aidata/intent-search-data
+image:
+  repository: 107597587604.dkr.ecr.ap-southeast-1.amazonaws.com/aisac-dev-aidata-intent-search-data
+  tag: df12410
+service:
+  enabled: true
+  type: ClusterIP
+  port: 8000
+  containerPort: 8000
+  targetPort: 8000
+  protocol: TCP
+ingress:
+  enabled: true
+  ingressClassName: nginx-private
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: 30m
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+  rules:
+    - host: api.i.aisac-dev.io
+      paths:
+        - path: /intent(/|$)(.*)
+          pathType: ImplementationSpecific
+  tls: [] # Removed TLS configuration as per the kustomize patch
+resources:
+  requests:
+    cpu: 50m
+    memory: 1Gi
+tolerations:
+  - key: "app"
+    operator: "Equal"
+    value: "aidata"
+    effect: "NoSchedule"
+affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/arch
+              operator: In
+              values:
+                - amd64
+            - key: Component
+              operator: In
+              values:
+                - AIDATA
+            - key: karpenter.k8s.aws/instance-category
+              operator: In
+              values:
+                - r

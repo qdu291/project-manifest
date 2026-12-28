@@ -1,0 +1,51 @@
+apiVersion: opentelemetry.io/v1alpha1
+kind: Instrumentation
+metadata:
+  name: otel-instrumentation
+spec:
+  # OTLP exporter configuration
+  # This tells the injected instrumentation where to send telemetry
+  exporter:
+    # Endpoint of the collector - use the central collector service
+    endpoint: http://otel-collector-collector:4318
+
+  # Propagators determine how trace context is passed between services
+  # W3C tracecontext and baggage are the standard propagators
+  propagators:
+    - tracecontext    # W3C Trace Context propagation
+    - baggage         # W3C Baggage propagation
+    - b3              # B3 propagation for Zipkin compatibility
+
+  # Sampler configuration controls which traces are collected
+  # This is critical for managing telemetry volume in production
+  sampler:
+    # parentbased_traceidratio respects parent span's sampling decision
+    # and applies ratio sampling to root spans
+    type: parentbased_traceidratio
+    # Sample 50% of traces - adjust based on your needs
+    # Use 1.0 for development, lower values for high-traffic production
+    argument: "0.5"
+
+  # Environment variables injected into all instrumented containers
+  # These configure the OpenTelemetry SDK behavior
+  env:
+    # Enable debug logging for troubleshooting (disable in production)
+    - name: OTEL_LOG_LEVEL
+      value: info
+    # Service name can be overridden per-pod using annotations
+    - name: OTEL_SERVICE_NAME
+      valueFrom:
+        fieldRef:
+          fieldPath: metadata.labels['app']
+
+  # Python-specific instrumentation configuration
+  python:
+    # Container image containing Python instrumentation
+    image: ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-python:latest
+    env:
+      # Configure Python SDK options
+      - name: OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED
+        value: "true"
+      # Configure which libraries to instrument
+      - name: OTEL_PYTHON_DISABLED_INSTRUMENTATIONS
+        value: ""

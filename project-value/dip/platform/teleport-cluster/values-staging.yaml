@@ -1,0 +1,18 @@
+clusterName: "teleport.dip-staging.vnsilicon.cloud"
+kubeClusterName: "dip-staging"
+aws:
+  region: "ap-southeast-1"
+  sessionRecordingBucket: "dip-staging-teleport-session-bucket"
+annotations:
+  serviceAccount:
+    eks.amazonaws.com/role-arn: "arn:aws:iam::292896548013:role/dip-staging-ap-southeast-1-teleport-role"
+  ingress:
+    external-dns.alpha.kubernetes.io/hostname: teleport.dip-staging.vnsilicon.cloud
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/backend-protocol: HTTPS
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/load-balancer-attributes: idle_timeout.timeout_seconds=350
+    alb.ingress.kubernetes.io/healthcheck-protocol: HTTPS
+    alb.ingress.kubernetes.io/success-codes: 200,301,302
+    alb.ingress.kubernetes.io/certificate-arn: "arn:aws:acm:ap-southeast-1:292896548013:certificate/ad9c04de-785a-4a64-9b45-b38534ac45ca"
+    alb.ingress.kubernetes.io/inbound-cidrs: "210.245.10.76/32,58.186.37.180/32,13.228.154.13/32,47.130.33.152/32,13.215.38.95/32,3.1.169.223/32,115.78.233.219/32,118.69.69.118/32,118.68.195.67/32"

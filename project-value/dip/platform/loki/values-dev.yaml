@@ -1,0 +1,30 @@
+loki:
+  storage_config:
+    aws:
+      bucketnames: dip-dev-loki-chunk
+  
+  storage:
+    type: s3
+    bucketNames:
+      chunks: dip-dev-loki-chunk
+      ruler: dip-dev-loki-ruler
+      admin: dip-dev-loki-admin
+# Replicas configuration
+backend:
+  replicas: 1
+read:
+  replicas: 1
+write:
+  replicas: 1
+
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::574205321059:role/dip-dev-loki-sa-role
+
+gateway:
+  ingress:
+    hosts:
+      - host: loki-gw.dip-dev.vnsilicon.cloud
+        paths:
+          - path: /
+            pathType: Prefix

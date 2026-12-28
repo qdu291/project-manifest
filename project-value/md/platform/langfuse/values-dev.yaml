@@ -1,0 +1,58 @@
+langfuse:
+  auth:
+    disableUsernamePassword: true
+  #   providers:
+  #     azureAd:
+  #       clientId: "<YOUR CLIENT ID>"
+  #       clientSecret: "<YOUR CLIENT SECRET>"
+  #       tenantId: "<YOUR TENANT ID>"
+
+  nodeEnv: production
+
+  serviceAccount:
+    annotations:
+      eks.amazonaws.com/role-arn: arn:aws:iam::312983086047:role/md-dev-aidata-ds-langfuse-role
+
+  ingress:
+    className: "nginx-private"
+    hosts:
+      - host: "langfuse.md-dev.vnsilicon.cloud"
+        paths:
+          - path: /
+            pathType: ImplementationSpecific
+
+  nextauth:
+    url: https://md-dev-langfuse.teleport.dip-dev.vnsilicon.cloud
+
+postgresql:
+  host: "postgres-aidata-ds.i.md-dev.io"
+
+redis:
+  host: "redis.i.md-dev.io"
+
+s3:
+  bucket: "md-dev-aidata-ds-langfuse"
+  region: "ap-southeast-1"
+  endpoint: "https://s3.ap-southeast-1.amazonaws.com"
+
+  eventUpload:
+    bucket: "md-dev-aidata-ds-langfuse"
+    prefix: "events/"
+    region: "ap-southeast-1"
+    endpoint: "https://s3.ap-southeast-1.amazonaws.com"
+
+  batchExport:
+    enabled: true
+    bucket: "md-dev-aidata-ds-langfuse"
+    prefix: "exports/"
+    region: "ap-southeast-1"
+    endpoint: "https://s3.ap-southeast-1.amazonaws.com"
+
+  mediaUpload:
+    enabled: true
+    bucket: "md-dev-aidata-ds-langfuse"
+    prefix: "media/"
+    region: "ap-southeast-1"
+    endpoint: "https://s3.ap-southeast-1.amazonaws.com"
+    maxContentLength: 1000000000
+    downloadUrlExpirySeconds: 3600

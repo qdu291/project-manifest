@@ -1,0 +1,51 @@
+serviceName: ptp-egap-directus
+vaultEnvFromPaths:
+  - ptp/data/common/service/egap/directus
+  - ptp/data/service/egap/directus
+  - ptp/data/base/egap
+image:
+  repository: 235494779130.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-staging-directus
+  tag: "11.10"
+
+podLabels:
+  metrics_scraping: "false"
+
+service:
+  port: 8055 # Updated to match the backend service port in the kustomize patch
+  containerPort: 8055
+  targetPort: 8055
+
+ingress:
+  ingressClassName: nginx-private
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+  rules:
+    - host: directus-egap.i.ptp-staging.io
+      paths:
+        - path: /
+          pathType: Prefix
+
+configmap:
+  enabled: true
+  data:
+    DB_HOST: vault:ptp/data/base/postgres/egap#POSTGRES_HOST
+    DB_USER: vault:ptp/data/base/postgres/egap#POSTGRES_USER
+    DB_PASSWORD: vault:ptp/data/base/postgres/egap#POSTGRES_PASSWORD
+externalSecret:
+  enabled: false
+# nodeSelector:
+#   Component: GPASS
+# tolerations:
+#   - key: app
+#     value: gpass
+#     effect: NoSchedule
+
+nodeSelector:
+  kubernetes.io/arch: "arm64"
+
+resources:
+  requests:
+    cpu: 80m
+    memory: 256Mi
+  limits:
+    cpu: 200m

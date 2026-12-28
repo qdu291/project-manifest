@@ -1,0 +1,39 @@
+serviceName: ptp-linesupporter-backend
+vaultEnvFromPaths:
+  - ptp/data/service/linesupporter
+  - ptp/data/common/service/linesupporter
+  - ptp/data/base/common
+  - ptp/data/base/mongodb/linebot
+image:
+  repository: 061051247257.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-dev-linesupporter-backend
+  tag: 79cf022
+
+podLabels:
+  metrics_scraping: "false"
+
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+  rules:
+    - host: dt-dev.vnsilicon.cloud
+      paths:
+        - path: /api/linesupporter(/|$)(.*)
+          pathType: ImplementationSpecific
+      extraPaths:
+        - path: /api/linesupporter-debug(/|$)(.*)
+          pathType: ImplementationSpecific
+          backend:
+            service:
+              port:
+                number: 8300
+configmap:
+  enabled: true
+  data:
+    API_KEY: vault:ptp/data/service/linebot#API_KEY
+externalSecret:
+  enabled: false

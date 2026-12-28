@@ -1,0 +1,131 @@
+ec2NodeClass:
+  global:
+    role: "md-staging-node-role"
+    securityGroupSelectorTerms:
+    - tags:
+        karpenter.sh/discovery: "md-staging"
+    subnetSelectorTerms:
+    - tags:
+        karpenter.sh/discovery: "md-staging"
+    tags:
+      AWSAccount: "127669645465"
+      Environment: sandbox
+      karpenter.sh/discovery: "md-staging"
+
+  list:
+    - name: "default-sandbox"
+    - name: "sandbox-aidata"
+      blockDeviceMappings:
+        - deviceName: /dev/xvdb
+          ebs:
+            volumeSize: 60Gi
+            volumeType: gp3
+
+nodePool:
+  global:
+    requirements:
+      - key: topology.kubernetes.io/zone
+        operator: In
+        values:
+          - "ap-southeast-1a"
+      - key: karpenter.k8s.aws/instance-cpu
+        operator: In
+        values:
+          - "2"
+          - "4"
+          - "8"
+      - key: karpenter.k8s.aws/instance-memory
+        operator: In
+        values:
+          - "8192"
+          - "16384"
+      - key: karpenter.k8s.aws/instance-hypervisor
+        operator: In
+        values:
+          - nitro
+          - xen
+      - key: karpenter.sh/capacity-type
+        operator: In
+        values:
+          - on-demand
+
+  list:
+    - name: "sandbox"
+      labels:
+        sandbox: "true"
+      taints:
+        - key: sandbox
+          value: "true"
+          effect: NoSchedule
+      nodeClassRef:
+        name: default
+      requirements:
+        - key: karpenter.k8s.aws/instance-family
+          operator: In
+          values:
+            - t4g
+            - m6g
+            - m7g
+            - r7g
+            - r6g
+            - c6g
+            - c7g
+            - t3
+            - t3a
+            - m5
+            - m5a
+            - m6a
+            - m6i
+            - c6a
+            - c6i
+            - c5
+            - c5a
+            - c7i
+            - c7i-flex
+            - m7i
+            - m7i-flex
+            - r6a
+            - r6i
+            - r7a
+
+    - name: "sandbox-aidata"
+      labels:
+        sandbox: "true"
+        Component: "AIDATA"
+      taints:
+        - key: sandbox
+          value: "true"
+          effect: NoSchedule
+        - key: "app"
+          value: "aidata"
+          effect: "NoSchedule"
+      nodeClassRef:
+        name: sandbox-aidata
+      requirements:
+        - key: karpenter.k8s.aws/instance-family
+          operator: In
+          values:
+            - t4g
+            - m6g
+            - m7g
+            - r7g
+            - r6g
+            - c6g
+            - c7g
+            - t3
+            - t3a
+            - m5
+            - m5a
+            - m6a
+            - m6i
+            - c6a
+            - c6i
+            - c5
+            - c5a
+            - c7i
+            - c7i-flex
+            - m7i
+            - m7i-flex
+            - r6a
+            - r6i
+            - r7a

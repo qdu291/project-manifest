@@ -1,0 +1,9 @@
+controller:
+  autoscaling:
+    minReplicas: 2
+  maxUnavailable: 2
+  containerPort:
+    http: 80
+    https: 80
+  config:
+    use-forwarded-headers: true

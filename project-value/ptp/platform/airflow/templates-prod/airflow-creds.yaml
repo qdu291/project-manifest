@@ -1,0 +1,131 @@
+# apiVersion: external-secrets.io/v1beta1
+# kind: ExternalSecret
+# metadata:
+#   name: airflow-creds
+# spec:
+#   data:
+#   - remoteRef:
+#       key: /ptp-prod/aidata_de_postgres/airflow/connection_string
+#     secretKey: connection
+#   - remoteRef:
+#       key: /ptp-prod/airflow_ui/password
+#     secretKey: airflow-ui-password
+#   - remoteRef:
+#       key: /ptp-prod/airflow/webserver_secret_key
+#     secretKey: webserver-secret-key
+#   secretStoreRef:
+#     kind: ClusterSecretStore
+#     name: clustersecretstore
+#   target:
+#     name: airflow-creds
+# ---
+# apiVersion: external-secrets.io/v1beta1
+# kind: ExternalSecret
+# metadata:
+#   name: airflow-ssh-secret
+# spec:
+#   data:
+#   - remoteRef:
+#       key: /ptp-prod/airflow/github_ssh_key
+#     secretKey: gitSshKey
+#   secretStoreRef:
+#     kind: ClusterSecretStore
+#     name: clustersecretstore
+#   target:
+#     name: airflow-ssh-secret
+# ---
+# apiVersion: external-secrets.io/v1beta1
+# kind: ExternalSecret
+# metadata:
+#   name: airflow-azure-sso
+# spec:
+#   data:
+#   - remoteRef:
+#       key: /ptp-prod/airflow/azure_sso/client_id
+#     secretKey: client-id
+#   - remoteRef:
+#       key: /ptp-prod/airflow/azure_sso/client_secret
+#     secretKey: client-secret
+#   secretStoreRef:
+#     kind: ClusterSecretStore
+#     name: clustersecretstore
+#   target:
+#     name: airflow-azure-sso
+# ---
+# apiVersion: v1
+# kind: ConfigMap
+# metadata:
+#   name: airflow-variables-cm
+# data:
+#   AIRFLOW_VAR_EPHYTO_BASE_URL: "https://openapi.doa.go.th"
+#   AIRFLOW_VAR_MG_EPHYTO_AUTH: "admin"
+#   AIRFLOW_VAR_MG_EPHYTO_DATABASE: "ephyto"
+#   AIRFLOW_VAR_MG_EPHYTO_DO_WRITE_TEST: "false"
+#   AIRFLOW_VAR_MG_EPHYTO_READONLY: "false"
+#   AIRFLOW_VAR_MG_EPHYTO_HOST: "mongodb+srv://dt-prod.t8ufhu.mongodb.net"
+#   AIRFLOW_VAR_MG_EPHYTO_SSL: "false"
+#   AIRFLOW_VAR_MG_LOG_AUTH: "admin"
+#   AIRFLOW_VAR_MG_LOG_DATABASE: "dt_log"
+#   AIRFLOW_VAR_MG_LOG_DO_WRITE_TEST: "false"
+#   AIRFLOW_VAR_MG_LOG_HOST: "mongodb+srv://dt-prod.t8ufhu.mongodb.net"
+#   AIRFLOW_VAR_MG_LOG_READONLY: "false"
+#   AIRFLOW_VAR_MG_LOG_SSL: "false"
+#   AIRFLOW_VAR_NATS_HOST: "nats-headless.nats.svc.cluster.local"
+#   AIRFLOW_VAR_NATS_PORT: "4222"
+#   AIRFLOW_VAR_REDIS_DB: "3"
+#   AIRFLOW_VAR_REDIS_PORT: "6379"
+#   AIRFLOW_VAR_REDIS_CLIENT_NAME: ""
+#   AIRFLOW_VAR_REDIS_USERNAME: ""
+#   AIRFLOW_VAR_REDIS_PASSWORD: ""
+#   AIRFLOW_VAR_TEAMS_TOKEN_DATA: ""
+# ---
+# apiVersion: external-secrets.io/v1beta1
+# kind: ExternalSecret
+# metadata:
+#   name: airflow-variables
+# spec:
+#   data:
+#   - remoteRef:
+#       key: /ptp-prod/airflow/teams_webhook_secret
+#     secretKey: AIRFLOW_VAR_TEAMS_WEBHOOK_SECRET
+#   - remoteRef:
+#       key: /ptp-prod/ephyto/auth
+#     secretKey: AIRFLOW_VAR_EPHYTO_AUTH
+#   - remoteRef:
+#       key: /ptp-prod/mongodb/ptp/password
+#     secretKey: AIRFLOW_VAR_MG_EPHYTO_PASSWORD
+#   - remoteRef:
+#       key: /ptp-prod/mongodb/ptp/username
+#     secretKey: AIRFLOW_VAR_MG_EPHYTO_USERNAME
+#   - remoteRef:
+#       key: /ptp-prod/mongodb/ptp/password
+#     secretKey: AIRFLOW_VAR_MG_LOG_PASSWORD
+#   - remoteRef:
+#       key: /ptp-prod/mongodb/ptp/username
+#     secretKey: AIRFLOW_VAR_MG_LOG_USERNAME
+#   - remoteRef:
+#       key: /ptp-prod/nats/password
+#     secretKey: AIRFLOW_VAR_NATS_PASSWORD
+#   - remoteRef:
+#       key: /ptp-prod/nats/username
+#     secretKey: AIRFLOW_VAR_NATS_USER
+#   - remoteRef:
+#       key: /ptp-prod/redis/host
+#     secretKey: AIRFLOW_VAR_REDIS_HOST
+#   - remoteRef:
+#       key: /ptp-prod/airflow/teams_chat_id
+#     secretKey: TEAMS_CHAT_ID
+#   - remoteRef:
+#       key: /ptp-prod/airflow/teams_client_id
+#     secretKey: TEAMS_CLIENT_ID
+#   - remoteRef:
+#       key: /ptp-prod/airflow/teams_client_secret
+#     secretKey: TEAMS_CLIENT_SECRET
+#   - remoteRef:
+#       key: /ptp-prod/airflow/teams_tenant_id
+#     secretKey: TEAMS_TENANT_ID
+#   secretStoreRef:
+#     kind: ClusterSecretStore
+#     name: clustersecretstore
+#   target:
+#     name: airflow-variables

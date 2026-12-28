@@ -1,0 +1,33 @@
+proxyAddr: "teleport.dip-prod.vnsilicon.cloud:443"
+authToken: "6f0b077eadaecded9b026de0d12539a6"
+databases:
+  - name: postgres-aa-prod
+    uri: aa-prod.cpwge8msumir.ap-southeast-7.rds.amazonaws.com:5432
+    protocol: postgres
+    description: "aa-prod postgres"
+    admin_user:
+      name: teleport-admin
+    aws:
+      region: "ap-southeast-7"
+    static_labels:
+      Project: AA-OCR
+      Environment: prod
+      db: postgres
+apps:
+  - name: postgres-aa-prod-tcp
+    uri: tcp://aa-prod.cpwge8msumir.ap-southeast-7.rds.amazonaws.com:5432
+    labels:
+      Project: AA-OCR
+      Environment: prod
+      db: postgres
+  - name: redis-aa-prod-tcp
+    uri: tcp://aa-prod-ro.nbhcht.ng.0001.apse7.cache.amazonaws.com:6379
+    labels:
+      Project: AA-OCR
+      Environment: prod
+      db: postgres
+  - name: guacamole-prod
+    uri: http://aa-prod-guacamole-client.guacamole.svc.cluster.local:8080/guacamole
+    labels:
+      Project: AA-OCR
+      Environment: prod

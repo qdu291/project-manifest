@@ -1,0 +1,188 @@
+global:
+  security:
+    allowInsecureImages: true
+
+langfuse:
+  replicas: 1
+  logging:
+    level: info
+    format: text
+  salt:
+    secretKeyRef:
+      name: "langfuse-creds"
+      key: "SALT"
+  encryptionKey:
+    secretKeyRef:
+      name: "langfuse-creds"
+      key: "ENCRYPTION_KEY"
+  features:
+    telemetryEnabled: true
+  serviceAccount:
+    create: true
+    name: "langfuse"
+  ingress:
+    enabled: true
+    annotations:
+      nginx.ingress.kubernetes.io/proxy-buffer-size: "16k"
+  nodeSelector:
+    Component: "AIDATA"
+    kubernetes.io/arch: amd64
+  tolerations:
+    - key: "app"
+      operator: "Equal"
+      value: "aidata"
+      effect: "NoSchedule"
+  pod:
+    annotations:
+      reloader.stakater.com/auto: "true"
+      secrets-reloader.security.bank-vaults.io/reload-on-secret-change: "true"
+      vault.security.banzaicloud.io/vault-env-from-path: "md/data/platform/aidata/langfuse"
+  # -- Resources for all langfuse deployments. Can be overridden by the individual deployments
+  resources: {}
+  # -- List of additional environment variables to be added to all langfuse deployments. See [documentation](https://langfuse.com/docs/deployment/self-host#configuring-environment-variables) for details.
+  additionalEnv:
+    - name: CLICKHOUSE_DB
+      value: langfuse
+    - name: CLICKHOUSE_URL
+      value: "http://langfuse-clickhouse:8123"
+
+  web:
+    image:
+      repository: langfuse/langfuse
+    service:
+      type: ClusterIP
+      port: 3000
+    resources:
+      requests:
+        cpu: 50m
+        memory: 512Mi
+      limits:
+        cpu: 500m
+        memory: 1Gi
+
+  worker:
+    image:
+      repository: langfuse/langfuse-worker
+    resources:
+      requests:
+        cpu: 25m
+        memory: 256Mi
+      limits:
+        cpu: 500m
+        memory: 1Gi
+
+  # NextAuth configuration
+  nextauth:
+    # -- Used to encrypt the NextAuth.js JWT, and to hash email verification tokens. Can be configured by value or existing secret reference.
+    secret:
+      secretKeyRef:
+        name: "langfuse-creds"
+        key: "NEXTAUTH_SECRET"
+
+postgresql:
+  deploy: false
+  migration:
+    autoMigrate: true
+  auth:
+    username: langfuse
+    existingSecret: "langfuse-creds"
+    secretKeys:
+      userPasswordKey: DATABASE_PASSWORD
+    database: langfuse
+
+redis:
+  deploy: false
+
+clickhouse:
+  pdb:
+    create: false
+  deploy: true
+  host: ""
+  httpPort: 8123
+  nativePort: 9000
+
+  image:
+    registry: public.ecr.aws
+    repository: bitnami/clickhouse
+    tag: 25.2.1-debian-12-r0
+    #  image: docker.io/bitnami/clickhouse:25.2.1-debian-12-r0
+
+  zookeeper:
+    replicaCount: 1
+    pdb:
+      create: false
+    image:
+      registry: public.ecr.aws
+      repository: bitnami/zookeeper
+      tag: 3.9.3-debian-12-r8
+      # image: docker.io/bitnami/zookeeper:3.9.3-debian-12-r8
+    nodeSelector:
+      Component: "AIDATA"
+      kubernetes.io/arch: amd64
+    tolerations:
+      - key: "app"
+        operator: "Equal"
+        value: "aidata"
+        effect: "NoSchedule"
+
+  auth:
+    username: langfuse
+    existingSecret: "langfuse-creds"
+    existingSecretKey: "CLICKHOUSE_PASSWORD"
+
+  initdbScripts:
+    create_database.sh: |
+      #!/bin/bash
+      echo "Creating langfuse database..."
+      clickhouse-client --user $CLICKHOUSE_ADMIN_USER --password $CLICKHOUSE_ADMIN_PASSWORD --query="CREATE DATABASE IF NOT EXISTS langfuse;"
+
+  migration:
+    url: clickhouse://langfuse-clickhouse:9000
+    ssl: false
+    autoMigrate: true
+
+  clusterEnabled: false
+
+  shards: 1 # Fixed - Langfuse does not support sharding
+  replicaCount: 1
+  resources:
+    limits:
+      cpu: 1
+      memory: 1Gi
+    requests:
+      cpu: 100m
+      memory: 512Mi
+
+  persistence:
+    enabled: true
+    storageClass: "gp3"
+    accessModes:
+      - ReadWriteOnce
+    size: 35Gi
+
+  nodeSelector:
+    Component: "AIDATA"
+    kubernetes.io/arch: amd64
+  tolerations:
+    - key: "app"
+      operator: "Equal"
+      value: "aidata"
+      effect: "NoSchedule"
+
+  extraOverrides: |
+    <clickhouse>
+      <trace_log remove="1"/>
+      <text_log remove="1"/>
+      <metric_log remove="1"/>
+      <asynchronous_metric_log remove="1"/>
+      <latency_log remove="1"/>
+      <opentelemetry_span_log remove="1"/>
+      <processors_profile_log remove="1"/>
+      <part_log remove="1"/>
+      <query_metric_log remove="1"/>
+      <query_views_log remove="1"/>
+    </clickhouse>
+
+s3:
+  deploy: false
+  storageProvider: "s3"

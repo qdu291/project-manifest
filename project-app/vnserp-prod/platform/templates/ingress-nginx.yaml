@@ -1,0 +1,29 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-ingress-nginx
+  namespace: argocd
+spec:
+  destination:
+    namespace: kube-system
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  source:
+    path: project-value/{{ .Values.spec.destination.project }}/{{ .Values.spec.destination.folder }}/ingress-nginx
+    repoURL: {{ .Values.spec.source.repoURL }}
+    targetRevision: {{ .Values.spec.source.targetRevision }}
+    helm:
+      releaseName: ingress-nginx
+    # - repoURL: https://kubernetes.github.io/ingress-nginx
+    #   chart: ingress-nginx
+    #   targetRevision: 4.12.1
+    #   helm:
+    #     releaseName: ingress-nginx
+    #     valueFiles:
+    #       # - $values/project-value/base-platform-value/vnserp/ingress-nginx/values.yaml
+    #       - $values/project-value/vnserp/{{ .Values.spec.destination.folder }}/ingress-nginx/values-dev.yaml
+    # - repoURL: {{ .Values.spec.source.repoURL }}
+    #   targetRevision: {{ .Values.spec.source.targetRevision }}
+    #   ref: values
+  syncPolicy:
+    {{- toYaml .Values.spec.syncPolicy | nindent 8 }}

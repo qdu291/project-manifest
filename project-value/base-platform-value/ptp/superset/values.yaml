@@ -1,0 +1,305 @@
+secretEnv:
+  create: false
+envFromSecret: superset-secrets
+
+image:
+  repository: apachesuperset.docker.scarf.sh/apache/superset
+  tag: 4.1.2
+  pullPolicy: IfNotPresent
+
+bootstrapScript: |
+  #!/bin/bash
+
+  # Install system-level dependencies
+  apt-get update && apt-get install -y \
+    python3-dev \
+    default-libmysqlclient-dev \
+    build-essential \
+    pkg-config
+
+  # Install required Python packages
+  pip install \
+    authlib \
+    psycopg2-binary \
+    trino
+
+  # Create bootstrap file if it doesn't exist
+  if [ ! -f ~/bootstrap ]; then
+    echo "Running Superset with uid {{ .Values.runAsUser }}" > ~/bootstrap
+  fi
+
+ingress:
+  enabled: true
+  ingressClassName: nginx-private
+  path: /
+  pathType: ImplementationSpecific
+
+postgresql:
+  enabled: false
+redis:
+  enabled: false
+
+init:
+  createAdmin: true
+  adminUser:
+    username: admin
+    firstname: superset
+    lastname: superset
+    password: ${ADMIN_PASSWORD}
+  initContainers:
+    - name: wait-for-postgres
+      image: "{{ .Values.initImage.repository }}:{{ .Values.initImage.tag }}"
+      imagePullPolicy: "{{ .Values.initImage.pullPolicy }}"
+      envFrom:
+        - secretRef:
+            name: "{{ tpl .Values.envFromSecret . }}"
+      command:
+        - /bin/sh
+        - -c
+        - dockerize -wait "tcp://$DB_HOST:5432" -timeout 120s
+
+supersetNode:
+  initContainers:
+    - name: wait-for-postgres
+      image: "{{ .Values.initImage.repository }}:{{ .Values.initImage.tag }}"
+      imagePullPolicy: "{{ .Values.initImage.pullPolicy }}"
+      envFrom:
+        - secretRef:
+            name: "{{ tpl .Values.envFromSecret . }}"
+      command:
+        - /bin/sh
+        - -c
+        - dockerize -wait "tcp://$DB_HOST:5432" -timeout 120s
+
+nodeSelector:
+  Team: "DE"
+  Component: "AIDATA"
+tolerations:
+  - key: app
+    value: aidata-de
+    effect: NoSchedule
+
+extraEnv:
+  REDIS_PROTO: "redis"
+  REDIS_DB: "1"
+  REDIS_CELERY_DB: "0"
+  DB_PORT: "5432"
+
+configOverrides:
+  caching: |
+    FILTER_STATE_CACHE_CONFIG = {
+      'CACHE_TYPE': 'RedisCache',
+      'CACHE_DEFAULT_TIMEOUT': 86400,
+      'CACHE_KEY_PREFIX': 'superset_filter_cache',
+      'CACHE_REDIS_URL': 'redis://${REDIS_HOST}:6379/3'
+    }
+  sso: |
+    import os
+    import logging
+    from flask_appbuilder.security.manager import AUTH_OAUTH
+    from superset.security import SupersetSecurityManager
+
+    AUTH_TYPE = AUTH_OAUTH
+    AUTH_USER_REGISTRATION = True
+    AUTH_USER_REGISTRATION_ROLE = "Public"
+    ENABLE_PROXY_FIX = True
+    AUTH_ROLES_SYNC_AT_LOGIN = True
+
+    # Add a log to confirm the setting is loaded
+    logging.info(f"--- Superset SSO Config Loaded: AUTH_ROLES_SYNC_AT_LOGIN is set to {AUTH_ROLES_SYNC_AT_LOGIN} ---")
+
+    OAUTH_PROVIDERS = [
+        {
+            'name': 'azure',
+            'token_key': 'access_token',
+            'icon': 'fa-windows',
+            'remote_app': {
+                'client_id': os.environ.get('OAUTH_CLIENT_ID'),
+                'client_secret': os.environ.get('OAUTH_CLIENT_SECRET'),
+                'server_metadata_url': 'https://login.microsoftonline.com/' + os.environ.get('AZURE_TENANT_ID') + '/v2.0/.well-known/openid-configuration',
+                'client_kwargs': {
+                    'scope': 'openid email profile'
+                },
+                'api_base_url': 'https://graph.microsoft.com/v1.0/',
+            }
+        }
+    ]
+
+    class CustomSsoSecurityManager(SupersetSecurityManager):
+        def oauth_user_info(self, provider, response=None):
+            logging.debug("Oauth2 provider: {0}.".format(provider))
+            if provider == "azure":
+                userinfo_from_token = response.get('userinfo', {})
+                logging.info(f"--- AZURE SSO DEBUG (App Roles) ---")
+                logging.info(f"User info received from token: {userinfo_from_token}")
+
+                # Get App Role claims from the id_token
+                app_roles = userinfo_from_token.get('roles', [])
+                logging.info(f"App Roles found in token: {app_roles}")
+
+                # Find the corresponding Superset roles
+                mapped_roles = []
+                for role_name in app_roles:
+                    role = self.appbuilder.sm.find_role(role_name)
+
+                    if not role:
+                        # Fallback: Case-insensitive search
+                        for r in self.appbuilder.sm.get_all_roles():
+                            if r.name.lower() == role_name.lower():
+                                role = r
+                                logging.info(f"SUCCESS: Found case-insensitive match: '{role_name}' -> '{r.name}'")
+                                break
+
+                    if role:
+                        logging.info(f"SUCCESS: Mapped App Role '{role_name}' to Superset role '{role.name}'")
+                        mapped_roles.append(role)
+                    else:
+                        logging.warning(f"Could not find a Superset role matching the App Role '{role_name}'")
+
+                # If no roles were mapped from App Roles, assign the default registration role
+                if not mapped_roles:
+                    logging.info("No roles were mapped from Azure App Roles. Assigning default registration role.")
+                    default_role = self.appbuilder.sm.find_role(AUTH_USER_REGISTRATION_ROLE)
+                    if default_role:
+                        mapped_roles.append(default_role)
+
+                final_roles = list(set(mapped_roles))
+                logging.info(f"Final roles assigned to user: {[role.name for role in final_roles]}")
+                logging.info(f"--- END AZURE SSO DEBUG (App Roles) ---")
+
+                # Initial extraction from token
+                username = userinfo_from_token.get('preferred_username') or userinfo_from_token.get('email')
+                email = userinfo_from_token.get('email') or username
+                first_name = userinfo_from_token.get('given_name')
+                last_name = userinfo_from_token.get('family_name')
+
+                # Fallback: Fetch from Microsoft Graph API if names are missing
+                if not first_name or not last_name:
+                    logging.info("Missing name in token. Fetching from Microsoft Graph API...")
+                    try:
+                        # Use the remote app to fetch the profile.
+                        # We pass the token explicitly since it might not be in the session yet.
+                        me_response = self.appbuilder.sm.oauth_remotes[provider].get('me', token=response)
+                        if me_response.status_code == 200:
+                            me_data = me_response.json()
+                            logging.info(f"Graph API profile data: {me_data}")
+
+                            # Graph API uses camelCase (givenName, surname)
+                            if not first_name:
+                                first_name = me_data.get('givenName')
+                            if not last_name:
+                                last_name = me_data.get('surname')
+
+                            # Also opportunistic fill for email/username if still missing
+                            if not email:
+                                email = me_data.get('mail') or me_data.get('userPrincipalName')
+                            if not username:
+                                username = me_data.get('userPrincipalName') or me_data.get('mail')
+                        else:
+                            logging.warning(f"Graph API request failed: {me_response.status_code} {me_response.text}")
+                    except Exception as e:
+                        logging.error(f"Error fetching from Graph API: {e}")
+
+                if not username:
+                    logging.error("Could not determine username from token claims 'preferred_username' or 'email'.")
+                    return {}
+
+                return {
+                    'username': username,
+                    'first_name': first_name or '',
+                    'last_name': last_name or '',
+                    'email': email,
+                    'roles': final_roles
+                }
+            return {}
+
+        def auth_user_oauth(self, userinfo):
+            # This is an override to manually force role and profile sync on every login.
+            logging.info("Custom auth_user_oauth method called.")
+
+            # Extract username
+            username = userinfo.get("username")
+            if not username:
+                logging.error(f"OAUTH userinfo does not have username: {userinfo}")
+                return None
+
+            # Find the user in the database.
+            user = self.find_user(username=username)
+
+            # If the user exists and is not active, abort.
+            if user and not user.is_active:
+                logging.warning(f"User '{username}' is inactive.")
+                return None
+
+            # If user does not exist and self-registration is disabled, abort.
+            if not user and not self.auth_user_registration:
+                logging.warning(f"User '{username}' not found and self-registration is disabled.")
+                return None
+
+            # If the user is new, create them.
+            if not user and self.auth_user_registration:
+                user = self.add_user(
+                    username=username,
+                    first_name=userinfo.get("first_name", ""),
+                    last_name=userinfo.get("last_name", ""),
+                    email=userinfo.get("email", ""),
+                    role=userinfo.get("roles", [])
+                )
+                if not user:
+                    logging.error(f"Error creating a new OAuth user {username}")
+                    return None
+                logging.info(f"New user registered: {user.username}, roles: {[role.name for role in user.roles]}")
+
+            # If the user exists, sync their profile and roles.
+            if user:
+                # Manually sync profile data
+                user.first_name = userinfo.get("first_name", "")
+                user.last_name = userinfo.get("last_name", "")
+                user.email = userinfo.get("email", "")
+
+                # Manually sync roles if AUTH_ROLES_SYNC_AT_LOGIN is True
+                if self.auth_roles_sync_at_login:
+                    user.roles = userinfo.get("roles", [])
+                    logging.info(f"Roles synced for user='{username}'. New roles: {[role.name for role in user.roles]}")
+                self.get_session.commit()
+
+            # Update login stats and return the user.
+            if user:
+                self.update_user_auth_stat(user)
+                return user
+
+            return None
+
+    CUSTOM_SECURITY_MANAGER = CustomSsoSecurityManager
+  superset_config.py: |
+    FEATURE_FLAGS = {
+        'ENABLE_TEMPLATE_PROCESSING': True
+    }
+    EXTRA_CATEGORICAL_COLOR_SCHEMES = [
+        {
+            "id": "openai_color_palette",
+            "label": "OpenAI Color Palette",
+            "colors": [
+                "#10A37F",  # primary - OpenAI teal/green
+                "#19C37D",  # secondary - bright green
+                "#4285F4",  # blue
+                "#9C27B0",  # purple
+                "#FF9800",  # orange
+                "#EA4335",  # red
+                "#5F6368",  # gray
+                "#E8EAED",  # light gray
+                "#202124",  # dark
+            ],
+        }
+    ]
+supersetWorker:
+  initContainers:
+    - name: wait-for-postgres-redis
+      command:
+        - /bin/sh
+        - -c
+        - dockerize -wait "tcp://${DB_HOST}:5432" -wait "tcp://${REDIS_HOST}:6379" -timeout 120s
+      envFrom:
+        - secretRef:
+            name: superset-secrets
+      image: apache/superset:dockerize

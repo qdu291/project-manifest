@@ -1,0 +1,275 @@
+replicaCount: 0
+ingress:
+  proxy:
+    enabled: true
+    annotations:
+      # https://vns-site.atlassian.net/wiki/spaces/Propass/pages/140181682/GPASS-155_GPASS-164+Create+Post
+      nginx.ingress.kubernetes.io/proxy-body-size: 301m
+      external-dns.alpha.kubernetes.io/exclude: "true"
+      nginx.ingress.kubernetes.io/enable-cors: "true"
+      nginx.ingress.kubernetes.io/cors-allow-origin: "https://greenpassport.co, https://market.greenpassport.co"
+      nginx.ingress.kubernetes.io/cors-allow-methods: "GET, PUT, POST, DELETE, PATCH, OPTIONS"
+      nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
+      nginx.ingress.kubernetes.io/proxy-http-version: "1.1" # enables HTTP Upgrade
+      nginx.ingress.kubernetes.io/proxy-read-timeout: "3600" # prevent 60 s drop
+      nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+      nginx.ingress.kubernetes.io/cors-allow-headers: "DNT,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization,x-source-channel,Upgrade,Connection"
+    hosts:
+      - host: api.greenpassport.co
+        paths:
+          - path: /
+            pathType: Prefix
+  api:
+    enabled: true
+    hosts:
+      - host: gpass-ory-oathkeeper.i.ptp-prod.io
+        paths:
+          - path: /
+            pathType: Prefix
+
+oathkeeper:
+  accessRules: |-
+    # greenpass:v1:protected - IAM auth protected endpoints: profiles, pin, user, change-pin, logout (requires bearer_token or cookie_session)
+    - id: "greenpass:v1:protected"
+      upstream:
+        url: "http://ptp-iam-auth:8080"
+      match:
+        url: "https://api.greenpassport.co/api/v1/<(profiles|pin|user|auth/change-pin|auth/logout).*>"
+        methods: ["GET", "POST", "PUT", "DELETE"]
+      authenticators:
+        - handler: bearer_token
+        - handler: cookie_session
+      authorizer:
+        handler: allow
+      mutators:
+        - handler: header
+          config:
+            headers:
+              X-User-ID: "{{ print .Subject }}"
+
+    # greenpass:v1:public - IAM auth public endpoints: register, login, otp, forgot-pin, etc. (no auth required)
+    - id: "greenpass:v1:public"
+      upstream:
+        url: "http://ptp-iam-auth:8080"
+      match:
+        url: "https://api.greenpassport.co/api/v1/<(register|login|otp|forgot-pin|auth/(?!change-pin|logout)|phone|credentials-register|accounts).*>"
+        methods: ["POST", "GET"]
+      authenticators:
+        - handler: noop
+      authorizer:
+        handler: allow
+      mutators:
+        - handler: noop
+
+    # community:v1:protected - Community backend protected endpoints: /community/api/v1* (requires cookie_session or bearer_token)
+    - id: "community:v1:protected"
+      upstream:
+        url: "http://ptp-egap-community-backend:8080"
+        strip_path: "/community"
+      match:
+        url: "https://api.greenpassport.co/community/api/v1<.*>"
+        methods: ["GET", "POST", "PUT", "PATCH", "DELETE"]
+      authenticators:
+        - handler: cookie_session
+        - handler: bearer_token
+      authorizer:
+        handler: allow
+      mutators:
+        - handler: header
+          config:
+            headers:
+              X-User-Id: "{{ print .Subject }}"
+
+    # community:v1:public - Community backend public endpoints: /community/api/share* (no auth required)
+    - id: "community:v1:public"
+      upstream:
+        url: "http://ptp-egap-community-backend:8080"
+        strip_path: "/community"
+      match:
+        url: "https://api.greenpassport.co/community/api/share<.*>"
+        methods: ["POST", "GET"]
+      authenticators:
+        - handler: noop
+      authorizer:
+        handler: allow
+      mutators:
+        - handler: noop
+
+    # greenpass:core:v1:public:farm-record - Core backend public endpoint for user view farm profiles (having record): /core/api/v1/analytics/farm-record (no auth required)
+    - id: "greenpass:core:v1:public:farm-record"
+      upstream:
+        url: "http://ptp-egap-core-be:8080"
+        strip_path: "/core"
+      match:
+        url: "https://api.greenpassport.co/core/api/v1/analytics/farm-record"
+        methods: ["GET"]
+      authenticators:
+        - handler: noop
+      authorizer:
+        handler: allow
+      mutators:
+        - handler: noop
+
+    # greenpass:core:v1:public:locations - Core backend public locations endpoints: /core/api/v1/locations/* (GET only, no auth required)
+    - id: "greenpass:core:v1:public:locations"
+      upstream:
+        url: "http://ptp-egap-core-be:8080"
+        strip_path: "/core"
+      match:
+        url: "https://api.greenpassport.co/core/api/v1/locations/<.*>"
+        methods: ["GET"]
+      authenticators:
+        - handler: noop
+      authorizer:
+        handler: allow
+      mutators:
+        - handler: noop
+
+    # greenpass:core:v1:public:feature-flags - Core backend public endpoint: /core/api/v1/feature-flags (POST only)
+    - id: "greenpass:core:v1:public:feature-flags"
+      upstream:
+        url: "http://ptp-egap-core-be:8080"
+        strip_path: "/core"
+      match:
+        url: "https://api.greenpassport.co/core/api/v1/feature-flags"
+        methods: ["POST"]
+      authenticators:
+        - handler: noop
+      authorizer:
+        handler: allow
+      mutators:
+        - handler: noop
+
+    # greenpass:core:v1:protected - Core backend protected endpoints: /core/api/* excluding public endpoints (requires auth)
+    - id: "greenpass:core:v1:protected"
+      upstream:
+        url: "http://ptp-egap-core-be:8080"
+        strip_path: "/core"
+      match:
+        url: "https://api.greenpassport.co/core/api/<(?!v1/locations/|v1/analytics/farm-record|v1/feature-flags).+>"
+        methods: ["GET", "POST", "PUT", "DELETE", "PATCH"]
+      authenticators:
+        - handler: bearer_token
+        - handler: cookie_session
+      authorizer:
+        handler: allow
+      mutators:
+        - handler: header
+          config:
+            headers:
+              X-User-ID: "{{ print .Subject }}"
+
+    # central-lab:v1:public-health - Central Lab health check endpoint: /central-lab/api/health* (no auth required)
+    - id: "central-lab:v1:public-health"
+      upstream:
+        url: "http://ptp-egap-central-lab-be:8080"
+        strip_path: "/central-lab"
+      match:
+        url: "https://api.greenpassport.co/central-lab/api/health<.*>"
+        methods: ["GET"]
+      authenticators:
+        - handler: noop
+      authorizer:
+        handler: allow
+      mutators:
+        - handler: noop
+
+    # central-lab:v1:ws-signaling - WebSocket signaling: browser sends ?token=, nginx rewrites it to Authorization header
+    - id: "central-lab:v1:ws-signaling"
+      upstream:
+        url: "http://ptp-egap-central-lab-be:8080"
+        strip_path: "/central-lab"
+      match:
+        url: "https://api.greenpassport.co/central-lab/api/v1/ws/signaling<.*>"
+        methods: ["GET"]
+      authenticators:
+        - handler: bearer_token
+      authorizer:
+        handler: allow
+      mutators:
+        - handler: header
+          config:
+            headers:
+              X-User-ID: "{{ print .Subject }}"
+
+    # central-lab:v1:public-api - Central Lab public API: /central-lab/api/v1/p/* (no auth required)
+    - id: "central-lab:v1:public-api"
+      upstream:
+        url: "http://ptp-egap-central-lab-be:8080"
+        strip_path: "/central-lab"
+      match:
+        url: "https://api.greenpassport.co/central-lab/api/v1/p/<.*>"
+        methods: ["GET", "POST"]
+      authenticators:
+        - handler: noop
+      authorizer:
+        handler: allow
+      mutators:
+        - handler: noop
+
+    # central-lab:v1:external-api - Central Lab external API: /central-lab/api/v1/external* (no auth required)
+    - id: "central-lab:v1:external-api"
+      upstream:
+        url: "http://ptp-egap-central-lab-be:8080"
+        strip_path: "/central-lab"
+      match:
+        url: "https://api.greenpassport.co/central-lab/api/v1/external<.*>"
+        methods: ["GET", "POST"]
+      authenticators:
+        - handler: noop
+      authorizer:
+        handler: allow
+      mutators:
+        - handler: noop
+
+    # central-lab:v1:protected - Central Lab protected API: /central-lab/api/* excluding health, /p/, /external/, /ws/signaling (requires auth)
+    - id: "central-lab:v1:protected"
+      upstream:
+        url: "http://ptp-egap-central-lab-be:8080"
+        strip_path: "/central-lab"
+      match:
+        url: "https://api.greenpassport.co/central-lab/api/<(?!health|v1/p/|v1/external/|v1/ws/signaling).*>"
+        methods: ["GET", "POST", "PUT", "DELETE", "PATCH"]
+      authenticators:
+        - handler: cookie_session
+        - handler: bearer_token
+      authorizer:
+        handler: allow
+      mutators:
+        - handler: header
+          config:
+            headers:
+              X-User-ID: "{{ print .Subject }}"
+
+    # media:v1:protected - Media upload endpoint: /files (requires auth, POST only)
+    - id: "media:v1:protected"
+      upstream:
+        url: "http://ptp-egap-media-comm-be:8080"
+      match:
+        url: "https://api.greenpassport.co/files"
+        methods: ["POST"]
+      authenticators:
+        - handler: cookie_session
+        - handler: bearer_token
+      authorizer:
+        handler: allow
+      mutators:
+        - handler: header
+          config:
+            headers:
+              X-User-Id: "{{ print .Subject }}"
+
+    # oathkeeper helm doesn't support extra ingress so proxy ingress == api, the ingress for this resource is created separately in media-comm-be
+    # cdn:v1:public - CDN public endpoint: community-cdn.greenpassport.co/* (no auth required, HEAD/GET only)
+    # - id: "cdn:v1:public"
+    #   upstream:
+    #     url: "http://ptp-egap-media-comm-be:8080"
+    #   match:
+    #     url: "https://community-cdn.greenpassport.co/<.*>"
+    #     methods: ["HEAD", "GET"]
+    #   authenticators:
+    #     - handler: noop
+    #   authorizer:
+    #     handler: allow
+    #   mutators:
+    #     - handler: noop

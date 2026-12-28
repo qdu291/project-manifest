@@ -1,0 +1,77 @@
+disableLookups: true
+neo4j:
+  name: "neo4j-kg-search"
+  password: "${vault:aisac/data/platform/aidata/neo4j-kg-search#PASSWORD}"
+  edition: "community"
+  acceptLicenseAgreement: "no"
+  resources:
+    requests:
+      cpu: "500m"
+      memory: "2Gi"
+    limits:
+      cpu: "1.5"
+      memory: "3Gi"
+volumes:
+  data:
+    disableSubPathExpr: false
+    mode: "defaultStorageClass"
+    defaultStorageClass:
+      accessModes:
+        - ReadWriteOnce
+      requests:
+        storage: 10Gi
+
+services:
+  default:
+    annotations: {}
+  neo4j:
+    enabled: true
+    annotations: {}
+    spec:
+      type: ClusterIP
+    ports:
+      http:
+        enabled: true 
+      https:
+        enabled: false 
+      bolt:
+        enabled: true 
+      backup:
+        enabled: false 
+    cleanup:
+      enabled: false
+  admin:
+    enabled: true
+    annotations: {}
+    spec:
+      type: ClusterIP
+
+securityContext:
+  runAsNonRoot: true
+containerSecurityContext:
+  runAsNonRoot: true
+
+podSpec:
+  tolerations:
+  - effect: NoSchedule
+    key: app
+    operator: Equal
+    value: aidata
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+        - matchExpressions:
+          - key: karpenter.sh/nodepool
+            operator: In
+            values:
+            - aidata-amd-nodepool
+            - aidata-arm-nodepool
+
+env:
+  NEO4JLABS_PLUGINS: '["apoc"]'
+  NEO4J_dbms_security_procedures_unrestricted: "apoc.*"
+  NEO4J_dbms_security_procedures_allowlist: "apoc.*"
+  NEO4J_server_memory_heap_initial__size: "1G"
+  NEO4J_server_memory_heap_max__size: "2G"
+  NEO4J_server_memory_pagecache_size: "1G"

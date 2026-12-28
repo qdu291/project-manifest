@@ -1,0 +1,239 @@
+images:
+  migrationsWaitTimeout: 360
+
+airflowPodAnnotations:
+  reloader.stakater.com/auto: "true"
+  secrets-reloader.security.bank-vaults.io/reload-on-secret-change: "true"
+  vault.security.banzaicloud.io/vault-env-from-path: "md/data/platform/aidata/airflow/main,md/data/platform/aidata/airflow/variables"
+
+statsd:
+  enabled: false
+
+createUserJob:
+  useHelmHooks: true
+  applyCustomEnv: true
+
+  args:
+    - "bash"
+    - "-c"
+    # The format below is necessary to get `helm lint` happy
+    - |-
+      exec \
+      airflow {{ semverCompare ">=2.0.0" .Values.airflowVersion | ternary "users create" "create_user" }} "$@"
+    - --
+    - "-r"
+    - "{{ .Values.webserver.defaultUser.role }}"
+    - "-u"
+    - "{{ .Values.webserver.defaultUser.username }}"
+    - "-e"
+    - "{{ .Values.webserver.defaultUser.email }}"
+    - "-f"
+    - "{{ .Values.webserver.defaultUser.firstName }}"
+    - "-l"
+    - "{{ .Values.webserver.defaultUser.lastName }}"
+    - "-p"
+    - "$(AIRFLOW_PASSWORD)"
+migrateDatabaseJob:
+  useHelmHooks: true
+  applyCustomEnv: false
+
+jobAnnotations:
+  argocd.argoproj.io/sync-options: Prune=false
+  argocd.argoproj.io/compare-options: IgnoreExtraneous
+
+tolerations:
+  - key: "app"
+    operator: "Equal"
+    value: "aidata"
+    effect: "NoSchedule"
+
+nodeSelector:
+  Component: "AIDATA"
+  kubernetes.io/arch: amd64
+
+workers:
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: airflow
+                operator: In
+                values:
+                  - worker
+
+  tolerations:
+  - key: airflow
+    operator: Equal
+    value: worker
+    effect: NoSchedule
+    
+  serviceAccount:
+    create: true
+    automountServiceAccountToken: true
+  persistence:
+    enabled: true
+    storageClassName: gp3
+    size: 10Gi
+    annotations: {}
+
+triggerer:
+  resources:
+    requests:
+      cpu: 120m
+      memory: 1Gi
+    limits:
+      memory: 1.5Gi
+  keda:
+    enabled: true
+    minReplicaCount: 1
+    maxReplicaCount: 3
+  persistence:
+    enabled: true
+    storageClassName: gp3
+    size: 10Gi
+    annotations: {}
+
+scheduler:
+  resources:
+    requests:
+      cpu: 350m
+      memory: 1.5Gi
+    limits:
+      memory: 2Gi
+  podDisruptionBudget:
+    enabled: false
+    config:
+      minAvailable: 1
+      maxUnavailable: null
+  startupProbe:
+    initialDelaySeconds: 20
+    failureThreshold: 20
+    periodSeconds: 10
+    timeoutSeconds: 20
+    command: ~
+# --- Executor Configuration ---
+# MUST set an executor suitable for Kubernetes.
+executor: KubernetesExecutor
+
+# --- Authentication & Secrets ---
+# Use the single secret created by create-secrets.sh
+webserver:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 2Gi
+    limits:
+      memory: 2.5Gi
+  serviceAccount:
+    create: false
+    name: airflow-worker
+    automountServiceAccountToken: true
+  defaultUser:
+    username: airflow
+    enabled: True
+    role: Admin
+    password: dummy_password
+  startupProbe:
+    initialDelaySeconds: 60
+    timeoutSeconds: 20
+    failureThreshold: 20
+    periodSeconds: 10
+    scheme: HTTP
+  podDisruptionBudget:
+    enabled: false
+    config:
+      minAvailable: 1
+      maxUnavailable: null
+  hpa:
+    enabled: false
+    minReplicaCount: 1
+    maxReplicaCount: 2
+    metrics:
+      - type: Resource
+        resource:
+          name: cpu
+          target:
+            type: Utilization
+            averageUtilization: 80
+      - type: Resource
+        resource:
+          name: memory
+          target:
+            type: Utilization
+            averageUtilization: 80
+
+# --- Config Remote Logging ---
+config:
+  secrets:
+    backend: airflow.providers.hashicorp.secrets.vault.VaultBackend
+  logging:
+    remote_logging: 'true'
+    logging_level: 'INFO'
+    remote_log_conn_id: 'aws_conn'
+    delete_worker_pods: false
+    encrypt_s3_logs: true
+  webserver:
+    show_trigger_form_if_no_params: true
+    expose_config: 'non-sensitive-only'
+  api:
+    auth_backends: 'airflow.api.auth.backend.basic_auth,airflow.api.auth.backend.session'
+# --- Database Configuration ---
+# Use the built-in PostgreSQL subchart.
+postgresql:
+  enabled: false
+
+data:
+  metadataSecretName: airflow-creds
+
+redis:
+  enabled: false
+
+externalRedis:
+  port: 6379
+# --- Ingress Configuration ---
+# Expose the Airflow Web UI via Ingress.
+ingress:
+  web:
+    enabled: true
+    ingressClassName: nginx-private
+    annotations: {}
+
+webserverSecretKeySecretName: airflow-creds
+
+dags:
+  gitSync:
+    enabled: true
+    repo: git@github.com:Vietnam-Silicon/md-airflow-data.git
+    branch: main
+    depth: 1
+    subPath: "md_airflow_data/dags"
+    sshKeySecret: airflow-ssh-secret
+    period: 60s
+    knownHosts: |
+      github.com ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCj7ndNxQowgcQnjshcLrqPEiiphnt+VTTvDP6mHBL9j1aNUkY4Ue1gvwnGLVlOhGeYrnZaMgRK6+PKCUXaDbC7qtbW8gIkhL7aGCsOr/C56SJMy/BCZfxd1nWzAOxSDPgVsmerOBYfNqltV9/hWCqBywINIR+5dIg6JTJ72pcEpEjcYgXkE2YEFXV1JHnsKgbLWNlhScqb2UmyRkQyytRLtL+38TGxkxCflmO+5Z8CSSNY7GidjMIZ7Q4zMjA2n1nGrlTDkzwDCsw+wqFPGQA179cnfGWOWRVruj16z6XyvxvjJwbz0wQZ75XK5tKSb7FNyeIEs4TT4jk+S4dhPeAUC5y+bDYirYgM4GC7uEnztnZyaVWQ7B381AK4Qdrwt51ZqExKbQpTUNn+EjqoTwvqNj4kqx5QUCI0ThS/YkOxJCXmPUWZbhjpCg56i+2aB6CmK2JGhn57K5mj0MNdBXA4/WnwH6XoPWJzK5Nyu2zB3nAZp+S5hpQs+p1vN1/wsjk=
+
+multiNamespaceMode: true
+
+extraSecrets:
+  '{{ .Release.Name }}-airflow-connections':
+    stringData: |
+      AIRFLOW_CONN_AWS_CONN: 'aws://@/?region_name=ap-southeast-1'
+
+extraEnvFrom: |
+  - secretRef:
+      name: '{{ .Release.Name }}-airflow-connections'
+
+extraEnv: |
+  - name: AIRFLOW__CORE__KILLED_TASK_CLEANUP_TIME
+    value: '604800'
+  - name: AIRFLOW__LOGGING__FAB_LOGGING_LEVEL
+    value: 'DEBUG'
+
+env:
+- name: AAD_TENANT_ID
+  value: e76f460d-a4a2-47b4-b265-b01c752b49f2
+- name: AIRFLOW_VAR_BE_API_KEY
+  value: "vault:md/data/base/aidata/fastapi#BACKEND_API_KEY"
+- name: AIRFLOW_VAR_SECRET_TRINO_PASS
+  value: "vault:md/data/base/aidata/trino-de#TRINO_PASSWORD"

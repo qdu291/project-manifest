@@ -1,0 +1,33 @@
+serviceName: ptp-notification-batcher
+vaultEnvFromPaths:
+  - ptp/data/service/notification-batcher
+  - ptp/data/common/service/notification-batcher
+  - ptp/data/base/mongodb/log
+  - ptp/data/base/mongodb/notification
+  - ptp/data/base/postgres/directusro
+  - ptp/data/base/common
+image:
+  repository: 495456316963.dkr.ecr.ap-southeast-7.amazonaws.com/ptp-prod-notification-batcher
+  tag: v0.0.16-hf-arm
+service:
+  port: 80
+  containerPort: 80
+  targetPort: 80
+configmap:
+  enabled: false
+externalSecret:
+  enabled: false
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 128Mi
+
+nodeSelector: 
+  kubernetes.io/arch: "arm64"
+
+tolerations:
+- key: "architecture"
+  operator: "Equal"
+  value: "arm64"
+  effect: "NoSchedule"

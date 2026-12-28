@@ -1,0 +1,42 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    alb.ingress.kubernetes.io/backend-protocol: HTTP
+    alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:ap-southeast-1:312983086047:certificate/0a247729-7efb-42f8-99a1-f6960be7681c
+    alb.ingress.kubernetes.io/group.name: md-dev-alb-public-group
+    alb.ingress.kubernetes.io/healthcheck-healthy-threshold-count: "2"
+    alb.ingress.kubernetes.io/healthcheck-interval-seconds: "30"
+    alb.ingress.kubernetes.io/healthcheck-path: /healthz
+    alb.ingress.kubernetes.io/healthcheck-port: "10254"
+    alb.ingress.kubernetes.io/healthcheck-protocol: HTTP
+    alb.ingress.kubernetes.io/healthcheck-timeout-seconds: "5"
+    alb.ingress.kubernetes.io/healthcheck-unhealthy-threshold-count: "3"
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS": 443}]'
+    alb.ingress.kubernetes.io/load-balancer-attributes: deletion_protection.enabled=true,routing.http.preserve_host_header.enabled=true, idle_timeout.timeout_seconds=120
+    alb.ingress.kubernetes.io/load-balancer-name: md-dev-public-ingress-nginx
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/security-groups: 'sg-0a9cb4f02044dfef3, sg-08eb74ee9f282489b, sg-0f7b9ad8e9e388a24, sg-0f19b8c2d52bf36e1'
+    alb.ingress.kubernetes.io/ssl-redirect: "443"
+    alb.ingress.kubernetes.io/tags: AWSAccount=312983086047,AWSRegion=ap-southeast-1,ContactEmail=giap.le@vnsilicon.net,CostCenter=VNS,Environment=dev,ManagedBy=DevOps,PMO=Giap Le - Kevin,ProjectName=MD,ProjectOwner=Giap Le - Kevin
+    alb.ingress.kubernetes.io/target-type: ip
+    external-dns.alpha.kubernetes.io/hostname: >-
+      webapp.md-dev.vnsilicon.cloud,
+      oathkeeper.md-dev.vnsilicon.cloud,
+      chatbot.md-dev.vnsilicon.cloud,
+      airflow.md-dev.vnsilicon.cloud,
+      api-aidata.md-dev.vnsilicon.cloud,
+  name: public-ingress-nginx
+  namespace: ingress-nginx
+spec:
+  ingressClassName: alb
+  rules:
+  - http:
+      paths:
+      - backend:
+          service:
+            name: ingress-nginx-controller
+            port:
+              number: 80
+        path: /
+        pathType: Prefix

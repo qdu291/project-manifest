@@ -1,0 +1,13 @@
+clusterName: ptp-prod
+serviceAccount:
+  create: true
+  name: aws-load-balancer-controller
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::495456316963:role/ptp-prod-aws-lb-controller-role
+region: ap-southeast-7
+vpcId: vpc-00c20ce5302f126ea
+
+configureDefaultAffinity: false
+affinity: {}
+
+replicaCount: 1

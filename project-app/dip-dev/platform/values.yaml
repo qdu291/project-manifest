@@ -1,0 +1,12 @@
+spec:
+  project: dip-dev
+  destination:
+    server: https://kubernetes.default.svc
+    project: dip-dev
+    folder: platform
+  source:
+    repoURL: git@github.com:Vietnam-Silicon/project-manifest.git
+    targetRevision: master
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

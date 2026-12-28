@@ -1,0 +1,53 @@
+serviceName: ptp-egap-community-backend
+vaultEnvFromPaths:
+  - ptp/data/service/egap/community-backend
+  - ptp/data/base/egap
+  # - ptp/data/base/postgres/egap
+  # - ptp/data/base/mongodb/log
+  # - ptp/data/base/mongodb/internal
+  - ptp/data/base/common
+image:
+  repository: 061051247257.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-egap-dev-community-backend
+  tag: "ec1ec11"
+serviceAccount:
+  create: true
+  name: ptp-egap-community-backend
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::061051247257:role/ptp-dev-egap-community-role
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+  rules:
+    - host: community.dt-dev.vnsilicon.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+extraIngress:
+  - name: ptp-egap-community-backend-private
+    ingressClassName: nginx-private
+    rules:
+      - host: community-backend.i.ptp-dev.io
+        paths:
+          - path: /
+            pathType: Prefix
+resources:
+  requests:
+    cpu: 10m
+    memory: 64Mi
+configmap:
+  enabled: false
+  data:
+  # DIRECTUS_TOKEN: vault:ptp/data/service/egap/directus#ADMIN_TOKEN
+externalSecret:
+  enabled: false
+# nodeSelector:
+#   Component: GPASS
+# tolerations:
+#   - key: app
+#     value: gpass
+#     effect: NoSchedule
+
+nodeSelector:
+  kubernetes.io/arch: "arm64"

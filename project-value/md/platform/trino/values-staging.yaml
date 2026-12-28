@@ -1,0 +1,356 @@
+server:
+  workers: 1
+  node:
+    # server.node.environment -- Supports templating with `tpl`.
+    environment: production
+    dataDir: /data/trino
+    pluginDir: /usr/lib/trino/plugin
+  log:
+    trino:
+      level: DEBUG
+
+worker:
+  resources:
+    requests:
+      cpu: "200m"
+      memory: "2.5Gi"
+
+additionalCatalogs:
+  glue_dp: |
+    connector.name=iceberg
+    iceberg.catalog.type=glue
+    iceberg.file-format=PARQUET
+    fs.native-s3.enabled=true
+    hive.metastore.glue.region=ap-southeast-7
+    hive.metastore.glue.catalogid=797051843292
+    hive.metastore.glue.iam-role=arn:aws:iam::797051843292:role/dp-prod-trino-role
+    hive.metastore.glue.use-web-identity-token-credentials-provider=true
+    s3.iam-role=arn:aws:iam::797051843292:role/dp-prod-trino-role
+    s3.region=ap-southeast-7
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::127669645465:role/md-staging-aidata-dph-trino-role
+
+ingress:
+  className: nginx-private
+  hosts:
+    - host: trino.md-staging.bks.com
+      paths:
+        - path: /
+          pathType: Prefix
+          backend:
+            service:
+              name: trino
+              port:
+                number: 8080
+
+catalogs:
+  iceberg: |
+    connector.name=iceberg
+    iceberg.catalog.type=glue
+    iceberg.file-format=PARQUET
+    fs.native-s3.enabled=true
+  iceberg_sandbox: |
+    connector.name=iceberg
+    iceberg.catalog.type=glue
+    iceberg.file-format=PARQUET
+    fs.native-s3.enabled=true
+
+auth:
+  enabled: true
+  type: password-file
+  passwordAuthSecret: trino-creds
+  groups: |
+    admin_group:admin
+    de_group:de
+    da_group:da,md-ai-service
+    be_group:be
+    da_personal_group:da_personal
+    qc_group:qc
+    de_sandbox_group:de_sandbox
+    da_sandbox_group:da_sandbox,md-ai-sandbox-service
+    be_sandbox_group:be_sandbox
+    da_personal_sandbox_group:da_personal_sandbox  
+    qc_sandbox_group:qc_sandbox
+accessControl:
+  type: configmap
+  refreshPeriod: 60s
+  configFile: "rules.json"
+  rules:
+    rules.json: |-
+      {
+        "catalogs": [
+          {
+            "user": "admin",
+            "catalog": "system",
+            "allow": "all"
+          },
+          {
+            "user": "admin",
+            "catalog": ".*",
+            "allow": "all"
+          },
+          {
+            "user": "de",
+            "catalog": "iceberg|glue_dp",
+            "allow": "all"
+          },
+          {
+            "user": "md-ai-service",
+            "catalog": "iceberg|glue_dp",
+            "allow": "read-only"
+          },
+          {
+            "user": "da",
+            "catalog": "iceberg|glue_dp",
+            "allow": "read-only"
+          },
+          {
+            "user": "be",
+            "catalog": "iceberg|glue_dp",
+            "allow": "read-only"
+          },
+          {
+            "user": "qc",
+            "catalog": "iceberg|glue_dp",
+            "allow": "read-only"
+          },
+          {
+            "catalog": "system",
+            "allow": "read-only"
+          },
+          {
+            "user": "de_sandbox",
+            "catalog": "iceberg|iceberg_sandbox|glue_dp",
+            "allow": "all"
+          },
+          {
+            "user": "da_sandbox",
+            "catalog": "iceberg|iceberg_sandbox|glue_dp",
+            "allow": "read-only"
+          },
+          {
+            "user": "be_sandbox",
+            "catalog": "iceberg|iceberg_sandbox|glue_dp",
+            "allow": "read-only"
+          },
+          {
+            "user": "da_personal_sandbox",
+            "catalog": ".*",
+            "allow": "read-only"
+          },
+          {
+            "user": "md-ai-sandbox-service",
+            "catalog": "iceberg|iceberg_sandbox|glue_dp",
+            "allow": "read-only"
+          },
+          {
+            "user": "qc_sandbox",
+            "catalog": "iceberg|iceberg_sandbox|glue_dp",
+            "allow": "read-only"
+          }
+        ],
+        "schemas": [
+          {
+            "user": "admin",
+            "schema": ".*",
+            "owner": true
+          },
+          {
+            "user": "de|de_sandbox",
+            "schema": ".*",
+            "owner": false
+          },
+          {
+            "user": "da|da_sandbox",
+            "schema": ".*",
+            "owner": false
+          },
+          {
+            "user": "md-ai-service|md-ai-sandbox-service",
+            "schema": ".*",
+            "owner": false
+          },
+          {
+            "user": "be|be_sandbox|qc|qc_sandbox",
+            "schema": ".*",
+            "owner": false
+          }
+        ],
+        "tables": [
+          {
+            "user": "admin",
+            "table": ".*",
+            "privileges": ["SELECT", "INSERT", "UPDATE", "DELETE", "OWNERSHIP"]
+          },
+          {
+            "user": "md-ai-service|md-ai-sandbox-service",
+            "table": ".*",
+            "privileges": ["SELECT"]
+          },
+          {
+            "user": "da|da_sandbox",
+            "table": ".*",
+            "privileges": ["SELECT"]
+          },
+          {
+            "user": "be|be_sandbox|qc|qc_sandbox",
+            "table": ".*",
+            "privileges": ["SELECT"]
+          },
+          {
+            "user": "de|de_sandbox",
+            "table": ".*",
+            "privileges": ["SELECT", "INSERT", "UPDATE"]
+          }
+        ]
+      }
+
+resourceGroups:
+  type: configmap
+  resourceGroupsConfig: |-
+    {
+      "rootGroups": [
+        {
+          "name": "global",
+          "softMemoryLimit": "80%",
+          "hardConcurrencyLimit": 100,
+          "maxQueued": 100,
+          "schedulingPolicy": "weighted",
+          "jmxExport": false,
+          "subGroups": [
+            {
+              "name": "admin_group",
+              "softMemoryLimit": "10%",
+              "hardConcurrencyLimit": 5,
+              "maxQueued": 5,
+              "schedulingWeight": 10
+            },
+            {
+              "name": "de_group",
+              "softMemoryLimit": "10%",
+              "hardConcurrencyLimit": 25,
+              "maxQueued": 10,
+              "schedulingWeight": 50
+            },
+            {
+              "name": "da_group",
+              "softMemoryLimit": "40%",
+              "hardConcurrencyLimit": 20,
+              "maxQueued": 25,
+              "schedulingWeight": 80
+            },
+            {
+              "name": "da_personal_group",
+              "softMemoryLimit": "40%",
+              "hardConcurrencyLimit": 20,
+              "maxQueued": 25,
+              "schedulingWeight": 80
+            },
+            {
+              "name": "be_group",
+              "softMemoryLimit": "40%",
+              "hardConcurrencyLimit": 50,
+              "maxQueued": 60,
+              "schedulingWeight": 100
+            },
+            {
+              "name": "qc_group",
+              "softMemoryLimit": "40%",
+              "hardConcurrencyLimit": 50,
+              "maxQueued": 60,
+              "schedulingWeight": 100
+            },
+            {
+              "name": "de_sandbox_group",
+              "softMemoryLimit": "40%",
+              "hardConcurrencyLimit": 20,
+              "maxQueued": 25,
+              "schedulingWeight": 80
+            },
+            {
+              "name": "da_sandbox_group",
+              "softMemoryLimit": "40%",
+              "hardConcurrencyLimit": 20,
+              "maxQueued": 25,
+              "schedulingWeight": 80
+            },
+            {
+              "name": "be_sandbox_group",
+              "softMemoryLimit": "40%",
+              "hardConcurrencyLimit": 50,
+              "maxQueued": 60,
+              "schedulingWeight": 100
+            },
+            {
+              "name": "da_personal_sandbox_group",
+              "softMemoryLimit": "40%",
+              "hardConcurrencyLimit": 20,
+              "maxQueued": 25,
+              "schedulingWeight": 80
+            },
+            {
+              "name": "qc_sandbox_group",
+              "softMemoryLimit": "40%",
+              "hardConcurrencyLimit": 50,
+              "maxQueued": 60,
+              "schedulingWeight": 100
+            }
+          ]
+        }
+      ],
+      "selectors": [
+        {
+          "user": "admin",
+          "group": "global.admin_group"
+        },
+        {
+          "user": "de",
+          "group": "global.de_group"
+        },
+        {
+          "user": "da",
+          "group": "global.da_group"
+        },
+        {
+          "user": "be",
+          "group": "global.be_group"
+        },
+        {
+          "user": "md-ai-service",
+          "group": "global.da_group"
+        },
+        {
+          "user": "da_personal",
+          "group": "global.da_personal_group"
+        },
+        {
+          "user": "qc",
+          "group": "global.qc_group"
+        },
+        {
+          "user": "de_sandbox",
+          "group": "global.de_sandbox_group"
+        },
+        {
+          "user": "da_sandbox",
+          "group": "global.da_sandbox_group"
+        },
+        {
+          "user": "be_sandbox",
+          "group": "global.be_sandbox_group"
+        },
+        {
+          "user": "da_personal_sandbox",
+          "group": "global.da_personal_sandbox_group"
+        },
+        {
+          "user": "md-ai-sandbox-service",
+          "group": "global.da_sandbox_group"
+        },
+        {
+          "user": "qc_sandbox",
+          "group": "global.qc_sandbox_group"
+        }
+      ]
+    }

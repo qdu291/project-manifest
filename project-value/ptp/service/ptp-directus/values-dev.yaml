@@ -1,0 +1,65 @@
+serviceName: ptp-directus
+
+vaultEnvFromPaths:
+  - ptp/data/service/directus
+  - ptp/data/common/service/directus
+  - ptp/data/base/common
+
+image:
+  repository: 061051247257.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-dev-directus
+  # tag: 11.4.3-ext
+  tag: 11.4.1
+
+podLabels:
+  metrics_scraping: "false"
+
+service:
+  enabled: true
+  type: ClusterIP
+  port: 8055
+  containerPort: 8055
+  targetPort: 8055
+  protocol: TCP
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 256Mi
+
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: 51m
+  rules:
+    - host: dt-dev.vnsilicon.cloud
+      paths:
+        - path: /api/directus(/|$)(.*)
+          pathType: ImplementationSpecific
+
+extraIngress:
+  - name: ptp-directus-private
+    ingressClassName: nginx-private
+    annotations:
+      nginx.ingress.kubernetes.io/proxy-body-size: 51m
+    rules:
+      - host: directus.i.ptp-dev.io
+        paths:
+          - path: /
+            pathType: Prefix
+
+configmap:
+  enabled: true
+  data:
+    DB_HOST: vault:ptp/data/platform/postgres#host
+    DB_USER: vault:ptp/data/base/postgres/master#POSTGRES_USER
+    DB_PASSWORD: vault:ptp/data/base/postgres/master#POSTGRES_PASSWORD
+
+externalSecret:
+  enabled: false
+
+nodeSelector: 
+  kubernetes.io/arch: "arm64"

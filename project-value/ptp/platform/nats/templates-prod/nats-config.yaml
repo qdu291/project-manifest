@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: nats-creds
+  namespace: nats
+  annotations:
+    reloader.stakater.com/auto: "true"
+stringData:
+  username: "vault:ptp/data/platform/nats#username"
+  password: "vault:ptp/data/platform/nats#password"

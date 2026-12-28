@@ -1,0 +1,78 @@
+serviceName: ptp-egap-media-comm-be
+vaultEnvFromPaths:
+  - ptp/data/service/egap/media-comm-be
+  - ptp/data/base/postgres/mediacommunity
+image:
+  repository: 235494779130.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-egap-staging-media-comm-be
+  tag: v1.0.11
+podLabels:
+  metrics_scraping: "false"
+serviceAccount:
+  create: true
+  name: ptp-egap-media-comm-be
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::235494779130:role/ptp-staging-egap-media-comm-role
+ingress:
+  enabled: false
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: 301m
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /api/v1/files
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "http://localhost:3000, http://localhost:8080"
+    nginx.ingress.kubernetes.io/cors-allow-methods: "POST"
+    nginx.ingress.kubernetes.io/cors-allow-headers: "Content-Type, Authorization"
+    nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
+  rules:
+    # use the same domain with community-backend
+    - host: community.dt-staging.bks.com
+      paths:
+        - path: /files
+          pathType: Exact
+extraIngress:
+  - name: ptp-egap-media-comm-be-private
+    ingressClassName: nginx-private
+    rules:
+      - host: media-community.i.ptp-staging.io
+        paths:
+          - path: /
+            pathType: Prefix
+            # only called from cloudfront
+  - name: ptp-egap-media-comm-be-cdn-hls-manifest
+    ingressClassName: nginx
+    annotations:
+      external-dns.alpha.kubernetes.io/exclude: "true"
+      nginx.ingress.kubernetes.io/proxy-body-size: 301m
+      nginx.ingress.kubernetes.io/use-regex: "true"
+      nginx.ingress.kubernetes.io/rewrite-target: /api/v1/assets/$1 # $1 = filename + querystring
+      nginx.ingress.kubernetes.io/enable-cors: "true"
+      nginx.ingress.kubernetes.io/cors-allow-origin: "https://community.dt-staging.bks.com, http://localhost:3000, http://localhost:8080"
+      nginx.ingress.kubernetes.io/cors-allow-methods: "GET, HEAD, OPTIONS"
+      nginx.ingress.kubernetes.io/cors-allow-headers: "Content-Type, Authorization"
+      nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
+    rules:
+      - host: community-cdn.dt-staging.bks.com
+        paths:
+          - path: /(.*)
+            pathType: ImplementationSpecific
+resources:
+  requests:
+    cpu: 10m
+    memory: 128Mi
+configmap:
+  enabled: false
+  data:
+  # DIRECTUS_TOKEN: vault:ptp/data/service/egap/directus#ADMIN_TOKEN
+externalSecret:
+  enabled: false
+# nodeSelector:
+#   Component: GPASS
+# tolerations:
+#   - key: app
+#     value: gpass
+#     effect: NoSchedule
+
+nodeSelector:
+  kubernetes.io/arch: "arm64"

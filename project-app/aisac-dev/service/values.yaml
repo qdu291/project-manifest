@@ -1,0 +1,94 @@
+spec:
+  project: aisac-dev
+  destination:
+    server: https://9158E535321CDDEC0242109547430853.yl4.ap-southeast-1.eks.amazonaws.com
+    project: aisac-dev
+    folder: service
+  source:
+    repoURL: git@github.com:Vietnam-Silicon/project-manifest.git
+    branch: master
+    targetRevision: master
+project:
+- namespace: aisac
+  service:
+    aisac-document-portal:
+      enabled: true
+      autoSync: true
+    aisac-weather-backend:
+      enabled: true
+      autoSync: true
+    aisac-client-frontend:
+      enabled: true
+      autoSync: true
+    aisac-notification-backend:
+      enabled: true
+      autoSync: true
+    aisac-map-backend:
+      enabled: false
+      autoSync: true
+    aisac-auth-backend:
+      enabled: true
+      autoSync: true
+    aisac-farm-backend:
+      enabled: true
+      autoSync: true
+    aisac-market-price-backend:
+      enabled: true
+      autoSync: true
+    aisac-common-backend:
+      enabled: true
+      autoSync: true
+- namespace: aidata
+  service:
+    aisac-ai-avatar-frontend:
+      enabled: true
+      autoSync: true
+    aisac-ai-service:
+      enabled: true
+      autoSync: true
+    aisac-fastapi:
+      enabled: true
+      autoSync: true
+    aisac-livekit:
+      enabled: true
+      autoSync: true
+    # Service is deprecated, see: https://vns-site.atlassian.net/browse/VACB-7659
+    aisac-rag-service:
+      enabled: false
+      autoSync: true
+    aisac-audio-portal-data-frontend:
+      enabled: true
+      autoSync: true
+    aisac-audio-portal-data-backend:
+      enabled: true
+      autoSync: true
+    aisac-multi-agents-tools:
+      enabled: true
+      autoSync: true
+    aisac-intent-search-data:
+      enabled: true
+      autoSync: true
+    aisac-document-indexer-data:
+      enabled: true
+      autoSync: true
+    aisac-document-parser-data:
+      enabled: true
+      autoSync: true
+    aisac-translator-data:
+      enabled: true
+      autoSync: true
+    aisac-classifiers-data:
+      enabled: true
+      autoSync: true
+    aisac-kg-cdc-data:
+      enabled: true
+      autoSync: true
+    aisac-kg-search-data:
+      enabled: true
+      autoSync: true
+    aisac-formfiller-service-data:
+      enabled: true
+      autoSync: true
+    aisac-speech-service-data:
+      enabled: true
+      autoSync: true

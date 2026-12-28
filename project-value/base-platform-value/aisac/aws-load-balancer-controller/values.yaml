@@ -1,0 +1,9 @@
+tolerations:
+  - key: platform
+    value: "true"
+    effect: NoSchedule
+nodeSelector:
+  platform: "true"
+
+configureDefaultAffinity: false
+affinity: {}

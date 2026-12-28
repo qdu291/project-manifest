@@ -1,0 +1,43 @@
+serviceName: ptp-egap-m-client
+image:
+  repository: 495456316963.dkr.ecr.ap-southeast-7.amazonaws.com/ptp-egap-prod-m-client
+  tag: "v1.2.0-13"
+
+podLabels:
+  metrics_scraping: "false"
+
+service:
+  port: 3000 # Updated to match the backend service port in the kustomize patch
+  containerPort: 3000
+  targetPort: 3000
+ingress:
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+  rules:
+    - host: gpass.e-trace.bks.com
+      paths:
+        - path: /m
+          pathType: Prefix
+    - host: gpass.doa.go.th
+      paths:
+        - path: /m
+          pathType: Prefix
+    - host: gpass.bks.com
+      paths:
+        - path: /m
+          pathType: Prefix
+livenessProbe:
+  httpGet:
+    path: /
+    port: http
+readinessProbe:
+  httpGet:
+    path: /
+    port: http
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi

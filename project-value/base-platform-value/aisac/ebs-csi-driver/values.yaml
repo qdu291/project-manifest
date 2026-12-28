@@ -1,0 +1,31 @@
+controller:
+  serviceAccount:
+    create: true
+    name: ebs-csi-controller-sa
+    automountServiceAccountToken: true
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+        - matchExpressions:
+          - key: eks.amazonaws.com/compute-type
+            operator: NotIn
+            values:
+            - fargate
+            - auto
+            - hybrid
+  podDisruptionBudget:
+    enabled: false
+  tolerations:
+    - key: platform
+      value: "true"
+      effect: NoSchedule
+  nodeSelector:
+    platform: "true"
+  replicaCount: 1
+
+node:
+  serviceAccount:
+    create: true
+    name: ebs-csi-node-sa
+    automountServiceAccountToken: true

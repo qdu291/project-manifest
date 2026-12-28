@@ -1,0 +1,32 @@
+controller:
+  electionID: ingress-controller-leader
+  service:
+    external:
+      enabled: false
+    externalTrafficPolicy: Cluster
+    internal:
+      annotations:
+        service.beta.kubernetes.io/aws-load-balancer-additional-resource-tags: AWSAccount=873579225208,AWSRegion=ap-southeast-1,ContactEmail=anh.diep@vnsilicon.net,CostCenter=VNS,Environment=staging,ManagedBy=DevOps,PMO=Anh Diep Yen - Jenny,ProjectName=AISAC,ProjectOwner=Pornthep Treechorvitaya - Dream
+        service.beta.kubernetes.io/aws-load-balancer-backend-protocol: tcp
+        service.beta.kubernetes.io/aws-load-balancer-cross-zone-load-balancing-enabled: "true"
+        service.beta.kubernetes.io/aws-load-balancer-internal: 0.0.0.0/0
+        service.beta.kubernetes.io/aws-load-balancer-nlb-target-type: ip
+        service.beta.kubernetes.io/aws-load-balancer-proxy-protocol: '*'
+        service.beta.kubernetes.io/aws-load-balancer-scheme: internal
+        service.beta.kubernetes.io/aws-load-balancer-type: nlb-ip
+        service.beta.kubernetes.io/aws-load-balancer-target-group-attributes: proxy_protocol_v2.enabled=true,preserve_client_ip.enabled=true
+      enabled: true
+    type: LoadBalancer
+
+  ingressClass: nginx-private
+  ingressClassResource:
+    controllerValue: k8s.io/ingress-nginx-private
+    name: nginx-private
+
+  config:
+    use-proxy-protocol: "true"
+
+tcp:
+  "7687": "neo4j/neo4j:7687"
+  "7688": "neo4j-kg-search/neo4j-kg-search:7687"
+  "19530": "milvus/milvus:19530"

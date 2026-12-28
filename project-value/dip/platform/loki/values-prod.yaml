@@ -1,0 +1,37 @@
+loki:
+  revisionHistoryLimit: 10
+  storage_config:
+    aws:
+      region: ap-southeast-7
+      bucketnames: dip-prod-loki-chunk
+
+  limits_config:
+    retention_period: 48h # 2 days retention
+
+  storage:
+    type: s3
+    bucketNames:
+        chunks: dip-prod-loki-chunk
+        ruler: dip-prod-loki-ruler
+        admin: dip-prod-loki-admin
+    s3:
+      region: ap-southeast-7
+
+backend:
+  replicas: 1
+read:
+  replicas: 1
+write:
+  replicas: 1
+
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::782483304189:role/dip-prod-loki-sa-role
+
+gateway:
+  ingress:
+    hosts:
+      - host: loki-gw.dip-prod.vnsilicon.cloud
+        paths:
+          - path: /
+            pathType: Prefix

@@ -1,0 +1,137 @@
+ec2NodeClass:
+  global:
+    role: "ptp-dev-node-role"
+    securityGroupSelectorTerms:
+    - tags:
+        karpenter.sh/discovery: "ptp-dev"
+    subnetSelectorTerms:
+    - tags:
+        karpenter.sh/discovery: "ptp-dev"
+    tags:
+      AWSAccount: "061051247257"
+      Environment: "dev"
+      karpenter.sh/discovery: "ptp-dev"
+
+  list:
+    - name: "platform"
+      tags:
+        ProjectName: "DIP"
+
+    - name: "redpanda-nodeclass"
+      blockDeviceMappings:
+      - deviceName: /dev/xvdb
+        ebs:
+          volumeSize: 60Gi
+          volumeType: gp3
+
+    - name: "aidata-de-nodeclass"
+      blockDeviceMappings:
+      - deviceName: /dev/xvdb
+        ebs:
+          volumeSize: 60Gi
+          volumeType: gp3
+      tags:
+        Component: "AIDATA"
+        Team: "DE"
+
+    - name: "aidata-ds-nodeclass"
+      blockDeviceMappings:
+      - deviceName: /dev/xvdb
+        ebs:
+          volumeSize: 60Gi
+          volumeType: gp3
+      tags:
+        Component: "AIDATA"
+        Team: "DS"
+
+    - name: "gpass-nodeclass"
+      blockDeviceMappings:
+      - deviceName: /dev/xvdb
+        ebs:
+          volumeSize: 60Gi
+          volumeType: gp3
+      tags:
+        Component: GPASS
+
+nodePool:
+  global:
+    requirements:
+      - key: topology.kubernetes.io/zone
+        operator: In
+        values:
+          - "ap-southeast-1a"
+
+  list:
+    - name: "platform"
+      labels:
+        platform: "true"
+      taints:
+      - key: platform
+        value: "true"
+        effect: NoSchedule
+      nodeClassRef:
+        name: "platform"
+      requirements:
+        - key: karpenter.k8s.aws/instance-family
+          operator: In
+          values:
+            - t3
+            - t3a
+            - m5
+            - m5a
+            - m6a
+            - m6i
+            - c6a
+            - c6i
+            - c5
+            - c5a
+            - c7i
+            - c7i-flex
+            - m7i
+            - m7i-flex
+            - r6a
+            - r6i
+            - r7a
+        - key: kubernetes.io/arch
+          operator: In
+          values:
+            - amd64
+        - key: karpenter.sh/capacity-type
+          operator: In
+          values:
+            - on-demand
+            - spot
+        - key: karpenter.k8s.aws/instance-memory
+          operator: In
+          values:
+            - "8192"
+            - "16384"
+
+    - name: "default-arm"
+      nodeClassRef:
+        name: "default"
+      requirements:
+        - key: karpenter.k8s.aws/instance-family
+          operator: In
+          values:
+            - t4g
+            - m6g
+            - m7g
+            - r7g
+            - r6g
+            - c6g
+            - c7g
+        - key: kubernetes.io/arch
+          operator: In
+          values:
+            - arm64
+        - key: karpenter.sh/capacity-type
+          operator: In
+          values:
+            - spot
+            - on-demand
+        - key: karpenter.k8s.aws/instance-memory
+          operator: In
+          values:
+            - "8192"
+            - "16384"

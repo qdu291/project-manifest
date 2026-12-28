@@ -1,0 +1,36 @@
+---
+apiVersion: external-secrets.io/v1beta1
+kind: ExternalSecret
+metadata:
+  name: openmetadata-creds
+spec:
+  dataFrom:
+    - extract:
+        key: "platform/openmetadata"
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: clustersecretstore-vault
+  target:
+    name: openmetadata-creds
+---
+apiVersion: external-secrets.io/v1beta1
+kind: ExternalSecret
+metadata:
+  name: openmetadata-jwt-keys
+spec:
+  data:
+    - remoteRef:
+        key: "platform/openmetadata"
+        property: JWT_PRIVATE_KEY
+        decodingStrategy: Base64
+      secretKey: private_key.der
+    - remoteRef:
+        key: "platform/openmetadata"
+        property: JWT_PUBLIC_KEY
+        decodingStrategy: Base64
+      secretKey: public_key.der
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: clustersecretstore-vault
+  target:
+    name: openmetadata-jwt-keys

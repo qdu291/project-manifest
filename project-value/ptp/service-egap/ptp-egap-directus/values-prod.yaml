@@ -1,0 +1,78 @@
+serviceName: ptp-egap-directus
+vaultEnvFromPaths:
+  - ptp/data/common/service/egap/directus
+  - ptp/data/service/egap/directus
+  - ptp/data/base/egap
+image:
+  repository: 495456316963.dkr.ecr.ap-southeast-7.amazonaws.com/ptp-prod-directus
+  tag: "11.10"
+
+podLabels:
+  metrics_scraping: "false"
+
+service:
+  port: 8055 # Updated to match the backend service port in the kustomize patch
+  containerPort: 8055
+  targetPort: 8055
+
+ingress:
+  ingressClassName: nginx-private
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+  rules:
+    - host: directus-gpass.i.ptp-prod.io
+      paths:
+        - path: /
+          pathType: Prefix
+
+configmap:
+  enabled: true
+  data:
+    DB_HOST: vault:ptp/data/base/postgres/egap#POSTGRES_HOST
+    DB_USER: vault:ptp/data/base/postgres/egap#POSTGRES_USER
+    DB_PASSWORD: vault:ptp/data/base/postgres/egap#POSTGRES_PASSWORD
+externalSecret:
+  enabled: false
+
+# scaledObject:
+#   enabled: true
+#   cooldownPeriod: 300
+#   maxReplicaCount: 1
+#   minReplicaCount: 1
+#   pollingInterval: 60
+#   behavior:
+#     scaleDown:
+#       policies:
+#         - periodSeconds: 300
+#           type: Pods
+#           value: 1
+#       stabilizationWindowSeconds: 300
+#     scaleUp:
+#       policies:
+#         - periodSeconds: 60
+#           type: Pods
+#           value: 1
+#       stabilizationWindowSeconds: 60
+#   triggers:
+#     - metadata:
+#         value: "80"
+#       metricType: Utilization
+#       type: cpu
+#     - metadata:
+#         value: "80"
+#       metricType: Utilization
+#       type: memory
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 512Mi
+
+nodeSelector: 
+  kubernetes.io/arch: "arm64"
+
+tolerations:
+- key: "architecture"
+  operator: "Equal"
+  value: "arm64"
+  effect: "NoSchedule"

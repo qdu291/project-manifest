@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-s3-csi-driver
+  namespace: argocd
+spec:
+  destination:
+    namespace: s3-csi-driver
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  sources:
+    - repoURL: https://awslabs.github.io/mountpoint-s3-csi-driver
+      chart: aws-mountpoint-s3-csi-driver
+      targetRevision: 1.15.0
+      helm:
+        releaseName: s3-csi-driver
+        valueFiles:
+          - $values/project-value/base-platform-value/aisac/s3-csi-driver/values.yaml
+          - $values/project-value/aisac/{{ .Values.spec.destination.folder }}/s3-csi-driver/values-dev.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      ref: values
+  syncPolicy:
+    {{- toYaml .Values.spec.syncPolicy | nindent 8 }}

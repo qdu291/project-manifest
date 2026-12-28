@@ -1,0 +1,5 @@
+env:
+  VAULT_ADDR: https://vault-internal.dip-prod.vnsilicon.cloud
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::495456316963:role/ptp-prod-bankvault-sa-role

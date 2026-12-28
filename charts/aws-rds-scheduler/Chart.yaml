@@ -1,0 +1,14 @@
+apiVersion: v2
+name: aws-rds-scheduler
+description: A Helm chart for scheduling AWS RDS instance start/stop operations
+type: application
+version: 1.0.0
+appVersion: "1.0"
+keywords:
+  - aws
+  - rds
+  - scheduler
+  - cost-optimization
+maintainers:
+  - name: Platform Team
+

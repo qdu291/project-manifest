@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-prometheus-operator-crds
+  namespace: argocd
+spec:
+  destination:
+    namespace: monitoring
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  sources:
+    - repoURL: https://prometheus-community.github.io/helm-charts
+      chart: prometheus-operator-crds
+      targetRevision: 19.0.0
+      helm:
+        releaseName: prometheus-operator-crds
+        # valueFiles:
+        #   - $values/project-value/base-platform-value/ptp/prometheus-operator-crds/values.yaml
+        #   - $values/project-value/ptp/{{ .Values.spec.destination.folder }}/prometheus-operator-crds/values-dev.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      ref: values
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

@@ -1,0 +1,17 @@
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::312983086047:role/md-dev-aidata-ds-milvus-role
+
+etcd:
+  auth:
+    rbac:
+      enabled: true
+      rootPassword: mQLwfNYRPFpH
+
+externalS3:
+  bucketName: md-dev-aidata-ds-knowledge-base
+  rootPath: "milvus-data"  
+
+pulsarv3:
+  components:
+    autorecovery: false

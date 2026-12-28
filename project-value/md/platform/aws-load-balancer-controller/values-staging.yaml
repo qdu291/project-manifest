@@ -1,0 +1,8 @@
+clusterName: md-staging
+region: ap-southeast-1
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::127669645465:role/md-staging-aws-lb-controller-role
+  create: true
+  name: aws-load-balancer-controller
+vpcId: vpc-092d1ddb093ea6538

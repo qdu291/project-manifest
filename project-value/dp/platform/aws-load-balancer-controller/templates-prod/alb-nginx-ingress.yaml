@@ -1,0 +1,37 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: public-ingress-nginx
+  namespace: ingress-nginx
+  annotations:
+    alb.ingress.kubernetes.io/load-balancer-name: dp-prod-public-ingress-nginx
+    alb.ingress.kubernetes.io/group.name: dp-prod-alb-public-group
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS": 443}]'
+    alb.ingress.kubernetes.io/ssl-redirect: '443'
+    alb.ingress.kubernetes.io/healthcheck-protocol: HTTP
+    alb.ingress.kubernetes.io/healthcheck-path: /healthz
+    alb.ingress.kubernetes.io/healthcheck-port: '10254'
+    alb.ingress.kubernetes.io/healthcheck-interval-seconds: '30'
+    alb.ingress.kubernetes.io/healthcheck-timeout-seconds: '5'
+    alb.ingress.kubernetes.io/healthcheck-healthy-threshold-count: '2'
+    alb.ingress.kubernetes.io/healthcheck-unhealthy-threshold-count: '3'
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/security-groups: sg-02071589ca656b472, sg-0259fe4cedc422279, sg-02a194cf5ebe0fbf6, sg-04a7e7bb89a6b8f2d
+    alb.ingress.kubernetes.io/load-balancer-attributes: 'deletion_protection.enabled=true,routing.http.preserve_host_header.enabled=true'
+    alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:ap-southeast-7:797051843292:certificate/b74ace76-4012-4f12-8077-482560e7491f
+    alb.ingress.kubernetes.io/backend-protocol: 'HTTP'
+    alb.ingress.kubernetes.io/tags: AWSAccount=797051843292,AWSRegion=ap-southeast-7,ContactEmail=diep.tran@vnsilicon.net,CostCenter=VNS,Environment=prod,ManagedBy=DevOps,PMO=Diep Tran,ProjectName=DP,ProjectOwner=Diep Tran
+    external-dns.alpha.kubernetes.io/hostname: airflow.dp-prod.vnsilicon.cloud,openmetadata.dp-prod.vnsilicon.cloud,signoz.dp-prod.vnsilicon.cloud
+spec:
+  ingressClassName: alb
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: ingress-nginx-controller
+                port:
+                  number: 80

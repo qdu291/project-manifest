@@ -1,0 +1,50 @@
+serviceName: aisac-weather-backend
+vaultEnvFromPaths:
+  - aisac/data/common/service/weather-backend
+  - aisac/data/base/postgres-weather-backend
+  - aisac/data/base/redis
+  - aisac/data/service/weather-backend
+image:
+  repository: 107597587604.dkr.ecr.ap-southeast-1.amazonaws.com/aisac-dev-weather-backend
+  tag: "7bba415"
+migration:
+  enabled: true
+  command: ['python', 'main.py', 'migrate', 'up']
+service:
+  enabled: true
+  type: ClusterIP
+  port: 8000
+  containerPort: 8000
+  targetPort: 8000
+  protocol: TCP
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: 'true'
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+  rules:
+    - host: api.aisac-dev.vnsilicon.cloud
+      paths:
+        - path: /weather(/|$)(.*)
+          pathType: ImplementationSpecific
+tolerations:
+  - key: platform
+    value: "true"
+    effect: NoSchedule
+nodeSelector:
+  platform: "true"
+scaledObject:
+  enabled: true
+  minReplicaCount: 0
+  triggers:
+    - type: cron
+      metadata:
+        timezone: Asia/Bangkok
+        start: 0 7 * * 1-5
+        end: 0 21 * * 1-5
+        # start: "0 7 1-13 * *"
+        # end: "0 21 1-13 * *"
+        desiredReplicas: "1"

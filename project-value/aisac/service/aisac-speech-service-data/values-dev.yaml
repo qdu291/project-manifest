@@ -1,0 +1,88 @@
+serviceName: aisac-speech-service-data
+
+vaultEnvFromPaths:
+  - aisac/data/common/service/aidata/speech-service
+
+image:
+  repository: 107597587604.dkr.ecr.ap-southeast-1.amazonaws.com/aisac-dev-aidata-speech-service-data
+  tag: "v1.0.0"
+
+serviceAccount:
+  create: true
+  name: aisac-speech-service-data
+
+service:
+  port: 8000
+  containerPort: 8000
+  targetPort: 8000
+
+additionalPorts:
+- containerPort: 8001
+  name: grpc-only
+  protocol: TCP
+
+updateStrategy:
+  type: Recreate
+  rollingUpdate: null
+
+### This ingress is for use by staging and sandbox environment, via Endpoint Service and Endpoint
+ingress:
+  enabled: true
+  ingressClassName: nginx-private
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: 'true'
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+  rules:
+    - host: speech.vpce.aisac-dev.vnsilicon.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+
+persistentVolumes:
+  - name: aisac-speech-service-data-models-pv
+    capacity: 5Gi
+    accessModes:
+      - ReadWriteMany
+    storageClassName: ""
+    claimRef:
+      namespace: aidata
+      name: aisac-speech-service-data-models-pvc
+    mountOptions:
+      - region ap-southeast-1
+      - prefix speech_service/model_checkpoints/
+    csi:
+      driver: s3.csi.aws.com
+      volumeHandle: aisac-speech-service-data-models-pv
+      volumeAttributes:
+        bucketName: aisac-dev-aidata-artifacts
+persistentVolumeClaims:
+  - name: aisac-speech-service-data-models-pvc
+    namespace: aidata
+    accessModes:
+      - ReadWriteMany
+    storageClassName: ""
+    resources:
+      requests:
+        storage: 5Gi
+    volumeName: aisac-speech-service-data-models-pv
+extraVolumes:
+  - name: model-checkpoints
+    persistentVolumeClaim:
+      claimName: aisac-speech-service-data-models-pvc
+extraVolumeMounts:
+  - name: model-checkpoints
+    mountPath: /app/model_checkpoints/
+    readOnly: false
+nodeSelector:
+  workload: gpu
+tolerations:
+  - key: "workload"
+    operator: "Equal"
+    effect: "NoSchedule"
+    value: "gpu"
+resources:
+  requests:
+    cpu: 500m
+    memory: 2Gi
+  limits:
+    nvidia.com/gpu: 1

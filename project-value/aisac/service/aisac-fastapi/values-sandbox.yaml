@@ -1,0 +1,49 @@
+serviceName: aisac-fastapi
+vaultEnvFromPaths:
+  - aisac/data/sandbox/service/aidata/fastapi
+  - aisac/data/sandbox/base/aidata/postgres-fastapi
+  - aisac/data/sandbox/base/common
+  - aisac/data/common/service/aidata/fastapi
+image:
+  repository: 873579225208.dkr.ecr.ap-southeast-1.amazonaws.com/aisac-sandbox-aidata-fastapi
+  tag: v1.3.1
+serviceAccount:
+  create: true
+  name: aisac-fastapi
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::873579225208:role/aisac-staging-aidata-fastapi-role
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: 'true'
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+  rules:
+    - host: api.aisac-sandbox.vnsilicon.cloud
+      paths:
+        - path: /chat(/|$)(.*)
+          pathType: ImplementationSpecific
+resources:
+  requests:
+    cpu: 512m
+    memory: 768Mi
+tolerations:
+  - key: app
+    operator: Equal
+    value: aidata
+    effect: NoSchedule
+  - key: sandbox
+    operator: Equal
+    value: "true"
+    effect: NoSchedule
+            
+nodeSelector:
+  sandbox: "true"
+  kubernetes.io/arch: amd64
+  Component: AIDATA
+resources:
+  requests:
+    cpu: 150m
+    memory: 768Mi

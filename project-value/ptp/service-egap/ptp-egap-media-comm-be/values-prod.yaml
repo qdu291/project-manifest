@@ -1,0 +1,69 @@
+serviceName: ptp-egap-media-comm-be
+vaultEnvFromPaths:
+  - ptp/data/service/egap/media-comm-be
+  - ptp/data/base/postgres/mediacommunity
+image:
+  repository: 495456316963.dkr.ecr.ap-southeast-7.amazonaws.com/ptp-egap-prod-media-comm-be
+  tag: v1.0.10
+podLabels:
+  metrics_scraping: "false"
+serviceAccount:
+  create: true
+  name: ptp-egap-media-comm-be
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::495456316963:role/ptp-prod-egap-media-comm-role
+ingress:
+  enabled: false
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: 301m
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /api/v1/files
+  rules:
+    # this ingress is disabled, all traffic is routed through ory
+    # use the same domain with community-backend
+    - host: community.dt-prod.bks.com
+      paths:
+        - path: /files
+          pathType: Exact
+extraIngress:
+  - name: ptp-egap-media-comm-be-cdn-hls-manifest
+    ingressClassName: nginx
+    annotations:
+      external-dns.alpha.kubernetes.io/exclude: "true"
+      nginx.ingress.kubernetes.io/proxy-body-size: 301m
+      nginx.ingress.kubernetes.io/use-regex: "true"
+      nginx.ingress.kubernetes.io/rewrite-target: /api/v1/assets/$1 # $1 = filename + querystring
+      nginx.ingress.kubernetes.io/enable-cors: "true"
+      nginx.ingress.kubernetes.io/cors-allow-origin: "https://greenpassport.co"
+      nginx.ingress.kubernetes.io/cors-allow-methods: "GET, HEAD, OPTIONS"
+      nginx.ingress.kubernetes.io/cors-allow-headers: "Content-Type, Authorization"
+      nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
+    rules:
+      - host: community-cdn.greenpassport.co
+        paths:
+          - path: /(.*)
+            pathType: ImplementationSpecific
+  - name: ptp-egap-media-comm-be-private
+    ingressClassName: nginx-private
+    rules:
+      - host: media-community.i.ptp-prod.io
+        paths:
+          - path: /
+            pathType: Prefix
+resources:
+  requests:
+    cpu: 10m
+    memory: 256Mi
+configmap:
+  enabled: false
+externalSecret:
+  enabled: false
+nodeSelector:
+  kubernetes.io/arch: "arm64"
+tolerations:
+  - key: "architecture"
+    operator: "Equal"
+    value: "arm64"
+    effect: "NoSchedule"

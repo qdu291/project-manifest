@@ -1,0 +1,81 @@
+apiServer:
+  deploymentType: StatefulSet
+  annotations:
+    reloader.stakater.com/auto: "true"
+    secrets-reloader.security.bank-vaults.io/reload-on-secret-change: "true"
+    vault.security.banzaicloud.io/vault-env-from-path: "dip/data/base/postgres-dependency-track,dip/data/platform/dependency-track"
+  metrics:
+    # -- Enable Prometheus scraping annotations on pods
+    enabled: false
+  image:
+    # -- Override common.image.registry for the API server.
+    registry: ""
+    repository: dependencytrack/apiserver
+    # -- Can be a tag name such as "latest", or an image digest
+    # prefixed with "sha256:". Defaults to AppVersion of the chart.
+    tag: ""
+    pullPolicy: IfNotPresent
+  command: []
+  args: []
+  resources:
+    requests:
+      cpu: "1"
+      memory: 1.5Gi
+    limits:
+      cpu: "2"
+      memory: 4Gi
+  # -- Security context of the Pod.
+  # Aids in preventing permission issues with persistent volumes.
+  # For OpenShift, explicitly set this to null.
+
+  persistentVolume:
+    enabled: true
+    className: "gp3"
+    size: 5Gi
+
+  extraEnv:
+    []
+    # - name: "ALPINE_DATABASE_PASSWORD"
+    #   valueFrom:
+    #     secretKeyRef:
+    #       key: db-password
+    #       name: dependencytrack-secrets
+    # - name: ALPINE_DATABASE_MODE
+    #   value: "external"
+  extraEnvFrom: []
+  # -- Additional containers to deploy. Supports templating.
+  extraContainers: []
+  extraPodLabels: {}
+  tolerations: []
+
+  nodeSelector: {}
+
+frontend:
+  replicaCount: 1
+  annotations:
+    reloader.stakater.com/auto: "true"
+    secrets-reloader.security.bank-vaults.io/reload-on-secret-change: "true"
+    vault.security.banzaicloud.io/vault-env-from-path: "dip/data/platform/dependency-track-fe"
+  image:
+    # -- Override common.image.registry for the frontend.
+    registry: ""
+    repository: dependencytrack/frontend
+    # -- Can be a tag name such as "latest", or an image digest
+    # prefixed with "sha256:". Defaults to AppVersion of the chart.
+    tag: ""
+    pullPolicy: IfNotPresent
+  command: []
+  args: []
+  resources:
+    requests:
+      cpu: "100m"
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+
+ingress:
+  enabled: true
+  annotations: {}
+  hostname: "deps-track.i.dip-prod.io"
+  ingressClassName: "nginx-private"

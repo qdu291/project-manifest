@@ -1,0 +1,155 @@
+proxyAddr: "teleport.dip-dev.vnsilicon.cloud:443"
+authToken: "8d0846d5e6a4d24e3a2d9a262be35d21"
+databases:
+  - name: postgres-ptp-dev
+    uri: ptp-dev.cpqowg8aikxm.ap-southeast-1.rds.amazonaws.com:5432
+    protocol: postgres
+    description: "ptp-dev postgres"
+    admin_user:
+      name: teleport-admin
+    aws:
+      region: "ap-southeast-1"
+    static_labels:
+      Project: PTP
+      Environment: dev
+      db: postgres
+  - name: postgres-ptp-egap-dev
+    uri: ptp-egap-dev.cpqowg8aikxm.ap-southeast-1.rds.amazonaws.com:5432
+    protocol: postgres
+    description: "ptp-egap-dev postgres"
+    admin_user:
+      name: teleport-admin
+    aws:
+      region: "ap-southeast-1"
+    static_labels:
+      Project: PTP
+      Environment: dev
+      db: postgres
+apps:
+  - name: ptp-dev-directus-propass
+    uri: http://ptp-directus.ptp.svc.cluster.local:8055
+    labels:
+      Project: PTP
+      Environment: dev
+      directus: dev
+  - name: ptp-dev-airflow
+    uri: http://airflow-webserver.airflow.svc.cluster.local:8080
+    labels:
+      Project: PTP
+      Environment: dev
+  - name: ptp-dev-directus-gpass
+    uri: http://ptp-egap-directus.egap.svc.cluster.local:8055
+    labels:
+      Project: PTP
+      Environment: dev
+      directus: dev
+  - name: ptp-dev-kafka-ui
+    uri: http://kafka-ui.redpanda.svc.cluster.local:8080
+    labels:
+      Project: PTP
+      Environment: dev
+  - name: ptp-dev-redpanda-console
+    uri: http://redpanda-console.redpanda.svc.cluster.local:8080
+    labels:
+      Project: PTP
+      Environment: dev
+  - name: ptp-dev-meilisearch
+    uri: http://meilisearch.meilisearch.svc.cluster.local:7700
+    labels:
+      Project: PTP
+      Environment: dev
+  - name: ptp-dev-sequinstream
+    uri: http://sequinstream.sequinstream.svc.cluster.local:80
+    labels:
+      Project: PTP
+      Environment: dev
+  - name: ptp-dev-mongodb
+    uri: tcp://mongodb.mongodb.svc.cluster.local:27017
+    labels:
+      Project: PTP
+      Environment: dev
+  - name: ptp-dev-nats
+    uri: tcp://nats.nats.svc.cluster.local:4222
+    labels:
+      Project: PTP
+      Environment: dev
+  - name: ptp-dev-redis
+    uri: tcp://ptp-dev.eaa9xo.ng.0001.apse1.cache.amazonaws.com:6379
+    labels:
+      Project: PTP
+      Environment: dev
+  - name: ptp-dev-redis-gpass
+    uri: tcp://ptp-egap-dev.eaa9xo.ng.0001.apse1.cache.amazonaws.com:6379
+    labels:
+      Project: PTP
+      Environment: dev
+  - name: ptp-dev-superset
+    uri: http://superset.superset.svc.cluster.local:8088
+    labels:
+      Project: PTP
+      Environment: dev
+  - name: ptp-dev-mlflow-ui
+    uri: http://mlflow.mlflow.svc.cluster.local:80
+    labels:
+      Project: PTP
+      Environment: dev
+  - name: ptp-dev-iam-auth
+    uri: http://ptp-iam-auth.ptp.svc.cluster.local:8080
+    labels:
+      Project: PTP
+      Environment: dev
+  - name: ptp-dev-notification-api
+    uri: tcp://ptp-notification-api.ptp.svc.cluster.local:8080
+    labels:
+      Project: PTP
+      Environment: dev
+      BE: "true"
+  - name: ptp-dev-oathkeeper-api
+    uri: tcp://ory-oathkeeper-api.ptp.svc.cluster.local:4456
+    labels:
+      Project: PTP
+      Environment: dev
+      BE: "true"
+      DS: "true"
+  - name: ptp-egap-dev-central-lab-be-swagger
+    uri: http://ptp-egap-central-lab-be.egap.svc.cluster.local:8080/swagger/index.html
+    labels:
+      Project: PTP
+      Environment: dev
+  - name: ptp-egap-dev-temporal-web
+    uri: http://temporal-web.temporal.svc.cluster.local:8080
+    labels:
+      Project: PTP
+      Environment: dev
+      BE: "true"
+  - name: ptp-egap-dev-temporal-frontend
+    uri: tcp://temporal-frontend.temporal.svc.cluster.local:7233
+    labels:
+      Project: PTP
+      Environment: dev
+      BE: "true"
+  - name: ptp-egap-dev-temporal-frontend-headless
+    uri: tcp://temporal-frontend-headless.temporal.svc.cluster.local:7233
+    labels:
+      Project: PTP
+      Environment: dev
+      BE: "true"
+  - name: ptp-egap-dev-temporal-api
+    uri: tcp://ptp-egap-temporal-api.egap.svc.cluster.local:8080
+    labels:
+      Project: PTP
+      Environment: dev
+      BE: "true"
+  - name: ptp-egap-marketplace-demo-ssh
+    uri: tcp://10.0.4.130:22
+    labels:
+      Project: PTP
+      Environment: dev
+  - name: ptp-egap-marketplace-demo-api-docs
+    uri: tcp://10.0.4.130:9002
+    labels:
+      Project: PTP
+      Environment: dev
+annotations:
+  serviceAccount:
+    eks.amazonaws.com/role-arn: arn:aws:iam::061051247257:role/ptp-dev-ap-southeast-1-teleport-role

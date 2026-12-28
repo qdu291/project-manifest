@@ -1,0 +1,188 @@
+extraConfigFiles:
+  user.yaml: |+
+    common:
+      security:
+        authorizationEnabled: true
+    proxy:
+      http:
+        enabled: true
+      maxVectorFieldNum: 10
+
+service:
+  annotations: {}
+  labels: {}
+  port: 19530
+  portName: milvus
+  type: ClusterIP
+
+serviceAccount:
+  create: true
+  name: milvus-sa
+
+mixCoordinator:
+  enabled: true 
+  resources:
+    requests:
+      cpu: "50m"
+      memory: "128Mi"
+  # topologySpreadConstraints:
+  #   - maxSkew: 1
+  #     topologyKey: kubernetes.io/hostname
+  #     whenUnsatisfiable: DoNotSchedule
+  #     labelSelector:
+  #       matchLabels:
+  #         app.kubernetes.io/name: milvus
+  #         component: datanode
+
+attu:
+  enabled: true
+  name: attu
+  resources:
+    requests:
+      cpu: 5m
+      memory: 256Mi
+
+minio:
+  enabled: false
+
+dataNode:
+  enabled: true
+  replicas: 1
+  resources: 
+    requests:
+      cpu: "50m"
+      memory: "128Mi"
+
+indexNode:
+  enabled: true
+  replicas: 1
+  resources:
+    requests:
+      cpu: "10m"
+      memory: "256Mi"
+
+queryNode:
+  enabled: true
+  replicas: 1
+  resources: 
+    requests:
+      cpu: "50m"
+      memory: "256Mi"
+  nodeSelector:
+    kubernetes.io/arch: amd64
+    Component: AIDATA
+    karpenter.k8s.aws/instance-category: r
+
+etcd:
+  enabled: true
+  name: etcd
+  replicaCount: 1
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  nodeSelector:
+    kubernetes.io/arch: amd64
+    Component: AIDATA
+  tolerations:
+  - effect: NoSchedule
+    key: app
+    operator: Equal
+    value: "aidata"
+
+externalS3: 
+  cloudProvider: aws
+  enabled: true
+  host: s3.ap-southeast-1.amazonaws.com
+  port: "443"
+  region: ap-southeast-1
+  useIAM: true
+  useSSL: true
+
+pulsarv3:
+  bookkeeper:
+    replicaCount: 1
+    requests:
+      cpu: "50m"
+      memory: 3Gi
+    nodeSelector:
+      Component: AIDATA
+      kubernetes.io/arch: amd64
+      karpenter.k8s.aws/instance-category: r
+    tolerations:
+    - effect: NoSchedule
+      key: app
+      operator: Equal
+      value: "aidata"
+    volumes:
+      persistence: true
+      journal:
+        name: journal
+        size: 10Gi
+        local_storage: false
+      ledgers:
+        name: ledgers
+        size: 10Gi
+        local_storage: false
+  broker:
+    replicaCount: 1
+    nodeSelector:
+      Component: AIDATA
+      kubernetes.io/arch: amd64
+      karpenter.k8s.aws/instance-category: r
+    tolerations:
+    - effect: NoSchedule
+      key: app
+      operator: Equal
+      value: "aidata"
+    resources:
+      requests:
+        cpu: 100m
+        memory: 2.5Gi
+    configData:
+      managedLedgerDefaultEnsembleSize: "1"
+      managedLedgerDefaultWriteQuorum: "1"
+      managedLedgerDefaultAckQuorum: "1"
+  zookeeper:
+    replicaCount: 1
+    nodeSelector:
+      Component: AIDATA
+      kubernetes.io/arch: amd64
+    tolerations:
+    - effect: NoSchedule
+      key: app
+      operator: Equal
+      value: "aidata"
+    resources:
+      requests:
+        memory: 256Mi
+        cpu: 50m
+    volumes:
+      # use a persistent volume or emptyDir
+      persistence: true
+      data:
+        name: data
+        size: 10Gi
+        local_storage: false
+  proxy:
+    replicaCount: 1
+    resources: 
+      requests:
+        cpu: "50m"
+        memory: "512Mi"
+    nodeSelector:
+      Component: AIDATA
+      kubernetes.io/arch: amd64
+    tolerations:
+    - effect: NoSchedule
+      key: app
+      operator: Equal
+      value: "aidata"
+
+tolerations: 
+- effect: NoSchedule
+  key: app
+  operator: Equal
+  value: "aidata"
+nodeSelector:
+  Component: AIDATA
+  kubernetes.io/arch: amd64

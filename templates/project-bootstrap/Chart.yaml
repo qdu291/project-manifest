@@ -1,0 +1,6 @@
+apiVersion: v2
+name: bootstrap-${ENV}
+description: Bootstrap configuration for ${ENV} environment
+type: application
+version: ${CHART_VERSION}
+appVersion: "${APP_VERSION}"

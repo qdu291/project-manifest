@@ -1,0 +1,64 @@
+serviceName: aisac-livekit
+vaultEnvFromPaths:
+  - aisac/data/sandbox/service/aidata/livekit-agent
+  - aisac/data/sandbox/base/common
+  - aisac/data/common/service/aidata/livekit-agent
+image:
+  repository: 873579225208.dkr.ecr.ap-southeast-1.amazonaws.com/aisac-sandbox-aidata-livekit
+  tag: v0.4.0
+serviceAccount:
+  create: true
+  name: aisac-livekit
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::873579225208:role/aisac-staging-aidata-ap-southeast-1-livekit-role
+resources:
+  requests:
+    cpu: 512m
+    memory: 3Gi
+service:
+  enabled: false
+readinessProbe:
+  httpGet:
+    path: /
+    port: 8081
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 10
+persistentVolumes:
+  - name: aisac-livekit-sandbox-models-pv
+    capacity: 5Gi
+    accessModes:
+      - ReadOnlyMany
+    storageClassName: ""
+    csi:
+      driver: s3.csi.aws.com # required
+      volumeHandle: aisac-livekit-sandbox-models-pv
+      volumeAttributes:
+        bucketName: aisac-staging-aidata-artifacts
+        authenticationSource: pod
+persistentVolumeClaims:
+  - name: aisac-livekit-sandbox-models-pvc
+    accessModes:
+      - ReadOnlyMany
+    resources:
+      requests:
+        storage: 5Gi
+    volumeName: aisac-livekit-sandbox-models-pv
+    storageClassName: ""
+extraVolumes:
+  - name: s3-models
+    persistentVolumeClaim:
+      claimName: aisac-livekit-sandbox-models-pvc
+extraVolumeMounts:
+  - name: s3-models
+    mountPath: /app/avatar_models
+    readOnly: true
+tolerations:
+  - effect: NoSchedule
+    key: sandbox-aidata-ds
+    operator: Equal
+    value: "true"
+nodeSelector:
+  sandbox-aidata-ds: "true"
+  kubernetes.io/arch: amd64

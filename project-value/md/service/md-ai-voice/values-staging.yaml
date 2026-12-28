@@ -1,0 +1,43 @@
+serviceName: md-ai-voice
+vaultEnvFromPaths:
+  - md/data/service/aidata/ai-voice
+  - md/data/common/service/aidata/ai-voice
+image:
+  repository: 127669645465.dkr.ecr.ap-southeast-1.amazonaws.com/md-staging-aidata-ai-voice
+  tag: v1.0.7
+service:
+  port: 8000
+  containerPort: 8000
+  targetPort: 8000
+ingress:
+  enabled: true
+  ingressClassName: nginx-private
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "300"
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+  rules:
+    - host: api-aidata.i.md-staging.io
+      paths:
+        - path: /ai-voice(/|$)(.*)
+          pathType: ImplementationSpecific
+tolerations:
+  - key: "app"
+    operator: "Equal"
+    value: "aidata"
+    effect: "NoSchedule"
+nodeSelector:
+  Component: "AIDATA"
+  kubernetes.io/arch: arm64
+resources:
+  requests:
+    cpu: 10m
+    memory: 1Gi
+  limits:
+    memory: 2Gi
+podDisruptionBudget:
+  enabled: true
+  maxUnavailable: 1

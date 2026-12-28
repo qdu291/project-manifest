@@ -1,0 +1,12 @@
+roles: db,app
+enterprise: false
+highAvailability:
+  replicaCount: 1
+log:
+  level: INFO
+  output: stderr
+  format: text
+  extraFields: ["timestamp", "level", "component", "caller"]
+serviceAccount:
+  create: true
+  name: teleport-sa

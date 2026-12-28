@@ -1,0 +1,31 @@
+images:
+  airflow:
+    repository: 312983086047.dkr.ecr.ap-southeast-1.amazonaws.com/md-dev-aidata-airflow
+    tag: 47cc140-202512170431-10750
+    pullPolicy: Always
+airflowPodAnnotations:
+  vault.security.banzaicloud.io/vault-addr: "https://vault-internal.dip-dev.vnsilicon.cloud:443"
+workers:
+  serviceAccount:
+    annotations:
+      eks.amazonaws.com/role-arn: arn:aws:iam::312983086047:role/md-dev-aidata-airflow-role
+webserver:
+  webserverConfigConfigMapName: webserver-config-custom
+  serviceAccount:
+    annotations:
+      eks.amazonaws.com/role-arn: arn:aws:iam::312983086047:role/md-dev-aidata-airflow-role
+config:
+  secrets:
+    backend_kwargs: '{"connections_path": "platform/aidata/airflow/connections", "mount_point": "md", "auth_type": "kubernetes", "kubernetes_role": "md-app", "url": "https://vault-internal.dip-dev.vnsilicon.cloud", "auth_mount_point": "md"}'
+  logging:
+    remote_base_log_folder: 's3://md-dev-aidata-operation/airflow-log/'
+  webserver:
+    base_url: 'https://airflow.md-dev.vnsilicon.cloud'
+externalRedis:
+  host: redis-aidata.i.md-dev.io
+ingress:
+  web:
+    host: airflow.md-dev.vnsilicon.cloud
+dags:
+  gitSync:
+    branch: main

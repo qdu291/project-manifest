@@ -1,0 +1,162 @@
+image:
+  tag: "v0.40"
+deployment:
+  extraVolumes:
+    - name: oathkeeper-jwks-config
+      configMap:
+        name: oathkeeper-jwks-cm
+
+  extraVolumeMounts:
+    - name: oathkeeper-jwks-config
+      mountPath: /etc/config/oathkeeper/
+      readOnly: true
+
+  extraEnv:
+    - name: ACCESS_RULES_REPOSITORIES
+      value: vault:md/data/platform/ory#KEEPER_ACCESS_RULES_REPOSITORIES
+
+ingress:
+  proxy:
+    enabled: true
+    annotations:
+      external-dns.alpha.kubernetes.io/exclude: "true"
+      nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+      nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+      nginx.ingress.kubernetes.io/proxy-connect-timeout: "300"
+    className: "nginx"
+  api:
+    enabled: true
+    className: "nginx-private"
+
+oathkeeper:
+  accessRulesOverride:
+    nameOverride: "ory-oathkeeper-config"
+  config:
+    access_rules:
+      matching_strategy: regexp
+
+    log:
+      # change level: info, leak_sensitive_values: false when production
+      level: debug
+      format: json
+      leak_sensitive_values: true
+
+    serve:
+      proxy:
+        cors:
+          enabled: true
+          allowed_origins:
+            - "*"
+          allowed_methods:
+            - POST
+            - GET
+            - PUT
+            - PATCH
+            - DELETE
+          allowed_headers:
+            - Authorization
+            - Content-Type
+          exposed_headers:
+            - Content-Type
+          allow_credentials: true
+          debug: true
+        timeout:
+          read: 3600s
+          write: 3600s
+          idle: 3600s
+
+    errors:
+      fallback:
+        - json
+      handlers:
+        redirect:
+          enabled: true
+          config:
+            to: http://ory-oathkeeper-proxy:4455/login
+            when:
+              - error:
+                  - unauthorized
+                  - forbidden
+                request:
+                  header:
+                    accept:
+                      - text/html
+        json:
+          enabled: true
+          config:
+            verbose: true
+
+    authenticators:
+      anonymous:
+        enabled: true
+        config:
+          subject: guest
+      bearer_token:
+        enabled: true
+        config:
+          check_session_url: http://md-authen-service:4480/internal/auth/verify
+          preserve_path: true
+          token_from:
+            header: Authorization
+          extra_from: "@this"
+          subject_from: "data.id"
+          force_method: GET
+          forward_http_headers: ["Authorization", "Cookie", "X-Trace-Id"]
+      noop:
+        enabled: true
+      jwt:
+        config:
+          jwks_urls:
+            - file:///etc/config/oathkeeper/id_token.jwks.json
+      cookie_session:
+        enabled: true
+        config:
+          check_session_url: http://ory-kratos-public/sessions/whoami
+          preserve_path: true
+          extra_from: "@this"
+          subject_from: "identity.id"
+          only:
+            - ory_kratos_session
+
+    authorizers:
+      allow:
+        enabled: true
+      remote_json:
+        enabled: true
+        config:
+          remote: http://md-authen-service:4480/internal/permission/check
+          headers:
+            X-Trace-Id: '{{ .MatchContext.Header.Get "X-Trace-Id" }}'
+          payload: |
+            {
+              "subject": {{ toJson .Subject }},
+              "extra": {{ toJson .Extra }},
+              "header": {{ toJson .Header }},
+              "match_context": {{ toJson .MatchContext }}
+            }
+
+    mutators:
+      noop:
+        enabled: true
+      id_token:
+        enabled: true
+        config:
+          issuer_url: http://ory-oathkeeper-proxy:4455/
+          jwks_url: file:///etc/config/oathkeeper/id_token.jwks.json
+          claims: |
+            {
+              "identity": {{ .Extra.identity | toJson }}
+            }
+      cookie:
+        enabled: true
+        config:
+          cookies:
+            identity_id: "{{ print .Subject }}"
+      header:
+        enabled: true
+        config:
+          headers:
+            X-User-ID: "{{ print .Subject }}"
+            X-User-Roles: "{{ if .Extra.data }}{{ print .Extra.data.roles }}{{ end }}"
+            X-User-Email: "{{ if .Extra.data }}{{ print .Extra.data.traits.email }}{{ end }}"
+            X-User-Industries: "{{ if .Extra.data }}{{ print .Extra.data.industry_code_list }}{{ end }}"

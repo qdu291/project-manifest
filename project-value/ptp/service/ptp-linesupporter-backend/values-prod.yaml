@@ -1,0 +1,47 @@
+serviceName: ptp-linesupporter-backend
+vaultEnvFromPaths:
+  - ptp/data/service/linesupporter
+  - ptp/data/common/service/linesupporter
+  - ptp/data/base/mongodb/linebot
+  - ptp/data/base/common
+image:
+  repository: 495456316963.dkr.ecr.ap-southeast-7.amazonaws.com/ptp-prod-linesupporter-backend
+  tag: v1.0.6-hf-cicd
+
+podLabels:
+  metrics_scraping: "false"
+
+service:
+  port: 8080
+  containerPort: 8080
+  targetPort: 8080
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+  rules:
+    - host: propass.doa.go.th
+      paths:
+        - path: /api/linesupporter(/|$)(.*)
+          pathType: ImplementationSpecific
+    - host: e-trace.bks.com
+      paths:
+        - path: /api/linesupporter(/|$)(.*)
+          pathType: ImplementationSpecific
+configmap:
+  enabled: true
+  data:
+    CONTROLLER_API_KEY: vault:ptp/data/service/controller-be#DIRECTUS_TOKEN
+externalSecret:
+  enabled: false
+nodeSelector:
+  kubernetes.io/arch: "arm64"
+tolerations:
+- key: "architecture"
+  operator: "Equal"
+  value: "arm64"
+  effect: "NoSchedule"

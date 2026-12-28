@@ -1,0 +1,39 @@
+serviceName: ptp-m-client-webapp
+image:
+  repository: 495456316963.dkr.ecr.ap-southeast-7.amazonaws.com/ptp-prod-m-client-webapp
+  tag: v1.6.0-42
+
+podLabels:
+  metrics_scraping: "false"
+
+service:
+  enabled: true
+  type: ClusterIP
+  port: 3000
+  containerPort: 3000
+  targetPort: 3000
+  protocol: TCP
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+  rules:
+    - host: e-trace.doa.go.th
+      paths:
+        - path: /fe/m-client
+          pathType: Prefix
+    - host: e-trace.bks.com
+      paths:
+        - path: /fe/m-client
+          pathType: Prefix
+    - host: propass.doa.go.th
+      paths:
+        - path: /fe/m-client
+          pathType: Prefix
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi

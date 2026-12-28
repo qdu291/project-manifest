@@ -1,0 +1,13 @@
+spec:
+  project: ${PROJECT_NAME}-${ENV}
+  destination:
+    server: https://kubernetes.default.svc
+    project: ${PROJECT_NAME}-${ENV}
+    folder: ${PROJECT_TYPE}
+    namespace: ${NAMESPACE}
+  source:
+    repoURL: git@github.com:Vietnam-Silicon/project-manifest.git
+    branch: master
+    targetRevision: master
+project:
+  ${PROJECT_NAME}-${ENV}: {}

@@ -1,0 +1,30 @@
+serviceName: ptp-linebot-be
+vaultEnvFromPaths:
+  - ptp/data/service/linebot
+  - ptp/data/common/service/linebot
+  - ptp/data/base/mongodb/linebot
+  - ptp/data/base/common
+image:
+  repository: 061051247257.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-dev-linebot-be
+  tag: 4326feb
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+  rules:
+    - host: dt-dev.vnsilicon.cloud
+      paths:
+        - path: /api/linebot(/|$)(.*)
+          pathType: ImplementationSpecific
+configmap:
+  enabled: true
+  data:
+    UPLOAD_FILE_TOKEN: vault:ptp/data/service/controller-be#DIRECTUS_TOKEN
+    CONTROLLER_API_KEY: vault:ptp/data/service/controller-be#DIRECTUS_TOKEN
+    MG_HOST: vault:ptp/data/platform/mongodb#host
+externalSecret:
+  enabled: false

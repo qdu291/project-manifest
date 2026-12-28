@@ -1,0 +1,20 @@
+serviceName: ptp-internal-be
+vaultEnvFromPaths:
+  - ptp/data/service/internal-be
+  - ptp/data/common/service/internal-be
+  - ptp/data/base/postgres/master
+  - ptp/data/base/mongodb/log
+  - ptp/data/base/mongodb/internal
+  - ptp/data/base/common
+image:
+  repository: 235494779130.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-staging-internal-be
+  tag: v0.8.37-hf-arm
+configmap:
+  enabled: true
+  data:
+    DIRECTUS_TOKEN: vault:ptp/data/service/controller-be#DIRECTUS_TOKEN
+externalSecret:
+  enabled: false
+
+nodeSelector:
+  kubernetes.io/arch: "arm64"

@@ -1,0 +1,58 @@
+{{- $Name := .Values.serviceName | trunc 63 | trimSuffix "-" }}
+{{- $ReleaseName := .Release.Name }}
+{{- $ReleaseService := .Release.Service }}
+{{- $ImageRepository := .Values.image.repository }}
+{{- $ImageTag := .Values.image.tag }}
+{{- $ImagePullPolicy := .Values.image.pullPolicy }}
+{{- $EnvFrom := .Values.envFrom }}
+{{- $Env := .Values.env}}
+
+{{- range $cronjob := .Values.cronjobs }}
+{{- if $cronjob.enabled -}}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ $cronjob.name }}
+  labels:
+    app.kubernetes.io/name: {{ $cronjob.name }}
+    app.kubernetes.io/instance: {{ $cronjob.name }}
+    app.kubernetes.io/managed-by: {{ $ReleaseService }}
+spec:
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  concurrencyPolicy: Forbid
+  schedule: {{ $cronjob.schedule | quote }}
+  jobTemplate:
+    spec:
+      ttlSecondsAfterFinished: 300
+      template:
+        spec:
+          {{- if $.Values.cronjobServiceAccount }}
+          serviceAccountName: {{ $.Values.cronjobServiceAccount }}
+          {{- end }}
+          containers:
+          - name: {{ $cronjob.name }}
+            image: "{{ $cronjob.image }}"
+            imagePullPolicy: Always
+            # command: {{ $cronjob.command | toJson }}
+            {{- with $cronjob.envFrom }}
+            envFrom:
+              {{- toYaml . | nindent 12 }}
+            {{- end }}
+            {{- with $cronjob.env }}
+            env:
+              {{- toYaml . | nindent 12 }}
+            {{- end }}
+            {{- with $cronjob.resources }}
+            resources:
+              {{- toYaml . | nindent 14 }}
+            {{- end }}
+            {{- with $cronjob.command }}
+            command:
+              {{- toYaml . | nindent 12 }}
+            {{- end }}
+          # activeDeadlineSeconds: {{ $cronjob.activeDeadlineSeconds }}
+          restartPolicy: {{ $cronjob.restartPolicy | default "Never" }}
+---
+{{- end }}
+{{- end }}

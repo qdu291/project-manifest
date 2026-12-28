@@ -1,0 +1,28 @@
+{{- $Name := .Values.serviceName| trunc 63 | trimSuffix "-" }}
+{{- $ReleaseName := .Release.Name }}
+{{- $ReleaseService := .Release.Service }}
+
+{{- range $worker := .Values.workers }}
+{{- if $worker.enabled -}}
+{{- if $worker.autoscaling.enabled }}
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ $Name }}-{{ $worker.name }}
+  labels:
+    app.kubernetes.io/name: {{ $Name }}-{{ $worker.name }}
+    app.kubernetes.io/instance: {{ $Name }}-{{ $worker.name }}
+    app.kubernetes.io/managed-by: {{ $ReleaseService }}
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: StatefulSet
+    name: {{ $Name }}-{{ $worker.name }}
+  minReplicas: {{ $worker.autoscaling.minReplicas }}
+  maxReplicas: {{ $worker.autoscaling.maxReplicas }}
+  metrics:
+    {{- toYaml $worker.autoscaling.metrics | nindent 4 }}
+---
+{{- end }}
+{{- end }}
+{{- end }}

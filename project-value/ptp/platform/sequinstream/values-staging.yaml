@@ -1,0 +1,46 @@
+# openssl rand -base64 64
+secretKeyBase: aye9sMiaClr15ZCDSFYkA2vlcs55kAfwoM7yfTJnm5VsyKUtUwdBowPJXTMbXAwOQiHRKG/9G0e6+VC5Npi13w==
+
+# openssl rand -base64 32
+vaultKey: GhunLLfixI00ZGa+YK0LQHFZ0WIwE6lDIDakVmSvA3Q=
+
+nodeSelector:
+  platform: "true"
+
+tolerations:
+  - key: platform
+    operator: Equal
+    value: "true"
+    effect: NoSchedule
+
+service:
+  type: ClusterIP
+
+ingress:
+  enabled: true
+  ingressClassName: nginx-private
+  hostname: sequinstream.dt-staging.bks.com
+
+image:
+  tag: v0.13.19
+  repository: sequin/sequin
+
+postgresql:
+  enabled: false
+
+externalDatabase:
+  host: postgres.i.ptp-staging.io
+  port: 5432
+  user: cdc_sequin
+  password: HG776LHYodjaMDIU
+  database: sequin
+
+redis:
+  enabled: false
+
+externalRedis:
+  host: redis.i.ptp-staging.io
+  port: 6379
+
+resourcesPreset: "medium"
+existingConfigmap: sequinstream-cm

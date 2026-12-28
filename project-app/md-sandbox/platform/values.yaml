@@ -1,0 +1,12 @@
+spec:
+  project: md-sandbox 
+  destination:
+    server: https://9D2E71F3F675FDB947C2B7A851E96503.gr7.ap-southeast-1.eks.amazonaws.com
+    project: md-sandbox
+    folder: platform
+  source:
+    repoURL: git@github.com:Vietnam-Silicon/project-manifest.git
+    targetRevision: master
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

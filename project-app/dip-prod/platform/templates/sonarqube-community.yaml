@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: sonarqube-community
+  namespace: argocd
+spec:
+  destination:
+    namespace: sonar
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  sources:
+    - repoURL: https://SonarSource.github.io/helm-chart-sonarqube
+      chart: sonarqube
+      targetRevision: 2025.2.0
+      helm:
+        valueFiles:
+          # - $values/project-value/base-platform-value/dip/sonarqube-community/values.yaml
+          - $values/project-value/dip/{{ .Values.spec.destination.folder }}/sonarqube-community/values-prod.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      ref: values
+  syncPolicy:
+    {{- toYaml .Values.spec.syncPolicy | nindent 8 }}

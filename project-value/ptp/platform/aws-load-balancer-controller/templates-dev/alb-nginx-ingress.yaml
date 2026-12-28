@@ -1,0 +1,41 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: public-ingress-nginx
+  namespace: ingress-nginx
+  annotations:
+    alb.ingress.kubernetes.io/load-balancer-name: ptp-dev-public-ingress-nginx
+    alb.ingress.kubernetes.io/group.name: ptp-dev-alb-public-group
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS": 443}]'
+    alb.ingress.kubernetes.io/ssl-redirect: '443'
+    alb.ingress.kubernetes.io/healthcheck-protocol: HTTP
+    alb.ingress.kubernetes.io/healthcheck-path: /healthz
+    alb.ingress.kubernetes.io/healthcheck-port: '10254'
+    alb.ingress.kubernetes.io/healthcheck-interval-seconds: '30'
+    alb.ingress.kubernetes.io/healthcheck-timeout-seconds: '5'
+    alb.ingress.kubernetes.io/healthcheck-healthy-threshold-count: '2'
+    alb.ingress.kubernetes.io/healthcheck-unhealthy-threshold-count: '3'
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/security-groups: sg-04381af60bafe73d3, sg-057688bbc39c9c324, sg-0d31b567d3a029fed, sg-01bd29889a7af4e75
+    alb.ingress.kubernetes.io/load-balancer-attributes: 'deletion_protection.enabled=true,routing.http.preserve_host_header.enabled=true'
+    alb.ingress.kubernetes.io/certificate-arn: >
+      arn:aws:acm:ap-southeast-1:061051247257:certificate/64549bb2-a2f7-4ba3-b863-7f86fc11c7ff,
+      arn:aws:acm:ap-southeast-1:061051247257:certificate/152dc16b-a8f6-4c6b-ab1d-b6718f871446,
+      arn:aws:acm:ap-southeast-1:061051247257:certificate/ec34bb64-5cd4-477c-b4fb-6940f954b22c
+    alb.ingress.kubernetes.io/backend-protocol: 'HTTP'
+    alb.ingress.kubernetes.io/tags: AWSAccount=061051247257,AWSRegion=ap-southeast-1,ContactEmail=giap.le@vnsilicon.net,CostCenter=VNS,Environment=dev,ManagedBy=DevOps,PMO=Giap
+      Le - Kevin,ProjectName=PTP,ProjectOwner=Giap Le - Kevin
+    external-dns.alpha.kubernetes.io/hostname: egap.dt-dev.vnsilicon.cloud, medusa.dt-dev.vnsilicon.cloud, medusa-storefront.dt-dev.vnsilicon.cloud, community.dt-dev.vnsilicon.cloud, green-passport.dt-dev.vnsilicon.cloud, market-dev.greenpassport.co
+spec:
+  ingressClassName: alb
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: ingress-nginx-controller
+                port:
+                  number: 80

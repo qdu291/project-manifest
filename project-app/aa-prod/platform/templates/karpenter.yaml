@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-karpenter
+  namespace: argocd
+spec:
+  destination:
+    namespace: karpenter
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  sources:
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      path: charts/karpenter
+      helm:
+        releaseName: karpenter
+        valueFiles:
+          - $values/project-value/base-platform-value/aa/karpenter/values.yaml
+          - $values/project-value/aa/{{ $.Values.spec.destination.folder }}/karpenter/values-prod.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      ref: values
+  syncPolicy:
+    {{- toYaml .Values.spec.syncPolicy | nindent 8 }}

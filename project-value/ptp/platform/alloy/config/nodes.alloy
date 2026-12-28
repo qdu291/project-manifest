@@ -1,0 +1,32 @@
+prometheus.exporter.unix "kubernetes_node_exporters" {
+    include_exporter_metrics = true
+}
+
+prometheus.scrape "kubernetes_node_exporters" {
+    targets    = prometheus.exporter.unix.kubernetes_node_exporters.targets
+    forward_to = [prometheus.remote_write.mimir.receiver]
+}
+
+
+discovery.relabel "cadvisor" {
+    targets = discovery.kubernetes.nodes.targets
+
+    rule {
+        replacement   = "/metrics/cadvisor"
+        target_label  = "__metrics_path__"
+    }
+}
+
+prometheus.scrape "cadvisor" {
+    job_name   = "integrations/kubernetes/cadvisor"
+    targets    = discovery.relabel.cadvisor.output
+    scheme     = "https"
+    honor_labels = true
+    scrape_interval = "60s"
+    bearer_token_file = "/var/run/secrets/kubernetes.io/serviceaccount/token"
+    tls_config {
+        insecure_skip_verify = true
+    }
+
+    forward_to = [prometheus.remote_write.mimir.receiver]
+}

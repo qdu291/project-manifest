@@ -1,0 +1,73 @@
+serviceName: md-fastapi
+vaultEnvFromPaths:
+  - md/data/service/aidata/fastapi
+  - md/data/base/aidata/trino-da
+  - md/data/base/aidata/postgres-ds-md
+  - md/data/common/service/aidata/fastapi
+image:
+  repository: 312983086047.dkr.ecr.ap-southeast-1.amazonaws.com/md-dev-aidata-fastapi
+  tag: "9e8eca2"
+serviceAccount:
+  create: true
+  name: md-fastapi
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::312983086047:role/md-dev-aidata-fastapi-role
+service:
+  port: 8000
+  containerPort: 8000
+  targetPort: 8000
+ingress:
+  enabled: false
+  ingressClassName: nginx-private
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "300"
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+  rules:
+    - host: api-aidata.i.md-dev.io
+      paths:
+        - path: /fastapi(/|$)(.*)
+          pathType: ImplementationSpecific
+configmap:
+  enabled: true
+  data:
+    API_KEY: "vault:md/data/base/aidata/fastapi#BACKEND_API_KEY"
+tolerations:
+  - key: "app"
+    operator: "Equal"
+    value: "aidata"
+    effect: "NoSchedule"
+nodeSelector:
+  Component: "AIDATA"
+  kubernetes.io/arch: arm64
+resources:
+  requests:
+    cpu: 10m
+    memory: 128Mi
+# scaledObject:
+#   enabled: true
+#   maxReplicaCount: 1
+#   minReplicaCount: 0
+#   behavior:
+#     scaleDown:
+#       policies:
+#         - periodSeconds: 300
+#           type: Pods
+#           value: 1
+#       stabilizationWindowSeconds: 300
+#     scaleUp:
+#       policies:
+#         - periodSeconds: 60
+#           type: Pods
+#           value: 1
+#       stabilizationWindowSeconds: 60
+#   triggers:
+#     - type: cron
+#       metadata:
+#         timezone: Asia/Bangkok
+#         start: 0 7 * * 1-5
+#         end: 0 21 * * 1-5
+#         desiredReplicas: "1"

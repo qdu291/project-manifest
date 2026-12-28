@@ -1,0 +1,37 @@
+serviceName: ptp-egap-central-lab-fe
+vaultEnvFromPaths:
+  - ptp/data/service/egap/central-lab-fe
+image:
+  repository: 235494779130.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-egap-staging-central-lab-fe
+  tag: "v1.1.8"
+podLabels:
+  metrics_scraping: "false"
+service:
+  enabled: true
+  type: ClusterIP
+  port: 3000 # Updated to match the backend service port in the kustomize patch
+  containerPort: 3000
+  targetPort: 3000
+ingress:
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+  rules:
+    - host: egap.dt-staging.bks.com
+      paths:
+        - path: /central-lab
+          pathType: Prefix
+configmap:
+  enabled: false
+externalSecret:
+  enabled: false
+# nodeSelector:
+#   Component: GPASS
+# tolerations:
+#   - key: app
+#     value: gpass
+#     effect: NoSchedule
+
+nodeSelector:
+  kubernetes.io/arch: "arm64"

@@ -1,0 +1,33 @@
+serviceName: aisac-multi-agents-tools
+vaultEnvFromPaths:
+  - aisac/data/service/aidata/multi-agents-tools
+  - aisac/data/common/service/aidata/multi-agents-tools
+image:
+  repository: 615443371200.dkr.ecr.ap-southeast-7.amazonaws.com/aisac-prod-aidata-multi-agents-tools
+  tag: v1.1.0
+service:
+  port: 8000
+  containerPort: 8000
+  targetPort: 8000
+tolerations:
+  - effect: NoSchedule
+    key: app
+    operator: Equal
+    value: aidata
+affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/arch
+              operator: In
+              values:
+                - amd64
+            - key: Component
+              operator: In
+              values:
+                - AIDATA
+resources:
+  requests:
+    cpu: 50m
+    memory: 1.5Gi

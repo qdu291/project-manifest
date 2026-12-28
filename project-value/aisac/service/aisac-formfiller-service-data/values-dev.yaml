@@ -1,0 +1,38 @@
+serviceName: aisac-formfiller-service-data
+vaultEnvFromPaths:
+  - aisac/data/service/aidata/formfiller-service-data
+  - aisac/data/common/service/aidata/formfiller-service-data
+  - aisac/data/base/aidata/postgres-formfiller-service-data
+image:
+  repository: 107597587604.dkr.ecr.ap-southeast-1.amazonaws.com/aisac-dev-aidata-formfiller-service-data
+  tag: "80099f8"
+service:
+  port: 8080
+  containerPort: 8080
+  targetPort: 8080
+resources:
+  requests:
+    cpu: 50m
+    memory: 1Gi
+tolerations:
+  - key: "app"
+    operator: "Equal"
+    value: "aidata"
+    effect: "NoSchedule"
+affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/arch
+              operator: In
+              values:
+                - amd64
+            - key: Component
+              operator: In
+              values:
+                - AIDATA
+            - key: karpenter.k8s.aws/instance-category
+              operator: In
+              values:
+                - r

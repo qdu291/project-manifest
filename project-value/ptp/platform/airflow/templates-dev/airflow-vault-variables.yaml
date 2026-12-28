@@ -1,0 +1,38 @@
+# apiVersion: v1
+# kind: Secret
+# metadata:
+#   name: airflow-vault-variables
+#   annotations:
+#     secrets-reloader.security.bank-vaults.io/reload-on-secret-change: "true"
+#     vault.security.banzaicloud.io/vault-role: "ptp-app"
+#     vault.security.banzaicloud.io/vault-path: "ptp"
+#     vault.security.banzaicloud.io/vault-skip-verify: "true"
+# type: Opaque
+# stringData:
+#   AIRFLOW_VAR_EPHYTO_AUTH: "vault:ptp/data/platform/airflow/main#EPHYTO_AUTH"
+#   AIRFLOW_VAR_MG_EPHYTO_AUTH: "vault:ptp/data/base/mongodb/ephyto#MG_EPHYTO_AUTH"
+#   AIRFLOW_VAR_MG_EPHYTO_DATABASE: "ephyto_airflow" # Temp value for testing
+#   AIRFLOW_VAR_MG_EPHYTO_DO_WRITE_TEST: "vault:ptp/data/base/mongodb/ephyto#MG_EPHYTO_DO_WRITE_TEST"
+#   AIRFLOW_VAR_MG_EPHYTO_HOST: "vault:ptp/data/base/mongodb/ephyto#MG_EPHYTO_HOST"
+#   AIRFLOW_VAR_MG_EPHYTO_PASSWORD: "vault:ptp/data/base/mongodb/ephyto#MG_EPHYTO_PASSWORD"
+#   AIRFLOW_VAR_MG_EPHYTO_READONLY: "vault:ptp/data/base/mongodb/ephyto#MG_EPHYTO_READONLY"
+#   AIRFLOW_VAR_MG_EPHYTO_SSL: "vault:ptp/data/base/mongodb/ephyto#MG_EPHYTO_SSL"
+#   AIRFLOW_VAR_MG_EPHYTO_USERNAME: "vault:ptp/data/base/mongodb/ephyto#MG_EPHYTO_USERNAME"
+#   AIRFLOW_VAR_MG_LOG_AUTH: "vault:ptp/data/base/mongodb/log#MG_LOG_AUTH"
+#   AIRFLOW_VAR_MG_LOG_DATABASE: "vault:ptp/data/base/mongodb/log#MG_LOG_DATABASE"
+#   AIRFLOW_VAR_MG_LOG_DO_WRITE_TEST: "vault:ptp/data/base/mongodb/log#MG_LOG_DO_WRITE_TEST"
+#   AIRFLOW_VAR_MG_LOG_HOST: "vault:ptp/data/base/mongodb/log#MG_LOG_HOST"
+#   AIRFLOW_VAR_MG_LOG_PASSWORD: "vault:ptp/data/base/mongodb/log#MG_LOG_PASSWORD"
+#   AIRFLOW_VAR_MG_LOG_READONLY: "vault:ptp/data/base/mongodb/log#MG_LOG_READONLY"
+#   AIRFLOW_VAR_MG_LOG_SSL: "vault:ptp/data/base/mongodb/log#MG_LOG_SSL"
+#   AIRFLOW_VAR_MG_LOG_USERNAME: "vault:ptp/data/base/mongodb/log#MG_LOG_USERNAME"
+#   AIRFLOW_VAR_NATS_HOST: "vault:ptp/data/base/common#NATS_HOST"
+#   AIRFLOW_VAR_NATS_PASSWORD: "vault:ptp/data/base/common#NATS_PASSWORD"
+#   AIRFLOW_VAR_NATS_PORT: "vault:ptp/data/base/common#NATS_PORT"
+#   AIRFLOW_VAR_NATS_USER: "vault:ptp/data/base/common#NATS_USER"
+#   AIRFLOW_VAR_REDIS_CLIENT_NAME: ""
+#   AIRFLOW_VAR_REDIS_DB: "5"
+#   AIRFLOW_VAR_REDIS_HOST: "vault:ptp/data/base/common#REDIS_HOST"
+#   AIRFLOW_VAR_REDIS_PASSWORD: ""
+#   AIRFLOW_VAR_REDIS_PORT: "vault:ptp/data/base/common#REDIS_PORT"
+#   AIRFLOW_VAR_REDIS_USERNAME: ""

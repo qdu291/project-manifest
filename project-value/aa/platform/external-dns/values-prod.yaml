@@ -1,0 +1,9 @@
+image:
+  repository: k8s.gcr.io/external-dns/external-dns
+  tag: v0.17.0
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::627712844567:role/aa-prod-ap-southeast-7-external-dns-role
+extraArgs:
+  - --annotation-filter=external-dns.alpha.kubernetes.io/exclude notin (true)
+  - --exclude-record-types=AAAA

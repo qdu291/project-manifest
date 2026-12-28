@@ -1,0 +1,119 @@
+global:
+  logging:
+    format: text
+    level: error
+  revisionHistoryLimit: 1
+  securityContext:
+    fsGroup: 999
+    runAsUser: 999
+  nodeSelector:
+    karpenter.sh/capacity-type: "on-demand"
+  affinity:
+    podAntiAffinity: none
+    nodeAffinity:
+      type: none
+
+applicationSet:
+  name: applicationset-controller
+  replicas: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+
+notifications:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+
+server:
+  replicas: 2
+  serviceAccount:
+    annotations:
+      automountServiceAccountToken: true
+  # Argo CD server ingress configuration
+  ingress:
+    # -- Enable an ingress resource for the Argo CD server
+    enabled: true
+    # -- Specific implementation for ingress controller. One of `generic`, `aws` or `gke`
+    ## Additional configuration might be required in related configuration sections
+    controller: aws
+    # -- Additional ingress labels
+    labels: {}
+    # -- Additional ingress annotations
+    ## Ref: https://argo-cd.readthedocs.io/en/stable/operator-manual/ingress/#option-1-ssl-passthrough
+    annotations:
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "false"
+      nginx.ingress.kubernetes.io/ssl-passthrough: "true"
+    # -- Defines which ingress controller will implement the resource
+    ingressClassName: "nginx"
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+controller:
+  revisionHistoryLimit: 1
+  replicas: 2
+  resources:
+    requests:
+      cpu: 1
+      memory: 1Gi
+  serviceAccount:
+    annotations:
+      automountServiceAccountToken: true
+  env:
+  - name: ARGOCD_K8S_CLIENT_QPS
+    value: "150"
+  - name: ARGOCD_K8S_CLIENT_BURST
+    value: "300"
+  - name: ARGO_CD_UPDATE_CLUSTER_INFO_TIMEOUT
+    value: "60"
+  - name: ARGOCD_CONTROLLER_REPLICAS
+    value: "2"
+  extraArgs:
+  - --repo-server-timeout-seconds=60
+
+repoServer:
+  replicas: 2
+  resources:
+    requests:
+      cpu: 128m
+      memory: 256Mi
+
+configs:
+  params:
+    create: true
+    server.insecure: true
+    applicationsetcontroller.enable.progressive.syncs: false
+    applicationsetcontroller.namespaces: ""
+    applicationsetcontroller.policy: sync
+    controller.log.level: error
+    controller.operation.processors: 25
+    controller.repo.server.timeout.seconds: 60
+    controller.self.heal.timeout.seconds: 30
+    controller.default.cache.expiration: 3h0m0s
+    controller.ignore.normalizer.jq.timeout: 1s
+    server.log.level: debug
+  cm:
+    server.rbac.log.enforce.enable: "true"
+    exec.enabled: true
+    oidc.config: |
+      name: Azure
+      issuer: https://login.microsoftonline.com/e76f460d-a4a2-47b4-b265-b01c752b49f2/v2.0
+      clientID: $azure-sso:client-id
+      clientSecret: $azure-sso:client-secret
+      requestedIDTokenClaims:
+        groups:
+          essential: true
+          value: "SecurityGroup"
+      requestedScopes:
+        - openid
+        - profile
+        - email
+        - offline_access
+    helm.valuesFileSchemes: >-
+      secrets+gpg-import, secrets+gpg-import-kubernetes,
+      secrets+age-import, secrets+age-import-kubernetes,
+      secrets, secrets+literal,
+      https

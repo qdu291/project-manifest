@@ -1,0 +1,46 @@
+# openssl rand -base64 64
+secretKeyBase: U1E0bvgyOaLbYfiIl8mfdVUXJ1UxhIOlm8dxf3qdZyOVhuRknrP+ZoQyX09JWT3Sco0/8QQhS0BoEgqXkCYUyQ==
+
+# openssl rand -base64 32
+vaultKey: 0dMfOREjnk+d29k5hxpmjg96sHhQmGnBjITQ2GVX4sw=
+
+nodeSelector:
+  platform: "true"
+
+tolerations:
+  - key: platform
+    operator: Equal
+    value: "true"
+    effect: NoSchedule
+
+service:
+  type: ClusterIP
+
+ingress:
+  enabled: true
+  ingressClassName: nginx-private
+  hostname: sequinstream.dt-dev.vnsilicon.cloud
+
+image:
+  tag: v0.13.19
+  repository: sequin/sequin
+
+postgresql:
+  enabled: false
+
+externalDatabase:
+  host: postgres.i.ptp-dev.io
+  port: 5432
+  user: cdc_debezium
+  password: mzg0YVR!ynr_xgz5cgd
+  database: sequin
+
+redis:
+  enabled: false
+
+externalRedis:
+  host: redis.i.ptp-dev.io
+  port: 6379
+
+resourcesPreset: "medium"
+existingConfigmap: sequinstream-cm

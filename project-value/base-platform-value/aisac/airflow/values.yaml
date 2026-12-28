@@ -1,0 +1,303 @@
+images:
+  migrationsWaitTimeout: 360
+
+airflowPodAnnotations:
+  reloader.stakater.com/auto: "true"
+  secrets-reloader.security.bank-vaults.io/reload-on-secret-change: "true"
+  vault.security.banzaicloud.io/vault-env-from-path: "aisac/data/platform/aidata/airflow/main,aisac/data/platform/aidata/airflow/variables"
+
+statsd:
+  enabled: false
+
+enableBuiltInSecretEnvVars:
+  AIRFLOW__CORE__FERNET_KEY: false
+
+createUserJob:
+  useHelmHooks: false
+  applyCustomEnv: true
+
+  args:
+    - "bash"
+    - "-c"
+    # The format below is necessary to get `helm lint` happy
+    - |-
+      exec \
+      airflow {{ semverCompare ">=2.0.0" .Values.airflowVersion | ternary "users create" "create_user" }} "$@"
+    - --
+    - "-r"
+    - "{{ .Values.webserver.defaultUser.role }}"
+    - "-u"
+    - "{{ .Values.webserver.defaultUser.username }}"
+    - "-e"
+    - "{{ .Values.webserver.defaultUser.email }}"
+    - "-f"
+    - "{{ .Values.webserver.defaultUser.firstName }}"
+    - "-l"
+    - "{{ .Values.webserver.defaultUser.lastName }}"
+    - "-p"
+    - "$(AIRFLOW_UI_PASSWORD)"
+migrateDatabaseJob:
+  useHelmHooks: false
+  applyCustomEnv: false
+
+tolerations:
+  - key: "app"
+    operator: "Equal"
+    value: "aidata"
+    effect: "NoSchedule"
+
+nodeSelector:
+  Component: "AIDATA"
+  kubernetes.io/arch: amd64
+
+workers:
+  serviceAccount:
+    create: true
+    automountServiceAccountToken: true
+  persistence:
+    enabled: true
+    storageClassName: gp3
+    size: 10Gi
+    annotations: {}
+
+triggerer:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      cpu: 1
+      memory: 1.5Gi
+  keda:
+    enabled: false  
+    minReplicaCount: 1
+    maxReplicaCount: 3
+  persistence:
+    enabled: true
+    storageClassName: gp3
+    size: 10Gi
+    annotations: {}
+
+scheduler:
+  resources:
+    requests:
+      cpu: 128m
+      memory: 1Gi
+    limits:
+      cpu: 500m
+      memory: 2Gi
+  podDisruptionBudget:
+    enabled: false
+    config:
+      minAvailable: 1
+      maxUnavailable: null
+  startupProbe:
+    initialDelaySeconds: 20
+    failureThreshold: 20
+    periodSeconds: 10
+    timeoutSeconds: 20
+    command: ~
+# --- Executor Configuration ---
+# MUST set an executor suitable for Kubernetes.
+executor: KubernetesExecutor
+
+# --- Authentication & Secrets ---
+# Use the single secret created by create-secrets.sh
+webserver:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 1Gi
+  serviceAccount:
+    create: false
+    name: airflow-worker
+    automountServiceAccountToken: true
+  defaultUser:
+    username: airflow
+    enabled: True
+    role: Admin
+    password: dummy_password
+  startupProbe:
+    initialDelaySeconds: 60
+    timeoutSeconds: 20
+    failureThreshold: 20
+    periodSeconds: 10
+    scheme: HTTP
+  podDisruptionBudget:
+    enabled: false
+    config:
+      minAvailable: 1
+      maxUnavailable: null
+  hpa:
+    enabled: false
+    minReplicaCount: 1
+    maxReplicaCount: 2
+    metrics:
+      - type: Resource
+        resource:
+          name: memory
+          target:
+            type: Utilization
+            averageUtilization: 60
+  topologySpreadConstraints:
+    - maxSkew: 1
+      topologyKey: kubernetes.io/hostname
+      whenUnsatisfiable: DoNotSchedule
+      labelSelector:
+        matchLabels:
+          release: airflow
+          tier: airflow
+          component: webserver
+
+  webserverConfig: |
+    #
+    ## https://gist.github.com/wallyhall/915fedb4dfc766b61f442a32c95e1c29#file-apache_airflow_sso_howto-md
+    #
+    from __future__ import annotations
+
+    import os
+
+    from airflow.www.fab_security.manager import AUTH_OAUTH
+    # from airflow.www.security import AirflowSecurityManager
+    from airflow.auth.managers.fab.security_manager.override import FabAirflowSecurityManagerOverride
+    from airflow.utils.log.logging_mixin import LoggingMixin
+
+    basedir = os.path.abspath(os.path.dirname(__file__))
+
+    # Flask-WTF flag for CSRF
+    WTF_CSRF_ENABLED = True
+    WTF_CSRF_TIME_LIMIT = None
+    AAD_TENANT_ID = os.getenv("AAD_TENANT_ID")
+    AAD_CLIENT_ID = os.getenv("AAD_CLIENT_ID")
+    AAD_CLIENT_SECRET = os.getenv("AAD_CLIENT_SECRET")
+    AAD_REDIRECT_URI = os.getenv("AAD_REDIRECT_URI")
+
+    AUTH_TYPE = AUTH_OAUTH
+
+    OAUTH_PROVIDERS = [{
+        'name':'azure',
+        'token_key':'access_token',
+        'icon':'fa-windows',
+        'remote_app': {
+            'api_base_url': f"https://login.microsoftonline.com/{AAD_TENANT_ID}",
+            'request_token_url': None,
+            'request_token_params': {
+                'scope': 'openid email profile'
+            },
+            'access_token_url': f"https://login.microsoftonline.com/{AAD_TENANT_ID}/oauth2/v2.0/token",
+            "access_token_params": {
+                'scope': 'openid email profile'
+            },
+            'authorize_url': f"https://login.microsoftonline.com/{AAD_TENANT_ID}/oauth2/v2.0/authorize",
+            "authorize_params": {
+                'scope': 'openid email profile'
+            },
+            'client_id': f"{AAD_CLIENT_ID}",
+            'client_secret': f"{AAD_CLIENT_SECRET}",
+            'jwks_uri': 'https://login.microsoftonline.com/common/discovery/v2.0/keys',
+            'redirect_uri': f"{AAD_REDIRECT_URI}"
+        }
+    }]
+
+    AUTH_USER_REGISTRATION_ROLE = "Public"
+    AUTH_USER_REGISTRATION = True
+    AUTH_ROLES_SYNC_AT_LOGIN = True
+    # First you MUST create a role like"Admin with value Admin" in the App Registration "App Roles" section in the Azure Portal under Microsoft Entra ID.
+    # Then groups MUST be linked from the Microsoft Entra ID "Enterprise Application" section in the Azure Portal under the "Users and Groups" section.
+    # Each groups or users MUST be assigned a role e.g.: Admin, Op, Viewer in the "Users and Groups"
+    AUTH_ROLES_MAPPING = {
+        "Admin": ["Admin"],
+        "Op": ["Op"],
+        "Viewer": ["Viewer"],
+        "Public": ["Public"],
+        "User": ["User"]
+    }
+
+    class AzureCustomSecurity(FabAirflowSecurityManagerOverride, LoggingMixin):
+        def get_oauth_user_info(self, provider, response=None):
+            self.log.debug(f"Parsing JWT token for provider : {provider}")
+
+            try:   # the try and except are optional - strictly you only need the me= line.
+                me = super().get_oauth_user_info(provider, response)
+            except Exception as e:
+                import traceback
+                traceback.print_exc()
+                self.log.debug(e)
+
+            self.log.debug(f"Parse JWT token : {me}")
+            return {
+                "name": me["first_name"] + " " + me["last_name"],
+                "email": me["email"],
+                "first_name": me["first_name"],
+                "last_name": me["last_name"],
+                "id": me["username"],
+                "username": me["email"],
+                "role_keys": me.get("role_keys", ["Public"])
+            }
+
+    # the first of these two appears to work with older Airflow versions, the latter newer.
+    FAB_SECURITY_MANAGER_CLASS = 'webserver_config.AzureCustomSecurity'
+    SECURITY_MANAGER_CLASS = AzureCustomSecurity
+
+# --- Config Remote Logging ---
+config:
+  secrets:
+    backend: airflow.providers.hashicorp.secrets.vault.VaultBackend
+  logging:
+    remote_logging: 'true'
+    logging_level: 'INFO'
+    remote_log_conn_id: 'aws_conn'
+    delete_worker_pods: false
+    encrypt_s3_logs: true
+  webserver:
+    expose_config: 'non-sensitive-only'
+    rbac: true
+  api:
+    auth_backends: 'airflow.api.auth.backend.basic_auth,airflow.api.auth.backend.session'
+# --- Database Configuration ---
+# Use the built-in PostgreSQL subchart.
+postgresql:
+  enabled: false
+
+data:
+  metadataSecretName: airflow-creds
+
+redis:
+  enabled: false
+
+externalRedis:
+  port: 6379
+# --- Ingress Configuration ---
+# Expose the Airflow Web UI via Ingress.
+ingress:
+  web:
+    enabled: true
+    ingressClassName: nginx-private
+
+webserverSecretKeySecretName: airflow-creds
+
+dags:
+  gitSync:
+    enabled: true
+    repo: git@github.com:Vietnam-Silicon/aisac-airflow-data.git
+    depth: 1
+    subPath: "airflow/dags"
+    sshKeySecret: airflow-ssh-secret
+    period: 60s
+    knownHosts: |
+      github.com ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCj7ndNxQowgcQnjshcLrqPEiiphnt+VTTvDP6mHBL9j1aNUkY4Ue1gvwnGLVlOhGeYrnZaMgRK6+PKCUXaDbC7qtbW8gIkhL7aGCsOr/C56SJMy/BCZfxd1nWzAOxSDPgVsmerOBYfNqltV9/hWCqBywINIR+5dIg6JTJ72pcEpEjcYgXkE2YEFXV1JHnsKgbLWNlhScqb2UmyRkQyytRLtL+38TGxkxCflmO+5Z8CSSNY7GidjMIZ7Q4zMjA2n1nGrlTDkzwDCsw+wqFPGQA179cnfGWOWRVruj16z6XyvxvjJwbz0wQZ75XK5tKSb7FNyeIEs4TT4jk+S4dhPeAUC5y+bDYirYgM4GC7uEnztnZyaVWQ7B381AK4Qdrwt51ZqExKbQpTUNn+EjqoTwvqNj4kqx5QUCI0ThS/YkOxJCXmPUWZbhjpCg56i+2aB6CmK2JGhn57K5mj0MNdBXA4/WnwH6XoPWJzK5Nyu2zB3nAZp+S5hpQs+p1vN1/wsjk=
+
+multiNamespaceMode: true
+
+extraSecrets:
+  '{{ .Release.Name }}-airflow-connections':
+    stringData: |
+      AIRFLOW_CONN_AWS_CONN: 'aws://@/?region_name=ap-southeast-1'
+
+extraEnvFrom: |
+  - secretRef:
+      name: '{{ .Release.Name }}-airflow-connections'
+
+extraEnv: |
+  - name: AAD_TENANT_ID
+    value: e76f460d-a4a2-47b4-b265-b01c752b49f2

@@ -1,0 +1,13 @@
+spec:
+  project: vnserp-prod
+  destination:
+    server: https://api.82c4m372.prd.m.fke.fptcloud.com
+    project: vnserp-prod
+    folder: platform
+  source:
+    repoURL: git@github.com:Vietnam-Silicon/project-manifest.git
+    targetRevision: master
+  syncPolicy:
+    automated: {}
+    syncOptions:
+      - CreateNamespace=true

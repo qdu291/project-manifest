@@ -1,0 +1,26 @@
+global:
+  security:
+    allowInsecureImages: true
+    authorization: enabled
+
+resources:
+  requests:
+    cpu: 300m
+    memory: 512Mi
+
+architecture: standalone
+useStatefulSet: true
+replicaCount: 1
+
+image:
+  repository: bitnamilegacy/mongodb
+
+auth:
+  usernames: ["vnsptp", "vnsptp", "vnsptp"]
+  databases: ["notification", "bis_log", "dt_internal_tool"]
+
+persistence:
+  size: 20Gi
+
+pdb:
+  create: false

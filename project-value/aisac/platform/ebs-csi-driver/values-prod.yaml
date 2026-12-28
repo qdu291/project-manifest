@@ -1,0 +1,22 @@
+controller:
+  serviceAccount:
+    annotations:
+      eks.amazonaws.com/role-arn: arn:aws:iam::615443371200:role/aisac-prod-ebs-csi-role
+
+node:
+  serviceAccount:
+    annotations:
+      eks.amazonaws.com/role-arn: arn:aws:iam::615443371200:role/aisac-prod-ebs-csi-role
+
+storageClasses:
+- name: gp3
+  annotations:
+    storageclass.kubernetes.io/is-default-class: "true"
+  volumeBindingMode: WaitForFirstConsumer
+  reclaimPolicy: Retain
+  allowVolumeExpansion: true
+  parameters:
+    encrypted: "true"
+    kmsKeyID: arn:aws:kms:ap-southeast-7:615443371200:key/d599628b-98fb-4ab6-8311-5aff8415ecd1
+    type: gp3
+    fsType: ext4

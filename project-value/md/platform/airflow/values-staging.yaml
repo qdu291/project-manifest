@@ -1,0 +1,28 @@
+images:
+  airflow:
+    repository: 127669645465.dkr.ecr.ap-southeast-1.amazonaws.com/md-staging-aidata-airflow
+    tag: v1.5.3
+workers:
+  serviceAccount:
+    annotations:
+      eks.amazonaws.com/role-arn: arn:aws:iam::127669645465:role/md-staging-aidata-airflow-role
+webserver:
+  webserverConfigConfigMapName: webserver-config-custom
+  serviceAccount:
+    annotations:
+      eks.amazonaws.com/role-arn: arn:aws:iam::127669645465:role/md-staging-aidata-airflow-role
+config:
+  secrets:
+    backend_kwargs: '{"connections_path": "platform/aidata/airflow/connections", "mount_point": "md", "auth_type": "kubernetes", "kubernetes_role": "md-app", "url": "https://vault-internal.dip-staging.vnsilicon.cloud", "auth_mount_point": "md"}'
+  logging:
+    remote_base_log_folder: 's3://md-staging-aidata-operation/airflow-log/'
+  webserver:
+    base_url: 'https://airflow.md-staging.bks.com'
+externalRedis:
+  host: redis-aidata.i.md-staging.io
+ingress:
+  web:
+    host: airflow.md-staging.bks.com
+dags:
+  gitSync:
+    branch: v1.5.3

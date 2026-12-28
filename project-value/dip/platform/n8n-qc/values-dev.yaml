@@ -1,0 +1,84 @@
+image:
+  repository: 574205321059.dkr.ecr.ap-southeast-1.amazonaws.com/n8nio/n8n
+  pullPolicy: Always
+  tag: "1.123.8"
+ingress:
+  enabled: true
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+  className: "nginx"
+  hosts:
+    - host: n8n-qc.dip-dev.vnsilicon.cloud
+      paths:
+        - /
+  tls: []
+main:
+  config:
+    n8n:
+      ALLOW_CORS_ORIGIN: "http://localhost:3000"
+      DB_TYPE: postgresdb
+      DEFAULT_BINARY_DATA_MODE: "filesystem"
+      EDITOR_BASE_URL: "https://n8n-qc.dip-dev.vnsilicon.cloud"
+      ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+      EXPRESS_TRUST_PROXY: "true"
+      GENERIC_TIMEZONE: "Asia/Ho_Chi_Minh"
+      PROXY_HOPS: "1"
+      SECURE_COOKIES: "false"
+      RUNNERS_ENABLED: "true"
+      OFFLOAD_MANUAL_EXECUTIONS_TO_WORKERS: "true"
+      EXECUTIONS_MODE: queue
+    webhook_url: "https://n8n-qc.dip-dev.vnsilicon.cloud"
+    db:
+      TYPE: postgresdb
+      POSTGRESDB_HOST: postgresql-qc.n8n-qc.svc.cluster.local
+      POSTGRESDB_DATABASE: 'n8n'
+      POSTGRESDB_PORT: 5432
+      POSTGRESDB_USER: 'n8n'
+  secret:
+    db:
+      POSTGRESDB_PASSWORD: 'n8n'
+    n8n:
+      encryption_key: "n8n"
+  replicaCount: 1
+  resources:
+    requests:
+      memory: 256Mi
+  nodeSelector:
+    kubernetes.io/arch: "amd64"
+worker:
+  enabled: true
+  replicaCount: 1
+  config:
+    EXECUTIONS_MODE: queue
+    N8N_RUNNERS_ENABLED: true
+    OFFLOAD_MANUAL_EXECUTIONS_TO_WORKERS: true
+    QUEUE_BULL_REDIS_HOST: n8n-qc-valkey-primary.n8n-qc.svc.cluster.local
+    QUEUE_BULL_REDIS_PORT: 6379
+    QUEUE_HEALTH_CHECK_ACTIVE: true
+  autoscaling:
+    enabled: true
+    minReplicas: 1
+    maxReplicas: 5
+    targetCPUUtilizationPercentage: 80
+  resources:
+    requests:
+      memory: 256Mi
+  nodeSelector:
+    kubernetes.io/arch: "amd64"
+webhook:
+  enabled: false
+  extraEnv: {}
+valkey:
+  auth:
+    enabled: false
+  enabled: true
+  architecture: standalone
+  image:
+    registry: docker.io
+    repository: valkey/valkey
+    tag: 9.0.1
+  global:
+    security:
+      allowInsecureImages: true

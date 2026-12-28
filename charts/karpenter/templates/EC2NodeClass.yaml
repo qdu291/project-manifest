@@ -1,0 +1,93 @@
+{{- range $ec2NodeClass := .Values.ec2NodeClass.list }}
+---
+apiVersion: karpenter.k8s.aws/v1
+kind: EC2NodeClass
+metadata:
+  name: {{ $ec2NodeClass.name }}
+spec:
+  {{- $ids := $ec2NodeClass.amiIds | default $.Values.ec2NodeClass.global.amiIds }}
+  {{- $amiNames := $ec2NodeClass.amiNames | default $.Values.ec2NodeClass.global.amiNames }}
+  {{- $family := $ec2NodeClass.amiFamily | default $.Values.ec2NodeClass.global.amiFamily }}
+  {{- if or (and $family $ids) (and $family $amiNames) }}
+  amiFamily: {{ $family | quote }}
+  {{ end }}
+  amiSelectorTerms:
+  {{- if (and $family $ids) }}
+    {{- range $ids }}
+  - id: {{ . }}
+    {{- end }}
+  {{- else if (and $family $amiNames) }}
+    {{- range $amiNames }}
+  - name: {{ . }}
+    {{- end }}
+  {{- else }}
+  - alias: bottlerocket@latest
+  {{- end }}
+  {{- if $ec2NodeClass.blockDeviceMappings }}
+  blockDeviceMappings:
+  {{- range $device := $ec2NodeClass.blockDeviceMappings }}
+  - deviceName: {{ $device.deviceName }}
+    ebs:
+      volumeSize: {{ $device.ebs.volumeSize | default "60Gi" }}
+      volumeType: {{ $device.ebs.volumeType | default "gp3" }}
+  {{- end }}
+  {{- end }}
+  kubelet:
+    maxPods: {{ $.Values.ec2NodeClass.global.kubelet.maxPods | default 110 }}
+    {{- if eq (include "checkKubeletEnable" (dict "ec2NodeClass" $ec2NodeClass "Values" $.Values "key" "systemReserved") ) "true" }}
+    systemReserved:
+      cpu: {{ $.Values.ec2NodeClass.global.kubelet.systemReserved.cpu | default "400m" }}
+      memory: {{ $.Values.ec2NodeClass.global.kubelet.systemReserved.memory | default "400Mi" }}
+      ephemeral-storage: {{ $.Values.ec2NodeClass.global.kubelet.systemReserved.ephemeralStorage | default "1Gi" }}
+    {{- end }}
+    evictionHard:
+      memory.available: {{ default "3%" }}
+      nodefs.available: {{ default "15%" }}
+      nodefs.inodesFree: {{ default "5%" }}
+    evictionSoft:
+      memory.available: {{ default "300Mi" }}
+      nodefs.available: {{ default "10%" }}
+      nodefs.inodesFree: {{ default "10%" }}
+    evictionSoftGracePeriod:
+      memory.available: {{ default "1m" }}
+      nodefs.available: {{ default "1m30s" }}
+      nodefs.inodesFree: {{ default "2m" }}
+    {{- if eq (include "checkKubeletEnable" (dict "ec2NodeClass" $ec2NodeClass "Values" $.Values "key" "kubeReserved") ) "true" }}
+    kubeReserved:
+      cpu: {{ $.Values.ec2NodeClass.global.kubelet.kubeReserved.cpu | default "400m" }}
+      memory: {{ $.Values.ec2NodeClass.global.kubelet.kubeReserved.memory | default "512Mi" }}
+      ephemeral-storage: {{ $.Values.ec2NodeClass.global.kubelet.kubeReserved.ephemeralStorage | default "3Gi" }}
+    {{- end }}
+  metadataOptions:
+    httpEndpoint: {{ default "enabled" }}
+    httpProtocolIPv6: {{ default "disabled" }}
+    httpPutResponseHopLimit: {{ default 1 }}
+    httpTokens: {{ default "required" }}
+  role: {{ $.Values.ec2NodeClass.global.role }}
+  securityGroupSelectorTerms:
+  {{- range $sg := $.Values.ec2NodeClass.global.securityGroupSelectorTerms }}
+  - tags:
+      {{- range $key, $value := $sg.tags }}
+      {{ $key }}: {{ $value }}
+      {{- end }}
+  {{- end }}
+  subnetSelectorTerms:
+  {{- range $subnet := $.Values.ec2NodeClass.global.subnetSelectorTerms }}
+  - tags:
+      {{- range $key, $value := $subnet.tags }}
+      {{ $key }}: {{ $value }}
+      {{- end }}
+  {{- end }}
+  tags:
+    {{- $fixedTags := dict
+      "AWSRegion" "ap-southeast-1"
+      "CostCenter" "VNS"
+      "ManagedBy" "DevOps"
+    }}
+    {{- $tags := merge ($ec2NodeClass.tags | default dict) ($.Values.ec2NodeClass.global.tags | default dict) $fixedTags }}
+    {{- if $tags }}
+    {{- range $key, $value := $tags }}
+    {{ $key }}: {{ $value | quote }}
+    {{- end }}
+    {{- end }}
+{{- end }}

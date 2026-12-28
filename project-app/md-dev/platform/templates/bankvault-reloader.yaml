@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-bankvault-reloader
+  namespace: argocd
+spec:
+  destination:
+    namespace: vault
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  sources:
+    - repoURL: ghcr.io/bank-vaults/helm-charts
+      chart: vault-secrets-reloader
+      targetRevision: 0.4.0
+      helm:
+        releaseName: bankvault-reloader
+        valueFiles:
+          - $values/project-value/base-platform-value/md/bankvault-reloader/values.yaml
+          - $values/project-value/md/{{ .Values.spec.destination.folder }}/bankvault-reloader/values-dev.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      ref: values
+  syncPolicy:
+    {{- toYaml .Values.spec.syncPolicy | nindent 8 }}

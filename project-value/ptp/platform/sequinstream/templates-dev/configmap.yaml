@@ -1,0 +1,48 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sequinstream-cm
+
+data:
+  config.yaml: |-
+    account:
+      name: "DT-DEV"
+
+    users:
+      - email: "admin@dt-dev.vnsilicon.cloud"
+        password: "G0Q1a4OViUzvIEpY"
+
+    databases:
+      - name: "DT"
+        show_sensitive_data_on_connection_error: true
+        hostname: "postgres.i.ptp-dev.io"
+        port: 5432
+        ssl: false
+        ipv6: false
+        database: "directus"
+        username: "cdc_debezium"
+        password: "mzg0YVR!ynr_xgz5cgd"
+        slot_name: "sequin_slot"
+        publication_name: "sequin_pub"
+        pool_size: 10
+
+    sinks:
+      - name: "DT-meilisearch"
+        database: "DT"
+        source:
+          include_tables:
+            - "public.qr_codes"
+        status: "active"
+        actions:
+          - insert
+          - update
+          - delete
+        message_grouping: true
+        destination:
+          type: "meilisearch"
+          endpoint_url: http://meilisearch.meilisearch.svc.cluster.local:7700
+          index_name: "qr_codes"
+          primary_key: "id"
+          timeout_seconds: 5
+          api_key: 70f232406e8bc279e22ef5ecc3ffbb8f3243ebe4775579cbfac76311bf03cebc
+

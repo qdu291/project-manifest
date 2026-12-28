@@ -1,0 +1,15 @@
+policy: upsert-only
+provider:
+  name: aws
+registry: txt
+serviceAccount:
+  name: external-dns-sa
+sources:
+- service
+- ingress
+tolerations:
+  - key: platform
+    value: "true"
+    effect: NoSchedule
+nodeSelector:
+  platform: "true"

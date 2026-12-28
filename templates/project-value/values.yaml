@@ -1,0 +1,65 @@
+vnsilicon-service:
+  serviceName: ${MODULE_NAME}
+  revisionHistoryLimit: 2
+  podAnnotations:
+    reloader.stakater.com/auto: "true"
+  image:
+    repository: ${ACCOUNT_ID}.dkr.ecr.ap-southeast-1.amazonaws.com/${IMAGE_NAME}
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    enabled: true
+    type: ClusterIP
+    port: ${MODULE_PORT}
+    containerPort: ${MODULE_PORT}
+    targetPort: ${MODULE_PORT}
+    protocol: TCP
+  ingress:
+    enabled: ${INGRESS_ENABLE}
+    ingressClassName: nginx
+    annotations:
+      external-dns.alpha.kubernetes.io/exclude: "true"
+      nginx.ingress.kubernetes.io/rewrite-target: /$2
+      nginx.ingress.kubernetes.io/use-regex: "true"
+      nginx.ingress.kubernetes.io/proxy-body-size: 15m
+    rules: []
+    tls: []
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+  scaledObject:
+    enabled: ${SCALE_ENABLE}
+    cooldownPeriod: 300
+    maxReplicaCount: 3
+    minReplicaCount: 1
+    pollingInterval: 60
+    behavior:
+      scaleDown:
+        policies:
+          - periodSeconds: 300
+            type: Pods
+            value: 1
+        stabilizationWindowSeconds: 300
+      scaleUp:
+        policies:
+          - periodSeconds: 60
+            type: Pods
+            value: 1
+        stabilizationWindowSeconds: 60
+    triggers:
+      - metadata:
+          value: "60"
+        metricType: Utilization
+        type: cpu
+      - metadata:
+          value: "60"
+        metricType: Utilization
+        type: memory
+  configmap:
+    enabled: ${CONFIGMAP_ENABLE}
+    data:
+      ENVIRONMENT: ${ENV}
+  externalSecret:
+    enabled: ${SECRET_ENABLE}
+    secrets: []

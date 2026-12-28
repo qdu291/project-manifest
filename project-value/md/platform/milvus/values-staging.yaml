@@ -1,0 +1,28 @@
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::127669645465:role/md-staging-aidata-ds-milvus-role
+
+ingress:
+  rules:
+    - host: "milvus-api.i.md-staging.io"
+      path: "/"
+      pathType: "Prefix"
+
+attu:
+  ingress:
+    hosts:
+    - milvus-management.i.md-staging.io
+  
+etcd:
+  auth:
+    rbac:
+      enabled: true
+      rootPassword: mQLwfNYRPFpH
+
+externalS3:
+  bucketName: md-staging-aidata-ds-knowledge-base
+  rootPath: "milvus-data"  
+
+pulsarv3:
+  components:
+    autorecovery: false

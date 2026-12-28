@@ -1,0 +1,39 @@
+serviceName: aisac-farm-backend
+vaultEnvFromPaths:
+  - aisac/data/service/farm-backend
+  - aisac/data/base/postgres-farm-backend
+  - aisac/data/base/redis-farm-backend
+  - aisac/data/common/service/farm-backend
+image:
+  repository: 615443371200.dkr.ecr.ap-southeast-7.amazonaws.com/aisac-prod-farm-backend
+  tag: "v1.3.8"
+migration:
+  enabled: true
+  command: ['./main', 'migrate', 'up']
+service:
+  port: 8000
+  containerPort: 8000
+  targetPort: 8000
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: 'true'
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/proxy-body-size: "100m"
+  rules:
+    - host: api.aisac.vnsilicon.cloud
+      paths:
+        - path: /farm(/|$)(.*)
+          pathType: ImplementationSpecific
+serviceAccount:
+  create: true
+  name: aisac-farm-backend
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::615443371200:role/aisac-prod-farm-backend-role
+
+resources:
+  requests:
+    cpu: 20m
+    memory: 100Mi

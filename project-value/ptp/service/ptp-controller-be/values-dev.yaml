@@ -1,0 +1,99 @@
+serviceName: ptp-controller-be
+vaultEnvFromPaths:
+  - ptp/data/service/controller-be
+  - ptp/data/common/service/controller-be
+  - ptp/data/base/postgres/master
+  - ptp/data/base/common
+image:
+  repository: 061051247257.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-dev-controller-be
+  tag: dc1a17df
+podAnnotations:
+  openfeature.dev/enabled: "true"
+  openfeature.dev/featureflagsource: "ftflag-source"
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: 'true'
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /api/$2
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "https://dt-dev.vnsilicon.cloud, http://localhost:3000, http://localhost:8080"
+    nginx.ingress.kubernetes.io/cors-allow-methods: "GET, PUT, POST, DELETE, PATCH, OPTIONS"
+    nginx.ingress.kubernetes.io/cors-allow-headers: "Content-Type, Authorization, x-source-channel, x-e-trace-source, x-app-language"
+    nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
+  rules:
+    - host: dt-dev.vnsilicon.cloud
+      paths:
+        - path: /api/controller/api(/|$)(.*)
+          pathType: ImplementationSpecific
+        - path: /api/controller(/|$)(.*)
+          pathType: ImplementationSpecific
+extraIngress:
+  - name: ptp-controller-be-private
+    ingressClassName: nginx-private
+    rules:
+      - host: controller.i.ptp-dev.io
+        paths:
+          - path: /
+            pathType: Prefix
+  - name: ptp-controller-be-product-code-short
+    ingressClassName: nginx
+    annotations:
+      external-dns.alpha.kubernetes.io/exclude: 'true'
+      nginx.ingress.kubernetes.io/proxy-body-size: 15m
+      nginx.ingress.kubernetes.io/use-regex: "true"
+      nginx.ingress.kubernetes.io/rewrite-target: /api/v1/product_code_short/$2
+    rules:
+      - host: dt-dev.vnsilicon.cloud
+        paths:
+          - path: /product_code_short(/|$)(.*)
+            pathType: ImplementationSpecific
+  - name: ptp-controller-be-product-code
+    ingressClassName: nginx
+    annotations:
+      external-dns.alpha.kubernetes.io/exclude: 'true'
+      nginx.ingress.kubernetes.io/proxy-body-size: 15m
+      nginx.ingress.kubernetes.io/use-regex: "true"
+      nginx.ingress.kubernetes.io/rewrite-target: /api/v1/product_code/$2
+    rules:
+      - host: dt-dev.vnsilicon.cloud
+        paths:
+          - path: /product_code(/|$)(.*)
+            pathType: ImplementationSpecific
+  - name: ptp-controller-be-edge
+    ingressClassName: nginx
+    annotations:
+      external-dns.alpha.kubernetes.io/exclude: 'true'
+      nginx.ingress.kubernetes.io/proxy-body-size: 15m
+      nginx.ingress.kubernetes.io/use-regex: "true"
+      nginx.ingress.kubernetes.io/rewrite-target: /api/edge/$2
+    rules:
+      - host: dt-dev.vnsilicon.cloud
+        paths:
+          - path: /api/edge(/|$)(.*)
+            pathType: ImplementationSpecific
+  - name: egap-auth-controller
+    ingressClassName: nginx
+    annotations:
+      external-dns.alpha.kubernetes.io/exclude: 'true'
+      nginx.ingress.kubernetes.io/proxy-body-size: 15m
+      nginx.ingress.kubernetes.io/use-regex: "true"
+      nginx.ingress.kubernetes.io/rewrite-target: /api/v1/user/$2
+    rules:
+      - host: egap.dt-dev.vnsilicon.cloud
+        paths:
+          - path: /auth(/|$)(.*)
+            pathType: ImplementationSpecific
+configmap:
+  enabled: true
+  data:
+    DIRECTUS_SECRET_KEY: vault:ptp/data/service/directus#SECRET
+    LINEBOT_CREDENTIALS: vault:ptp/data/service/linebot#API_KEY
+    # POSTGRES_HOST: vault:secret/data/ptp/postgres#replica
+externalSecret:
+  enabled: false
+
+nodeSelector: 
+  kubernetes.io/arch: "arm64"

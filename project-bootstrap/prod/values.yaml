@@ -1,0 +1,91 @@
+vnsilicon-argocd:
+  spec:
+    project:
+      - name: aidata-prod
+      - name: md-prod
+      - name: ptp-prod
+      - name: dp-prod
+      - name: dip-prod
+      - name: vnserp-prod
+      - name: aisac-prod
+      - name: aa-prod
+    application:
+      # - name: aidata-service-prod
+      #   project: aidata-prod
+      #   source:
+      #     path: project-app/aidata-prod/service
+      # - name: aidata-platform-prod
+      #   project: aidata-prod
+      #   source:
+      #     path: project-app/aidata-prod/platform
+      # - name: md-service-prod
+      #   project: md-prod
+      #   source:
+      #     path: project-app/md-prod/service
+      # - name: md-platform-prod
+      #   project: md-prod
+      #   source:
+      #     path: project-app/md-prod/platform
+      # - name: ptp-service-prod
+      #   project: ptp-prod
+      #   source:
+      #     path: project-app/ptp-prod/service
+      - name: ptp-platform-prod
+        project: ptp-prod
+        source:
+          path: project-app/ptp-prod/platform
+      - name: dp-platform-prod
+        project: dp-prod
+        source:
+          path: project-app/dp-prod/platform
+      - name: dip-service-prod
+        project: dip-prod
+        source:
+          path: project-app/dip-prod/service
+      - name: dip-platform-prod
+        project: dip-prod
+        source:
+          path: project-app/dip-prod/platform
+      - name: ptp-service-prod
+        project: ptp-prod
+        source:
+          path: project-app/ptp-prod/service
+      - name: aisac-platform-prod
+        project: aisac-prod
+        source:
+          path: project-app/aisac-prod/platform
+      - name: aisac-service-prod
+        project: aisac-prod
+        source:
+          path: project-app/aisac-prod/service
+      - name: aa-platform-prod
+        project: aa-prod
+        source:
+          path: project-app/aa-prod/platform
+      # sandbox
+      - name: ptp-sandbox-platform-prod
+        project: ptp-prod
+        source:
+          path: project-app/ptp-prod/platform-sandbox
+      - name: ptp-sandbox-service-prod
+        project: ptp-prod
+        source:
+          path: project-app/ptp-prod/service-sandbox
+      # egap
+      - name: ptp-egap-service-prod
+        project: ptp-prod
+        source:
+          path: project-app/ptp-prod/service-egap
+      - name: vnserp-platform-prod
+        project: vnserp-prod
+        source:
+          path: project-app/vnserp-prod/platform
+      # sandbox-gpass
+      - name: ptp-sandbox-gpass-platform-prod
+        project: ptp-prod
+        source:
+          path: project-app/ptp-prod/platform-sandbox-gpass
+      - name: ptp-sandbox-gpass-service-prod
+        project: ptp-prod
+        source:
+          path: project-app/ptp-prod/service-sandbox-gpass

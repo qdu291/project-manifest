@@ -1,0 +1,32 @@
+serviceName: ptp-egap-temporal-worker
+vaultEnvFromPaths:
+  - ptp/data/service/egap/temporal-worker
+  - ptp/data/base/temporal
+  - ptp/data/base/common
+  - ptp/data/common/service/egap/temporal-worker
+image:
+  repository: 061051247257.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-egap-dev-temporal-worker
+  tag: "aae0c00"
+ingress:
+  enabled: false
+resources:
+  requests:
+    cpu: 10m
+    memory: 256Mi
+configmap:
+  enabled: false
+externalSecret:
+  enabled: false
+# nodeSelector:
+#   instance-type: cpu-optimized
+#   Component: GPASS
+# tolerations:
+#   - key: app
+#     value: gpass
+#     effect: NoSchedule
+#   - key: "cpu-optimized"
+#     value: "true"
+#     effect: "NoSchedule"
+
+nodeSelector: 
+  kubernetes.io/arch: "amd64"

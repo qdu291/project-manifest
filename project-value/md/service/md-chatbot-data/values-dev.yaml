@@ -1,0 +1,28 @@
+serviceName: md-chatbot-data
+replicaCount: 0
+vaultEnvFromPaths:
+  - md/data/service/chatbot-data
+image:
+  repository: 312983086047.dkr.ecr.ap-southeast-1.amazonaws.com/md-dev-chatbot-data
+  tag: 79eb1b4-202506260913-2203
+envFrom:
+  - secretRef:
+      name: md-chatbot-data
+service:
+  port: 8501
+  containerPort: 8501
+  targetPort: 8501
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: 'true'
+  rules:
+    - host: chatbot.md-dev.vnsilicon.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+configmap:
+  enabled: false
+externalSecret:
+  enabled: false

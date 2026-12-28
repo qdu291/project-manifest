@@ -1,0 +1,39 @@
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::782483304189:role/dip-prod-mimir-sa-role
+
+mimir:
+  structuredConfig:
+    limits:
+      compactor_blocks_retention_period: 168h
+    blocks_storage:
+      s3:
+        endpoint: bucket.vpce-0e184eced3a81d448-ljeod4bk.s3.ap-southeast-7.vpce.amazonaws.com
+        bucket_name: dip-prod-mimir-bucket
+
+runtimeConfig:
+  overrides:
+    md-prod:
+      out_of_order_time_window: 2m
+      ingestion_rate: 15000000
+      ingestion_burst_size: 20000000
+    ptp-prod:
+      out_of_order_time_window: 2d
+      ingestion_rate: 15000000
+      ingestion_burst_size: 20000000
+
+nginx:
+  ingress:
+    hosts:
+      - host: mimir.dip-prod.vnsilicon.cloud
+        paths:
+          - path: /
+            pathType: ImplementationSpecific
+    tls: []
+
+ingester:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 300m
+      memory: 1.5Gi

@@ -1,0 +1,164 @@
+nodeSelector: &commonNodeSelector
+  kubernetes.io/arch: amd64
+
+global:
+  serviceAccount:
+    create: true
+    name: reportportal
+    annotations:
+      eks.amazonaws.com/role-arn: arn:aws:iam::574205321059:role/dip-dev-reportportal-sa-role
+  pdb:
+    create: false
+
+  imageRegistry: 574205321059.dkr.ecr.ap-southeast-1.amazonaws.com
+
+hooks:
+  enabled: false
+
+### Components
+
+serviceapi:
+  nodeSelector: *commonNodeSelector
+  resources:
+    requests:
+      cpu: 50m
+      memory: 1Gi
+
+uat:
+  superadminInitPasswd:
+    secretName: reportportal-creds
+    passwordKeyName: superadmin-password
+  resources:
+    requests:
+      cpu: 10m
+      memory: 512Mi
+  nodeSelector: *commonNodeSelector
+
+migrations:
+  image:
+    repository: reportportal/migrations
+    tag: 5.14.0
+  nodeSelector: *commonNodeSelector
+## Infrastructure
+database:
+  secretName: reportportal-creds
+  passwordKeyName: postgres-password
+  user: reportportal
+  dbName: reportportal
+
+# msgbroker:
+#   secretName: "reportportal-msgbroker-creds"
+#   vhost: analyzer
+#   analyzerExchangeName: analyzer-default
+#   ssl: false
+#   endpoint: "reportportal-rabbitmq.default.svc.cluster.local"
+#   port: 5672
+#   user: reportportal-user
+#   password: reportportal-password
+
+storage:
+  type: s3
+  accesskey:
+  secretkey:
+  region: ap-southeast-1
+  bucket:
+    type: single
+    bucketDefaultName: dip-dev-reportportal-bucket
+
+minio:
+  install: false
+
+postgresql:
+  install: true
+  image:
+    repository: postgresql
+    tag: 16.6.0-debian-12-r2
+  auth:
+    # existingSecret: reportportal-creds
+    existingSecret: reportportal-creds
+    secretKey:
+      adminPasswordKey: postgres-password
+      userPasswordKey: password
+  primary:
+    persistence:
+      size: 20Gi
+    resources:
+      requests:
+        cpu: 50m
+        memory: 512Mi
+  primary:
+    pdb:
+      create: false
+
+rabbitmq:
+  image:
+    registry: 574205321059.dkr.ecr.ap-southeast-1.amazonaws.com
+    repository: rabbitmq
+    tag: 4.1.2-debian-12-r1
+  persistence:
+    size: 20Gi
+  resources:
+    requests:
+      cpu: 50m
+      memory: 512Mi
+  nodeSelector: *commonNodeSelector
+  pdb:
+    create: false
+
+opensearch:
+  maxUnavailable: null
+  global:
+    dockerRegistry: 574205321059.dkr.ecr.ap-southeast-1.amazonaws.com
+  image:
+    repository: "opensearchproject/opensearch"
+    tag: "2.18.0"
+  nodeSelector:
+    karpenter.k8s.aws/instance-category: r
+  resources:
+    requests:
+      cpu: "50m"
+      memory: "1Gi"
+
+ingress:
+  enable: true
+  hosts:
+    - reportportal.dip-dev.vnsilicon.cloud
+  class: nginx
+  annotations:
+    custom:
+      external-dns.alpha.kubernetes.io/exclude: "true"
+
+serviceanalyzer:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 512Mi
+  nodeSelector: *commonNodeSelector
+
+serviceindex:
+  nodeSelector: *commonNodeSelector
+  resources:
+    requests:
+      cpu: 10m
+      memory: 128Mi
+
+serviceui:
+  nodeSelector: *commonNodeSelector
+  resources:
+    requests:
+      cpu: 10m
+      memory: 128Mi
+
+servicejobs:
+  nodeSelector: *commonNodeSelector
+  resources:
+    requests:
+      cpu: 10m
+      memory: 128Mi
+
+serviceanalyzertrain:
+  nodeSelector: *commonNodeSelector
+  resources:
+    requests:
+      cpu: 10m
+      memory: 256Mi

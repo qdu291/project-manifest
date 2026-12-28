@@ -1,0 +1,12 @@
+spec:
+  project: md-dev 
+  destination:
+    server: https://5E930D97B342D536729DD9BB98B60F91.gr7.ap-southeast-1.eks.amazonaws.com
+    project: md-dev
+    folder: platform
+  source:
+    repoURL: git@github.com:Vietnam-Silicon/project-manifest.git
+    targetRevision: master
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

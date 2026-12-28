@@ -1,0 +1,247 @@
+serviceName: "my-service"
+revisionHistoryLimit: 10
+
+updateStrategy:
+  rollingUpdate:
+    maxSurge: 50%
+    maxUnavailable: 0%
+
+# Omit replicaCount when HPA or KEDA should own replica count; setting replicaCount: 0 scales the Deployment to zero.
+# replicaCount: 1
+initContainers: []
+
+image:
+  repository: xxx.dkr.ecr.ap-southeast-1.amazonaws.com/service
+  tag: v1.0.77
+  pullPolicy: IfNotPresent
+
+migration:
+  enabled: false
+
+imagePullSecrets: []
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: false
+  annotations: {}
+  name:
+
+deployment:
+  enabled: true
+service:
+  enabled: true
+  annotations: {}
+
+podAnnotations: {}
+
+podLabels: {}
+
+podSecurityContext: {}
+
+securityContext: {}
+livenessProbe: {}
+readinessProbe: {}
+
+extraEnvFrom: []
+  # - configMapRef:
+  #     name: my-configmap
+  # - secretRef:
+  #     name: my-secret
+
+service: {}
+
+ingress: {}
+
+extraIngress: []
+  # - name: ptp-directus-private
+  #   ingressClassName: nginx-private
+  #   annotations:
+  #     nginx.ingress.kubernetes.io/proxy-body-size: 15m
+  #   rules:
+  #     - host: directus.i.ptp-dev.io
+  #       paths:
+  #       - path: /
+  #         pathType: Prefix
+
+resources: {}
+
+lifecycle: {}
+  # postStart:
+  #   exec:
+  #     command: ["/usr/local/bin/mix", "ecto.migrate"]
+autoscaling: {}
+
+
+nodeSelector: {}
+
+
+tolerations: []
+
+
+affinity: {}
+
+extraVolumeMounts: []
+  # - mountPath: /app/key.pem
+  #   name: file-config
+  #   subPath: key.pem
+extraVolumes: []
+  # - name: file-config
+  #   configMap:
+  #     defaultMode: 420
+  #     name: littleauth-file-config
+
+persistentVolumes: []
+  # - name: my-pv
+  #   capacity: 10Gi
+  #   volumeMode: Filesystem
+  #   accessModes:
+  #     - ReadWriteOnce
+  #   persistentVolumeReclaimPolicy: Retain
+  #   storageClassName: my-storage-class
+  #   csi:
+  #     driver: my-csi-driver
+  #     volumeHandle: my-volume-handle
+  #   labels:
+  #     environment: production
+  #   annotations:
+  #     example.com/annotation: "value"
+
+persistentVolumeClaims: []
+  # - name: my-pvc
+  #   namespace: default
+  #   storageClassName: my-storage-class
+  #   accessModes:
+  #     - ReadWriteOnce
+  #   resources:
+  #     requests:
+  #       storage: 10Gi
+  #   labels:
+  #     environment: production
+  #   annotations:
+  #     example.com/annotation: "value"
+
+configmap:
+  enabled: false
+
+secret:
+  enabled: false
+
+externalSecret:
+  enabled: false
+  # secrets:
+  #   - secretKey: REDIS_HOST
+  #     remoteRef:
+  #       key: /ptp-dev/redis/host
+
+extraExternalSecrets:
+  enabled: false
+  # content:
+  #   - |
+  #     apiVersion: v1
+  #     kind: Secret
+  #     metadata:
+  #       name: my-secret
+  #       namespace: default
+  #     type: Opaque
+  #     data:
+  #       key: dGVzdA==
+
+scaledObject:
+  annotations: {}
+  enabled: false
+  # cooldownPeriod: 300
+  # maxReplicaCount: 3
+  # minReplicaCount: 1
+  # pollingInterval: 60
+  # behavior:
+  #   scaleDown:
+  #     policies:
+  #       - periodSeconds: 300
+  #         type: Pods
+  #         value: 1
+  #     stabilizationWindowSeconds: 300
+  #   scaleUp:
+  #     policies:
+  #       - periodSeconds: 60
+  #         type: Pods
+  #         value: 1
+  #     stabilizationWindowSeconds: 60
+  # triggers:
+  #   - metadata:
+  #       value: "60"
+  #     metricType: Utilization
+  #     type: cpu
+  #   - metadata:
+  #       value: "60"
+  #     metricType: Utilization
+  #     type: memory
+cronjobServiceAccount: ""
+cronjobs:
+  - name: cronjob
+    enabled: false
+    image: xxx.dkr.ecr.ap-southeast-1.amazonaws.com/service:v1.0.77
+    schedule: "0 17 * * *" # 17:00 UTC is 00:00 +7
+    resources:
+      requests:
+        cpu: 100m
+        memory: 100Mi
+    envFrom: []
+      # - secretRef:
+      #     name: ptp-s3-proxy
+      # - configMapRef:
+      #     name: ptp-s3-proxy
+    env: []
+      # - name: S3_BUCKET
+      #   value: ptp-dev-bucket
+      # - name: CSV_S3_BUCKET
+      #   value: ptp-dev-deleted-list-bucket
+      # - name: DAYS_UNUSED
+      #   value: 90
+      # - name: DAYS_RECYCLE
+      #   value: 30
+    # command:
+    # restartPolicy: "Never"
+
+featureflag:
+  enabled: false
+  # flags:
+  #   foo:
+  #     state: "ENABLED"
+  #     variants:
+  #       "bar": "BAR"
+  #       "baz": "BAZ"
+  #     defaultVariant: "bar"
+  #     targeting: {}
+  #   bar:
+  #     state: "ENABLED"
+  #     variants:
+  #       "bar": "BAR"
+  #       "baz": "BAZ"
+  #     defaultVariant: "bar"
+  #     targeting: {}
+  # port: 8080 # default port is 8013 which is defined in the featureflagsource
+
+
+ingressYaml:
+  enabled: false
+  content:
+    # - |
+    #   apiVersion: networking.k8s.io/v1
+    #   kind: Ingress
+    #   metadata:
+    #     name: my-ingress
+    #     annotations:
+    #       nginx.ingress.kubernetes.io/rewrite-target: /
+    #   spec:
+    #     ingressClassName: nginx
+    #     rules:
+    #       - host: my-app.example.com
+    #         http:
+    #           paths:
+
+podDisruptionBudget:
+  enabled: false
+  # minAvailable: 1
+  # maxUnavailable: ""

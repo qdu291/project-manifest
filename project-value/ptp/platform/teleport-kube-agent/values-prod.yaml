@@ -1,0 +1,40 @@
+proxyAddr: "teleport.dip-prod.vnsilicon.cloud:443"
+authToken: "cb530ad680c69e1333aee982c9583f6c"
+databases:
+  - name: postgres-ptp-egap-prod
+    uri: ptp-egap-prod.clmuuke8kdsl.ap-southeast-7.rds.amazonaws.com:5432
+    protocol: postgres
+    description: "ptp-egap-prod postgres"
+    admin_user:
+      name: teleport-admin
+    aws:
+      region: "ap-southeast-7"
+    static_labels:
+      Project: PTP
+      Environment: prod
+      db: postgres
+  - name: postgres-ptp-prod
+    uri: ptp-prod.clmuuke8kdsl.ap-southeast-7.rds.amazonaws.com:5432
+    protocol: postgres
+    description: "ptp-prod postgres"
+    admin_user:
+      name: teleport-admin
+    aws:
+      region: "ap-southeast-7"
+    static_labels:
+      Project: PTP
+      Environment: prod
+      db: postgres
+apps:
+  - name: ptp-prod-directus-propass
+    uri: http://ptp-directus.ptp.svc.cluster.local:8055
+    labels:
+      Project: PTP
+      Environment: prod
+      directus: prod
+annotations:
+  serviceAccount:
+    eks.amazonaws.com/role-arn: arn:aws:iam::495456316963:role/ptp-prod-ap-southeast-7-teleport-role
+
+nodeSelector:
+  topology.kubernetes.io/zone: "ap-southeast-7a"

@@ -1,0 +1,70 @@
+serviceName: ptp-directus
+
+vaultEnvFromPaths:
+  - ptp/data/service/directus
+  - ptp/data/common/service/directus
+  - ptp/data/base/common
+
+image:
+  repository: 235494779130.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-staging-directus
+  # tag: 11.4.3-ext
+  tag: 11.4.1
+
+podLabels:
+  metrics_scraping: "false"
+
+service:
+  enabled: true
+  type: ClusterIP
+  port: 8055
+  containerPort: 8055
+  targetPort: 8055
+  protocol: TCP
+
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: 51m
+  rules:
+    - host: dt-staging.bks.com
+      paths:
+        - path: /api/directus(/|$)(.*)
+          pathType: ImplementationSpecific
+
+extraIngress:
+  - name: ptp-directus-private
+    ingressClassName: nginx-private
+    annotations:
+      nginx.ingress.kubernetes.io/enable-cors: "true"
+      nginx.ingress.kubernetes.io/cors-allow-origin: "https://dt-staging.bks.com,http://localhost:3000"
+      nginx.ingress.kubernetes.io/cors-allow-methods: "GET, POST, PATCH, DELETE"
+      nginx.ingress.kubernetes.io/cors-allow-headers: "Content-Type, Authorization, X-User-ID, X-User-Role"
+      nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
+      nginx.ingress.kubernetes.io/proxy-body-size: 51m
+    rules:
+      - host: directus.i.ptp-staging.io
+        paths:
+          - path: /
+            pathType: Prefix
+
+configmap:
+  enabled: true
+  data:
+    DB_HOST: vault:ptp/data/base/common#POSTGRES_HOST
+    DB_USER: vault:ptp/data/base/postgres/master#POSTGRES_USER
+    DB_PASSWORD: vault:ptp/data/base/postgres/master#POSTGRES_PASSWORD
+
+externalSecret:
+  enabled: false
+
+nodeSelector:
+  kubernetes.io/arch: "arm64"
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 300Mi

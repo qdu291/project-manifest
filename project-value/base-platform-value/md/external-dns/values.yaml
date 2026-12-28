@@ -1,0 +1,17 @@
+extraArgs:
+- --annotation-filter=external-dns.alpha.kubernetes.io/exclude notin (true)
+policy: upsert-only
+provider:
+  name: aws
+registry: noop
+serviceAccount:
+  name: external-dns-sa
+sources:
+- service
+- ingress
+tolerations:
+  - key: platform
+    value: "true"
+    effect: NoSchedule
+nodeSelector:
+  platform: "true"

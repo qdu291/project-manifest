@@ -1,0 +1,70 @@
+spec:
+  project: ptp-dev
+  destination:
+    server: https://B7B4DFC4CAE9C9B05FDF70DFE775F68C.gr7.ap-southeast-1.eks.amazonaws.com
+    project: ptp-dev
+    folder: service-egap
+    namespace: egap
+  source:
+    repoURL: git@github.com:Vietnam-Silicon/project-manifest.git
+    branch: master
+    targetRevision: master
+project:
+  ptp-egap-dev:
+    ptp-egap-core-be:
+      enabled: true
+      autoSync: true
+    ptp-egap-directus:
+      enabled: true
+      autoSync: true
+    ptp-egap-gateway-be:
+      enabled: false
+      autoSync: true
+    ptp-egap-m-client:
+      enabled: true
+      autoSync: true
+    ptp-egap-s3-proxy:
+      enabled: false
+      autoSync: true
+    ptp-egap-lkagent-data:
+      enabled: true
+      autoSync: true
+    ptp-egap-dashboard:
+      enabled: true
+      autoSync: true
+    ptp-egap-gpass-website:
+      enabled: true
+      autoSync: true
+    ptp-egap-central-lab-be:
+      enabled: true
+      autoSync: true
+    ptp-egap-central-lab-fe:
+      enabled: true
+      autoSync: true
+    ptp-egap-green-passport-web:
+      enabled: true
+      autoSync: true
+    ptp-egap-line-central-lab:
+      enabled: true
+      autoSync: true
+    ptp-egap-media-comm-be:
+      enabled: true
+      autoSync: true
+    ptp-egap-community-backend:
+      enabled: true
+      autoSync: true
+    ptp-egap-ocr-service:
+      enabled: true
+      autoSync: true
+    # ptp-egap-temporal-api:
+    #   enabled: true
+    #   autoSync: true
+    # ptp-egap-temporal-worker:
+    #   enabled: true
+    #   autoSync: true
+    ptp-egap-marketplace-be:
+      enabled: true
+      autoSync: true
+    ptp-iam-auth:
+      enabled: true
+      autoSync: true

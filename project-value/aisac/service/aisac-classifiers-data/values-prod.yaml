@@ -1,0 +1,28 @@
+serviceName: aisac-classifiers-data
+vaultEnvFromPaths:
+  - aisac/data/service/aidata/classifiers-data
+  - aisac/data/common/service/aidata/classifiers-data
+image:
+  repository: 615443371200.dkr.ecr.ap-southeast-7.amazonaws.com/aisac-prod-aidata-classifiers-data
+  tag: v1.1.0
+serviceAccount:
+  create: true
+  name: aisac-classifiers-data
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::615443371200:role/aisac-prod-aidata-classifiers-data-role
+service:
+  port: 8000
+  containerPort: 8000
+  targetPort: 8000
+tolerations:
+  - key: "app"
+    operator: "Equal"
+    value: "aidata"
+    effect: "NoSchedule"
+nodeSelector:
+  Component: "AIDATA"
+  kubernetes.io/arch: amd64
+resources:
+  requests:
+    cpu: 300m
+    memory: 3Gi

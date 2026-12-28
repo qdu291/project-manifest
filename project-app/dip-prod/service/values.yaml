@@ -1,0 +1,21 @@
+spec:
+  project: dip-prod
+  destination:
+    server: https://kubernetes.default.svc
+    project: dip-prod
+    folder: service
+    namespace: dip
+  source:
+    repoURL: git@github.com:Vietnam-Silicon/project-manifest.git
+    targetRevision: master
+project:
+  dip-prod:
+    dip-zap-dashboard:
+      enabled: true
+      autoSync: false
+    uptime-kuma:
+      enabled: true
+      autoSync: false
+    vns-techradar:
+      enabled: true
+      autoSync: false

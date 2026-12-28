@@ -1,0 +1,20 @@
+{{- if .Values.externalSecret.enabled -}}
+apiVersion: external-secrets.io/v1beta1
+kind: ExternalSecret
+metadata:
+  labels:
+    app.kubernetes.io/name: {{ .Values.serviceName }}
+  name: {{ .Values.serviceName }}-creds
+spec:
+  secretStoreRef:
+    name: clustersecretstore
+    kind: ClusterSecretStore
+  target:
+    name: {{ .Values.serviceName }}
+  data:
+  {{- range .Values.externalSecret.secrets }}
+  - remoteRef:
+      key: {{ .remoteRef.key }}
+    secretKey: {{ .secretKey }}
+  {{- end }}
+{{- end }}

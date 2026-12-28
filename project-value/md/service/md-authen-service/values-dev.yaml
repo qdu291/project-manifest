@@ -1,0 +1,42 @@
+serviceName: md-authen-service
+vaultEnvFromPaths:
+  - "md/data/service/authen-service"
+  - "md/data/base/common"
+  - "md/data/base/postgres-md-auth"
+  - "md/data/common/service/authen-service"
+image:
+  repository: 312983086047.dkr.ecr.ap-southeast-1.amazonaws.com/md-dev-authen-service
+  tag: "4043b11"
+service:
+  port: 4480
+  containerPort: 4480
+  targetPort: 4480
+livenessProbe:
+  httpGet:
+    path: /health/livez
+    port: http
+readinessProbe:
+  httpGet:
+    path: /health/readyz
+    port: http
+ingress:
+  enabled: true
+  ingressClassName: nginx-private
+  annotations:
+  rules:
+    - host: authen.i.md-dev.io
+      paths:
+        - path: /
+          pathType: Prefix
+configmap:
+  enabled: false
+  data:
+    DB_HOST: vault:md/data/base/postgres#DB_SOURCE_HOST
+    DB_USER: vault:md/data/base/postgres#DB_SOURCE_USERNAME
+    DB_PASSWORD: vault:md/data/base/postgres#DB_SOURCE_PASSWORD
+externalSecret:
+  enabled: false
+resources:
+  requests:
+    cpu: 5m
+    memory: 32Mi

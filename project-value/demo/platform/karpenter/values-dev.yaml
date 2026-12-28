@@ -1,0 +1,84 @@
+ec2NodeClass:
+  global:
+    role: "demo-node-role"
+    securityGroupSelectorTerms:
+    - tags:
+        karpenter.sh/discovery: "demo"
+    subnetSelectorTerms:
+    - tags:
+        karpenter.sh/discovery: "demo"
+    tags:
+      AWSAccount: "817557336329"
+      Environment: "dev"
+      karpenter.sh/discovery: "demo"
+      Component: DEMO
+      ProjectName: DEMO
+
+  list:
+    - name: "platform"
+
+nodePool:
+  global:
+    requirements:
+      - key: topology.kubernetes.io/zone
+        operator: In
+        values:
+          - "ap-southeast-1a"
+      - key: karpenter.k8s.aws/instance-cpu
+        operator: In
+        values:
+          - "2"
+          - "4"
+          - "8"
+      - key: karpenter.k8s.aws/instance-memory
+        operator: In
+        values:
+          - "4096"
+          - "8192"
+          - "16384"
+      - key: karpenter.k8s.aws/instance-hypervisor
+        operator: In
+        values:
+          - nitro
+          - xen
+      - key: karpenter.sh/capacity-type
+        operator: In
+        values:
+          - on-demand
+          - spot
+
+    disruption:
+      budgets:
+      - nodes: 50%
+
+  list:
+    - name: "platform"
+      labels:
+        platform: "true"
+      taints:
+      - key: platform
+        value: "true"
+        effect: NoSchedule
+      nodeClassRef:
+        name: "platform"
+      requirements:
+        - key: karpenter.k8s.aws/instance-family
+          operator: In
+          values:
+            - t3
+            - c7i
+            - c7i-flex
+            - c6i
+            - m6i
+            - m7i
+            - m7i-flex
+            - r6i
+            - r7i
+        - key: karpenter.k8s.aws/instance-hypervisor
+          operator: In
+          values:
+            - nitro
+        - key: kubernetes.io/arch
+          operator: In
+          values:
+            - amd64

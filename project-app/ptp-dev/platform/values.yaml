@@ -1,0 +1,12 @@
+spec:
+  project: ptp-dev 
+  destination:
+    server: https://B7B4DFC4CAE9C9B05FDF70DFE775F68C.gr7.ap-southeast-1.eks.amazonaws.com
+    project: ptp-dev
+    folder: platform
+  source:
+    repoURL: git@github.com:Vietnam-Silicon/project-manifest.git
+    targetRevision: master
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

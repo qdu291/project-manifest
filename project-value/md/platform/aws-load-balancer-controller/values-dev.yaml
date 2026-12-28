@@ -1,0 +1,8 @@
+clusterName: md-dev
+region: ap-southeast-1
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::312983086047:role/md-dev-aws-lb-controller-role
+  create: true
+  name: aws-load-balancer-controller
+vpcId: vpc-0d0d852e69b5bc6a1

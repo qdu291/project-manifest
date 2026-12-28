@@ -1,0 +1,18 @@
+clusterName: "teleport.dip-dev.vnsilicon.cloud"
+kubeClusterName: "dip-dev"
+aws:
+  region: "ap-southeast-1"
+  sessionRecordingBucket: "dip-dev-teleport-session-bucket"
+annotations:
+  serviceAccount:
+    eks.amazonaws.com/role-arn: "arn:aws:iam::574205321059:role/dip-dev-ap-southeast-1-teleport-role"
+  ingress:
+    external-dns.alpha.kubernetes.io/hostname: teleport.dip-dev.vnsilicon.cloud
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/backend-protocol: HTTPS
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/load-balancer-attributes: idle_timeout.timeout_seconds=350
+    alb.ingress.kubernetes.io/healthcheck-protocol: HTTPS
+    alb.ingress.kubernetes.io/success-codes: 200,301,302
+    alb.ingress.kubernetes.io/certificate-arn: "arn:aws:acm:ap-southeast-1:574205321059:certificate/3619436f-7bb4-4489-8c56-ea5df7f6401c"
+    alb.ingress.kubernetes.io/inbound-cidrs: "210.245.10.76/32,58.186.37.180/32,54.254.106.134/32,54.251.105.177/32,13.251.224.6/32,54.254.4.211/32,13.213.47.82/32,118.69.69.118/32,118.68.195.67/32"

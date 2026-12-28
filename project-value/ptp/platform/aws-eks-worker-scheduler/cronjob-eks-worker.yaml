@@ -1,0 +1,116 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: eks-worker-scheduler-down
+  namespace: karpenter
+spec:
+  schedule: "30 23 * * 1-5"        # 11:30 PM Bangkok time
+  timeZone: "Asia/Bangkok"    # Requires Kubernetes with CronJob timeZone support
+  # successfulJobsHistoryLimit: 3
+  # failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      ttlSecondsAfterFinished: 30   # Delete job + pod 30s after it finishes
+      backoffLimit: 2
+      template:
+        spec:
+          serviceAccountName: eks-worker-scheduler
+          restartPolicy: OnFailure
+          containers:
+            - name: kubectl
+              image: bitnami/kubectl:latest
+              imagePullPolicy: IfNotPresent
+              command:
+                - /bin/sh
+                - -c
+                - >
+                  kubectl patch nodepool default platform cpu-optimized gpass-cpu-optimized-nodepool gpass-nodepool redpanda-nodepool
+                  -n karpenter
+                  --type merge
+                  --patch '{"spec": {"limits":{"cpu": "0"}}}';
+                  for node in $(kubectl get nodes -l eks.amazonaws.com/compute-type!=fargate --no-headers -o custom-columns=NAME:.metadata.name);
+                  do
+                    kubectl drain "$node" --ignore-daemonsets --delete-emptydir-data --force --disable-eviction --timeout=120s;
+                    kubectl wait --for=delete pod --field-selector spec.nodeName="$node" --timeout=60s -A 2>/dev/null || true;
+                    for va in $(kubectl get volumeattachments -o jsonpath="{range .items[?(@.spec.nodeName==\"$node\")]}{.metadata.name}{'\n'}{end}");
+                    do
+                      kubectl patch volumeattachment "$va" -p '{"metadata":{"finalizers":[]}}' --type merge 2>/dev/null || true;
+                      kubectl delete volumeattachment "$va" --ignore-not-found 2>/dev/null || true;
+                    done;
+                    kubectl delete node "$node";
+                  done
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: eks-worker-scheduler-up
+  namespace: karpenter
+spec:
+  schedule: "30 7 * * 1-5"        # 7:30 AM Bangkok time
+  timeZone: "Asia/Bangkok"    # Requires Kubernetes with CronJob timeZone support
+  # successfulJobsHistoryLimit: 3
+  # failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      ttlSecondsAfterFinished: 30   # Delete job + pod 30s after it finishes
+      backoffLimit: 2
+      template:
+        spec:
+          serviceAccountName: eks-worker-scheduler
+          restartPolicy: OnFailure
+          containers:
+            - name: kubectl
+              image: bitnami/kubectl:latest
+              imagePullPolicy: IfNotPresent
+              command:
+                - /bin/sh
+                - -c
+                - >
+                  kubectl patch nodepool default platform cpu-optimized gpass-cpu-optimized-nodepool gpass-nodepool redpanda-nodepool
+                  -n karpenter
+                  --type merge
+                  --patch '{"spec": {"limits":{"cpu": "1000"}}}'
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: eks-worker-scheduler
+  namespace: karpenter
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: eks-worker-scheduler-role
+rules:
+  - apiGroups: ["karpenter.sh"]
+    resources: ["nodepools"]
+    verbs: ["get", "list", "watch", "patch", "update"]
+  - apiGroups: [""]
+    resources: ["nodes"]
+    verbs: ["get", "list", "watch", "patch", "update", "delete"]
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch", "delete"]
+  - apiGroups: ["", "policy"]
+    resources: ["pods/eviction"]
+    verbs: ["create"]
+  - apiGroups: ["apps"]
+    resources: ["daemonsets"]
+    verbs: ["get", "list", "watch", "delete"]
+  - apiGroups: ["storage.k8s.io"]
+    resources: ["volumeattachments"]
+    verbs: ["get", "list", "watch", "delete", "patch", "update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: eks-worker-scheduler-role-binding
+subjects:
+  - kind: ServiceAccount
+    name: eks-worker-scheduler
+    namespace: karpenter
+roleRef:
+  kind: ClusterRole
+  name: eks-worker-scheduler-role
+  apiGroup: rbac.authorization.k8s.io

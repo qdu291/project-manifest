@@ -1,0 +1,272 @@
+proxyAddr: "teleport.dip-staging.vnsilicon.cloud:443"
+authToken: "cee125833ba9fc06964fc113958cb9fb"
+databases:
+  - name: postgres-md-staging
+    uri: md-staging-auth-db.clcqyamqiw6k.ap-southeast-1.rds.amazonaws.com:5432
+    protocol: postgres
+    description: "md-staging postgres"
+    admin_user:
+      name: teleport-admin
+    aws:
+      region: "ap-southeast-1"
+    static_labels:
+      Project: MD
+      Environment: staging
+      db: postgres
+      BE: "true"
+  - name: postgres-md-staging-aidata-ds
+    uri: md-staging-aidata-ds-db.clcqyamqiw6k.ap-southeast-1.rds.amazonaws.com:5432
+    protocol: postgres
+    description: "md-staging-aidata-ds postgres"
+    admin_user:
+      name: teleport-admin
+    aws:
+      region: "ap-southeast-1"
+    static_labels:
+      Project: MD
+      Environment: staging
+      db: postgres
+      DS: "true"
+  - name: postgres-md-sandbox
+    uri: md-sandbox-auth-db.clcqyamqiw6k.ap-southeast-1.rds.amazonaws.com:5432
+    protocol: postgres
+    description: "md-sandbox postgres"
+    admin_user:
+      name: teleport-admin
+    aws:
+      region: "ap-southeast-1"
+    static_labels:
+      Project: MD
+      Environment: sandbox
+      db: postgres
+      BE: "true"
+apps:
+  - name: md-staging-airflow
+    uri: http://airflow-webserver.airflow.svc.cluster.local:8080
+    labels:
+      Project: MD
+      Environment: staging
+      DE: "true"
+      DS: "true"
+  - name: md-staging-milvus-ui
+    uri: http://milvus-attu.milvus.svc.cluster.local:3000
+    labels:
+      Project: MD
+      Environment: staging
+      DS: "true"
+  - name: md-staging-milvus-api
+    uri: tcp://milvus.milvus.svc.cluster.local:19530
+    labels:
+      Project: MD
+      Environment: staging
+      DS: "true"
+  - name: md-staging-mockserver
+    uri: tcp://mockserver.mockserver.svc.cluster.local:1080
+    labels:
+      Project: MD
+      Environment: staging
+      DE: "true"
+  - name: md-staging-superset
+    uri: http://superset.superset.svc.cluster.local:8088
+    labels:
+      Project: MD
+      Environment: staging
+      BE: "true"
+      DE: "true"
+      DS: "true"
+  - name: md-staging-trino-ui
+    uri: http://trino.trino.svc.cluster.local:8080
+    labels:
+      Project: MD
+      Environment: staging
+      BE: "true"
+      DE: "true"
+      DS: "true"
+  - name: md-staging-trino
+    uri: tcp://trino.md-staging.bks.com:443
+    public_addr: trino.md-staging.bks.com
+    labels:
+      Project: MD
+      Environment: staging
+      BE: "true"
+      DE: "true"
+      DS: "true"
+  - name: md-staging-redis
+    uri: tcp://md-staging.4kw83u.ng.0001.apse1.cache.amazonaws.com:6379
+    labels:
+      Project: MD
+      Environment: staging
+      BE: "true"
+      DE: "true"
+      DS: "true"
+  - name: md-staging-aidata-redis
+    uri: tcp://md-staging-aidata.4kw83u.ng.0001.apse1.cache.amazonaws.com:6379
+    labels:
+      Project: MD
+      Environment: staging
+      DE: "true"
+      DS: "true"
+  - name: md-staging-kratos-admin
+    uri: tcp://ory-kratos-admin.md.svc.cluster.local:80
+    labels:
+      Project: MD
+      Environment: staging
+      BE: "true"
+  - name: md-staging-keto-write
+    uri: tcp://ory-keto-write.md.svc.cluster.local:80
+    labels:
+      Project: MD
+      Environment: staging
+      BE: "true"
+  - name: md-staging-oathkeeper-api
+    uri: tcp://ory-oathkeeper-api.md.svc.cluster.local:4456
+    labels:
+      Project: MD
+      Environment: staging
+      BE: "true"
+      DS: "true"
+  - name: md-staging-authen-service
+    uri: tcp://md-authen-service.md.svc.cluster.local:4480
+    labels:
+      Project: MD
+      Environment: staging
+      BE: "true"
+  - name: md-staging-dashboard-api
+    uri: tcp://md-dashboard-api.md.svc.cluster.local:8080
+    labels:
+      Project: MD
+      Environment: staging
+      BE: "true"
+      DS: "true"
+  - name: md-staging-fastapi
+    uri: tcp://md-fastapi.aidata.svc.cluster.local:8000
+    labels:
+      Project: MD
+      Environment: staging
+      FE: "true"
+      BE: "true"
+      DS: "true"
+  - name: md-staging-notification-api
+    uri: tcp://md-notification-api.md.svc.cluster.local:8080
+    labels:
+      Project: MD
+      Environment: staging
+      BE: "true"
+  - name: md-staging-litellm
+    uri: http://litellm.md-staging.bks.com
+    labels:
+      Project: MD
+      Environment: staging
+      DS: "true"
+      BE-Leader: "true"
+  - name: md-staging-litellm-api
+    uri: tcp://litellm.md-staging.bks.com:443
+    public_addr: litellm.md-staging.bks.com
+    labels:
+      Project: MD
+      Environment: staging
+      DS: "true"
+      BE-Leader: "true"
+  - name: md-staging-langfuse
+    uri: http://langfuse-web.langfuse.svc.cluster.local:3000
+    labels:
+      Project: MD
+      Environment: staging
+      DS: "true"
+      BE-Leader: "true"
+  - name: md-staging-langfuse-api
+    uri: tcp://langfuse.md-staging.bks.com:443
+    public_addr: langfuse.md-staging.bks.com
+    labels:
+      Project: MD
+      Environment: staging
+      DS: "true"
+      BE-Leader: "true"
+  - name: md-staging-ai-voice-api
+    uri: tcp://md-ai-voice.aidata.svc.cluster.local:8000
+    labels:
+      Project: MD
+      Environment: staging
+      FE: "true"
+      DS: "true"
+  # Sandbox apps
+  - name: md-sandbox-redis
+    uri: tcp://md-sandbox.4kw83u.ng.0001.apse1.cache.amazonaws.com:6379
+    labels:
+      Project: MD
+      Environment: sandbox
+      BE: "true"
+      DE: "true"
+      DS: "true"
+  - name: md-sandbox-kratos-admin
+    uri: tcp://ory-kratos-sandbox-admin.sandbox.svc.cluster.local:80
+    labels:
+      Project: MD
+      Environment: sandbox
+      BE: "true"
+  - name: md-sandbox-keto-write
+    uri: tcp://ory-keto-sandbox-write.sandbox.svc.cluster.local:80
+    labels:
+      Project: MD
+      Environment: sandbox
+      BE: "true"
+  - name: md-sandbox-oathkeeper-api
+    uri: tcp://ory-oathkeeper-sandbox-api.sandbox.svc.cluster.local:4456
+    labels:
+      Project: MD
+      Environment: sandbox
+      BE: "true"
+      DS: "true"
+  - name: md-sandbox-authen-service
+    uri: tcp://md-authen-service.sandbox.svc.cluster.local:4480
+    labels:
+      Project: MD
+      Environment: sandbox
+      BE: "true"
+  - name: md-sandbox-dashboard-api
+    uri: tcp://md-dashboard-api.sandbox.svc.cluster.local:8080
+    labels:
+      Project: MD
+      Environment: sandbox
+      BE: "true"
+      DS: "true"
+  - name: md-sandbox-fastapi
+    uri: tcp://md-fastapi.sandbox.svc.cluster.local:8000
+    labels:
+      Project: MD
+      Environment: sandbox
+      FE: "true"
+      BE: "true"
+  - name: md-sandbox-notification-api
+    uri: tcp://md-notification-api.sandbox.svc.cluster.local:8080
+    labels:
+      Project: MD
+      Environment: sandbox
+      BE: "true"
+  - name: md-sandbox-ai-voice-api
+    uri: tcp://md-ai-voice.sandbox.svc.cluster.local:8000
+    labels:
+      Project: MD
+      Environment: sandbox
+      FE: "true"
+      DS: "true"
+  - name: md-staging-hospital-demo-ssh
+    uri: tcp://10.2.4.48:22
+    labels:
+      Project: MD
+      Environment: staging
+      DS: "true"
+      BE-Leader: "true"
+      BE: "true"
+  - name: md-staging-hospital-monitoring
+    uri: http://10.2.4.48:3000
+    labels:
+      Project: MD
+      Environment: staging
+      DS: "true"
+      BE-Leader: "true"
+      BE: "true"
+      FE: "true"
+annotations:
+  serviceAccount:
+    eks.amazonaws.com/role-arn: arn:aws:iam::127669645465:role/md-staging-ap-southeast-1-teleport-role

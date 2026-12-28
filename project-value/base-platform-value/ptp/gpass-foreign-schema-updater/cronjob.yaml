@@ -1,0 +1,53 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gpass-foreign-schema-updater-db-creds
+  labels:
+    app: gpass-foreign-schema-updater
+data:
+  POSTGRES_USER: vault:ptp/data/base/postgres/egap#POSTGRES_USER
+  POSTGRES_PASSWORD: vault:ptp/data/base/postgres/egap#POSTGRES_PASSWORD
+  POSTGRES_HOST: vault:ptp/data/base/postgres/egap#POSTGRES_HOST
+  POSTGRES_PORT: vault:ptp/data/base/postgres/egap#POSTGRES_PORT
+  POSTGRES_DATABASE: "directus"
+  POSTGRES_SSLMODE: "disable"
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: gpass-foreign-schema-updater
+  labels:
+    app: gpass-foreign-schema-updater
+spec:
+  # Update the schedule as needed (UTC). Currently runs daily at 02:00 UTC.
+  schedule: "0 2 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  suspend: true
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: schema-updater
+              image: postgres:16-alpine
+              imagePullPolicy: IfNotPresent
+              envFrom:
+                - configMapRef:
+                    name: gpass-foreign-schema-updater-db-creds
+              command:
+                - /bin/sh
+                - -ceu
+                - |
+                  echo "POSTGRES_HOST: ${POSTGRES_HOST}"
+
+                  PGPASSWORD=${POSTGRES_PASSWORD} psql -v ON_ERROR_STOP=1 "host=${POSTGRES_HOST} port=${POSTGRES_PORT} dbname=${POSTGRES_DATABASE} user=${POSTGRES_USER} sslmode=${POSTGRES_SSLMODE}" <<'SQL'
+                  DROP SCHEMA ext_propass CASCADE;
+                  CREATE SCHEMA ext_propass;
+                  IMPORT FOREIGN SCHEMA PUBLIC LIMIT TO (directus_users, profiles, user_info, supplier, farm, directus_files) FROM SERVER foreign_server INTO ext_propass;
+                  GRANT USAGE ON SCHEMA ext_propass TO backend;
+                  GRANT SELECT ON ALL TABLES IN SCHEMA ext_propass TO backend;
+                  SQL

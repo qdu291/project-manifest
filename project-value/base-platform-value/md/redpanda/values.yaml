@@ -1,0 +1,65 @@
+image:
+  repository: docker.redpanda.com/redpandadata/redpanda
+  tag: v25.1.5
+
+auth:
+  sasl:
+    enabled: true
+    secretRef: redpanda-users
+    bootstrapUser:
+      name: superuser
+      secretKeyRef:
+        name: redpanda-bootstrap-user
+        key: redpanda-bootstrap-password
+      mechanism: SCRAM-SHA-512
+
+statefulset:
+  replicas: 1
+  nodeSelector:
+    Component: "AIDATA"
+  tolerations:
+    - key: app
+      operator: Equal
+      value: aidata
+      effect: NoSchedule
+
+tls:
+  enabled: false
+storage:
+  persistentVolume:
+    storageClass: gp3
+    size: 30Gi
+
+resources:
+  cpu:
+    cores: 1
+  memory:
+    container:
+      max: 1.5Gi
+
+monitoring:
+  enabled: true
+  scrapeInterval: 30s
+  labels: {}
+
+topologySpreadConstraints: {}
+
+console:
+  enabled: true
+  service:
+    type: ClusterIP
+    port: 8080
+    targetPort: 8080
+  console:
+    config:
+      redpanda:
+        adminApi:
+          enabled: true
+
+  nodeSelector:
+    Component: "AIDATA"
+  tolerations:
+    - key: app
+      operator: Equal
+      value: aidata
+      effect: NoSchedule

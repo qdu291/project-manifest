@@ -1,0 +1,109 @@
+serviceName: md-forecast-engine
+vaultEnvFromPaths:
+  - md/data/service/aidata/forecast-engine
+  - md/data/base/redis
+  - md/data/common/service/aidata/forecast-engine
+image:
+  repository: 127669645465.dkr.ecr.ap-southeast-1.amazonaws.com/md-staging-aidata-forcast-engine
+  tag: v1.0.4
+nodeSelector:
+  Component: AIDATA
+  Team: DS
+  kubernetes.io/arch: amd64
+  karpenter.sh/nodepool: aidata-ds-amd-nodepool
+tolerations:
+  - key: app
+    operator: Equal
+    value: aidata-ds
+    effect: NoSchedule
+service:
+  port: 8080
+  containerPort: 8080
+  targetPort: 8080
+additionalPorts:
+  - name: metric
+    containerPort: 8002
+    protocol: TCP
+  - name: api
+    containerPort: 8000
+    protocol: TCP
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 20
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+# readinessProbe:
+#   httpGet:
+#     path: /health/readyz
+#     port: http
+ingress:
+  enabled: true
+  ingressClassName: nginx-private
+  annotations:
+    external-dns.alpha.kubernetes.io/hostname: forecast.i.md-staging.io
+  rules:
+    - host: forecast.i.md-staging.io
+      paths:
+        - path: /
+          pathType: Prefix
+# scaledObject:
+#   enabled: false
+#   cooldownPeriod: 300
+#   maxReplicaCount: 3
+#   minReplicaCount: 1
+#   pollingInterval: 60
+#   behavior:
+#     scaleDown:
+#       policies:
+#         - periodSeconds: 300
+#           type: Pods
+#           value: 1
+#       stabilizationWindowSeconds: 300
+#     scaleUp:
+#       policies:
+#         - periodSeconds: 60
+#           type: Pods
+#           value: 1
+#       stabilizationWindowSeconds: 60
+#   triggers:
+#     - metadata:
+#         value: "60"
+#       metricType: Utilization
+#       type: cpu
+#     - metadata:
+#         value: "60"
+#       metricType: Utilization
+#       type: memory
+configmap:
+  enabled: false
+externalSecret:
+  enabled: false
+
+resources:
+  requests:
+    cpu: 20m
+    memory: 512Mi
+  limits:
+    cpu: 1
+    memory: 1Gi
+
+# autoscaling:
+#   enabled: true
+#   minReplicas: 2
+#   maxReplicas: 5
+#   metrics: 
+#     - type: Resource
+#       resource:
+#         name: cpu
+#         target:
+#           type: Utilization
+#           averageUtilization: 80
+#     - type: Resource
+#       resource:
+#         name: memory
+#         target:
+#           type: Utilization
+#           averageUtilization: 80

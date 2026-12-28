@@ -1,0 +1,73 @@
+serviceName: ptp-twilio-be
+image:
+  repository: 495456316963.dkr.ecr.ap-southeast-7.amazonaws.com/ptp-prod-twilio-be
+  tag: v1.1.0-hf-arm
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+    # CORS configuration
+    # nginx.ingress.kubernetes.io/enable-cors: "true"
+    # nginx.ingress.kubernetes.io/cors-allow-origin: "https://propass.doa.go.th, https://e-trace.doa.go.th"
+    # nginx.ingress.kubernetes.io/cors-allow-methods: "GET, PUT, POST, DELETE, PATCH, OPTIONS"
+    # nginx.ingress.kubernetes.io/cors-allow-headers: "Content-Type, Authorization, x-source-channel, x-e-trace-source"
+    # nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
+  rules:
+    - host: propass.doa.go.th
+      paths:
+        - path: /twilio/be(/|$)(.*)
+          pathType: ImplementationSpecific
+    - host: e-trace.bks.com
+      paths:
+        - path: /twilio/be(/|$)(.*)
+          pathType: ImplementationSpecific
+configmap:
+  enabled: true
+  data:
+    SERVER_PORT: 8080
+    URL: https://propass.doa.go.th
+    JIRA_EMAIL: yarinda.p@bks.net
+    JIRA_URL: https://bks-team.atlassian.net/
+    JIRA_SERVICE_DESK_ID: 70
+    JIRA_PROJECT: test
+    TWILIO_IAM_HOST: https://iam.twilio.com
+    MG_TWILIO_HOST: mongodb+srv://dt-prod.t8ufhu.mongodb.net
+    MG_TWILIO_AUTH: admin
+    MG_TWILIO_DATABASE: twilio
+    MG_TWILIO_READONLY: "false"
+    MG_TWILIO_DO_WRITE_TEST: "true"
+    MG_TWILIO_SSL: "false"
+    MG_TWILIO_MAX_POOL_SIZE: "100"
+externalSecret:
+  enabled: true
+  secrets:
+    - secretKey: JIRA_TOKEN
+      remoteRef:
+        key: /ptp-prod/twilio/jira_token
+    - secretKey: TWILIO_AUTH_TOKEN
+      remoteRef:
+        key: /ptp-prod/twilio/twilio_auth_token
+    - secretKey: TWILIO_ACCOUNT_SID
+      remoteRef:
+        key: /ptp-prod/twilio/twilio_account_sid
+    - secretKey: MG_TWILIO_USERNAME
+      remoteRef:
+        key: /ptp-prod/mongodb/ptp/username
+    - secretKey: MG_TWILIO_PASSWORD
+      remoteRef:
+        key: /ptp-prod/mongodb/ptp/password
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+nodeSelector:
+  kubernetes.io/arch: "arm64"
+tolerations:
+  - key: "architecture"
+    operator: "Equal"
+    value: "arm64"
+    effect: "NoSchedule"

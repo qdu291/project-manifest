@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+configMapGenerator:
+  - name: alloy
+    files:
+      - common.alloy
+      - blackbox_exporter.alloy
+      - logging.alloy
+      # - ingress_nginx_logging.alloy
+      - metrics.alloy
+      - nodes.alloy
+      # - cloudwatch.alloy
+      - nats.alloy
+      - postgres.alloy
+      - trace.alloy
+generatorOptions:
+  disableNameSuffixHash: true

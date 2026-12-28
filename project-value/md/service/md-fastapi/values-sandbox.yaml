@@ -1,0 +1,65 @@
+serviceName: md-fastapi
+vaultEnvFromPaths:
+  - md/data/sandbox/service/aidata/fastapi
+  - md/data/sandbox/base/aidata/postgres-ds-md
+  - md/data/sandbox/base/aidata/trino-da
+  - md/data/common/service/aidata/fastapi
+image:
+  repository: 127669645465.dkr.ecr.ap-southeast-1.amazonaws.com/md-sandbox-aidata-fastapi
+  tag: v1.0.27
+serviceAccount:
+  create: true
+  name: md-fastapi
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::127669645465:role/md-staging-aidata-fastapi-role
+service:
+  port: 8000
+  containerPort: 8000
+  targetPort: 8000
+
+configmap:
+  enabled: true
+  data:
+    API_KEY: "vault:md/data/sandbox/base/aidata/fastapi#BACKEND_API_KEY"
+externalSecret:
+  enabled: false
+tolerations:
+  - key: sandbox
+    value: "true"
+    effect: NoSchedule
+  - key: "app"
+    operator: "Equal"
+    value: "aidata"
+    effect: "NoSchedule"
+nodeSelector:
+  Component: "AIDATA"
+  kubernetes.io/arch: arm64
+  sandbox: "true"
+resources:
+  requests:
+    cpu: 10m
+    memory: 256Mi
+  limits:
+    memory: 1Gi
+# autoscaling:
+#   enabled: true
+#   minReplicas: 2
+#   maxReplicas: 5
+#   metrics:
+#     - type: Resource
+#       resource:
+#         name: cpu
+#         target:
+#           type: Utilization
+#           averageUtilization: 80
+#     - type: Resource
+#       resource:
+#         name: memory
+#         target:
+#           type: Utilization
+#           averageUtilization: 80
+# podAnnotations:
+#   karpenter.sh/do-not-disrupt: "true"
+podDisruptionBudget:
+  enabled: true
+  maxUnavailable: 1

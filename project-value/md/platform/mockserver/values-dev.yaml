@@ -1,0 +1,8 @@
+ingress:
+  enabled: true
+  ingressClassName: nginx-private
+  rules:
+    - host: mockserver.md-dev.vnsilicon.cloud
+      paths:
+        - path: /
+          pathType: Prefix

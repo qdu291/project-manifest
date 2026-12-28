@@ -1,0 +1,30 @@
+alloy:
+  configMap:
+    create: true
+  extraPorts:
+    - name: otlp-grpc
+      port: 4317
+      targetPort: 4317
+      protocol: TCP
+    - name: otlp-http
+      port: 4318
+      targetPort: 4318
+      protocol: TCP
+
+controller:
+  podAnnotations:
+    secrets-reloader.security.bank-vaults.io/reload-on-secret-change: "true"
+    vault.security.banzaicloud.io/vault-path: "ptp"
+    vault.security.banzaicloud.io/vault-skip-verify: "true"
+    vault.security.banzaicloud.io/vault-env-from-path: "ptp/data/platform/loki,ptp/data/platform/mimir,ptp/data/platform/tempo,ptp/data/base/postgres/postgres-exporter"
+  tolerations:
+    - operator: Exists
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: eks.amazonaws.com/compute-type
+                operator: NotIn
+                values:
+                  - fargate

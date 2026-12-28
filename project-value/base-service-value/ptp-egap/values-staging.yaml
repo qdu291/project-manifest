@@ -1,0 +1,38 @@
+revisionHistoryLimit: 2
+podAnnotations:
+  reloader.stakater.com/auto: "true"
+  secrets-reloader.security.bank-vaults.io/reload-on-secret-change: "true"
+  vault.security.banzaicloud.io/vault-skip-verify: "true"
+  vault.security.banzaicloud.io/vault-image: "hashicorp/vault:1.21"
+image:
+  pullPolicy: IfNotPresent
+replicaCount: 0
+service:
+  enabled: true
+  type: ClusterIP
+  port: 8080 
+  containerPort: 8080
+  targetPort: 8080
+  protocol: TCP
+ingress:
+  enabled: true
+updateStrategy:
+  rollingUpdate:
+    maxSurge: 50%
+    maxUnavailable: 0%
+resources:
+  requests:
+    cpu: 10m
+    memory: 128Mi
+# scaledObject:
+#   enabled: true
+#   minReplicaCount: 0
+#   triggers:
+#     # Scale to 1 between 07:00–21:00 only on days 1–13 and 24–31.
+#     # Days 14–23: no trigger active → stays at minReplicaCount (0).
+#     - type: cron
+#       metadata:
+#         timezone: Asia/Bangkok
+#         start: 0 7 * * 1-5
+#         end: 0 21 * * 1-5
+#         desiredReplicas: "1"

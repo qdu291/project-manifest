@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-mimir
+  namespace: argocd
+spec:
+  destination:
+    namespace: mimir
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  sources:
+    - repoURL: https://grafana.github.io/helm-charts
+      chart: mimir-distributed
+      targetRevision: 5.7.0
+      helm:
+        releaseName: mimir
+        valueFiles:
+          - $values/project-value/base-platform-value/dip/mimir/values.yaml
+          - $values/project-value/dip/{{ .Values.spec.destination.folder }}/mimir/values-prod.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      ref: values
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      path: project-value/dip/{{ .Values.spec.destination.folder }}/mimir/templates-prod
+  syncPolicy:
+    {{- toYaml .Values.spec.syncPolicy | nindent 8 }}

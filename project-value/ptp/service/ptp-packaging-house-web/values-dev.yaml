@@ -1,0 +1,40 @@
+serviceName: ptp-packaging-house-web
+vaultEnvFromPaths:
+  - ptp/data/service/packaging-house
+  - ptp/data/common/service/packaging-house
+  - ptp/data/base/firebase
+  - ptp/data/base/common
+image:
+  repository: 061051247257.dkr.ecr.ap-southeast-1.amazonaws.com/ptp-dev-packaging-house-web
+  tag: "e52ef9b-202604020307-151"
+
+podLabels:
+  metrics_scraping: "false"
+
+service:
+  enabled: true
+  type: ClusterIP
+  port: 3000 # Updated to match the backend service port in the kustomize patch
+  containerPort: 3000
+  targetPort: 3000
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: 'true'
+    nginx.ingress.kubernetes.io/proxy-body-size: 50m
+  rules:
+    - host: dt-dev.vnsilicon.cloud
+      paths:
+        - path: /fe/packaging-house
+          pathType: Prefix
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+configmap:
+  enabled: false
+externalSecret:
+  enabled: false
+nodeSelector:
+  kubernetes.io/arch: "amd64"

@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.spec.project }}-superset
+  namespace: argocd
+spec:
+  destination:
+    namespace: superset
+    server: {{ .Values.spec.destination.server }}
+  project: {{ .Values.spec.project }}
+  sources:
+    - repoURL: http://apache.github.io/superset/
+      chart: superset
+      targetRevision: 0.14.2
+      helm:
+        releaseName: superset
+        valueFiles:
+          - $values/project-value/base-platform-value/md/superset/values.yaml
+          - $values/project-value/md/{{ .Values.spec.destination.folder }}/superset/values-staging.yaml
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      ref: values
+    - repoURL: {{ .Values.spec.source.repoURL }}
+      targetRevision: {{ .Values.spec.source.targetRevision }}
+      path: project-value/md/{{ .Values.spec.destination.folder }}/superset/templates-dev
+  syncPolicy:
+    managedNamespaceMetadata:
+      labels:
+        sidecar-injector: enabled
+    {{- toYaml .Values.spec.syncPolicy | nindent 4 }}

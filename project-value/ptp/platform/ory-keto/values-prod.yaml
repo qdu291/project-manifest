@@ -1,0 +1,17 @@
+deployment:
+  podMetadata:
+    annotations:
+      vault.security.banzaicloud.io/vault-env-from-path: "ptp/data/platform/ory"
+replicaCount: 0
+keto:
+  automigration:
+    enabled: true
+
+job:
+  tolerations:
+    - key: platform
+      value: "true"
+      effect: NoSchedule
+  nodeSelector:
+    platform: "true"
+  automountServiceAccountToken: true

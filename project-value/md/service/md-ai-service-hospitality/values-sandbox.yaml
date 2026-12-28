@@ -1,0 +1,40 @@
+serviceName: md-ai-service-hospitality
+vaultEnvFromPaths:
+  - md/data/service/aidata/ai-service-hospitality
+  - md/data/common/service/aidata/ai-service-hospitality
+  - md/data/base/aidata/postgres-ds-md
+  - md/data/base/aidata/trino-da
+image:
+  repository: 127669645465.dkr.ecr.ap-southeast-1.amazonaws.com/md-sandbox-aidata-ai-service-hospitality
+  tag: ""
+service:
+  port: 8000
+  containerPort: 8000
+  targetPort: 8000
+ingress:
+  enabled: false
+configmap:
+  enabled: false
+externalSecret:
+  enabled: false
+tolerations:
+  - key: sandbox
+    value: "true"
+    effect: NoSchedule
+  - key: "app"
+    operator: "Equal"
+    value: "aidata"
+    effect: "NoSchedule"
+nodeSelector:
+  Component: "AIDATA"
+  Team: "DS"
+  kubernetes.io/arch: arm64
+  sandbox: "true"
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+
+podDisruptionBudget:
+  enabled: true
+  maxUnavailable: 1

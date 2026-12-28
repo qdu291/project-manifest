@@ -1,0 +1,32 @@
+serviceName: aisac-audio-portal-data-frontend
+vaultEnvFromPaths:
+  - aisac/data/service/aidata/audio-portal-data-frontend
+image:
+  repository: 107597587604.dkr.ecr.ap-southeast-1.amazonaws.com/aisac-dev-aidata-audio-portal-data-frontend
+  tag: 7bcc68d-202601280636-226
+service:
+  port: 3000
+  containerPort: 3000
+  targetPort: 3000
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+  rules:
+    - host: audio-portal.aisac-dev.vnsilicon.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+resources:
+  requests:
+    cpu: 10m
+    memory: 125Mi
+tolerations:
+  - key: "app"
+    operator: "Equal"
+    value: "aidata"
+    effect: "NoSchedule"
+nodeSelector:
+  Component: "AIDATA"
+  kubernetes.io/arch: amd64

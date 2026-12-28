@@ -1,0 +1,38 @@
+serviceName: aisac-kg-search-data
+vaultEnvFromPaths:
+  - aisac/data/service/aidata/kg-search-data
+  - aisac/data/common/service/aidata/kg-search-data
+  - aisac/data/base/aidata/postgres-kg-ledger
+image:
+  repository: 107597587604.dkr.ecr.ap-southeast-1.amazonaws.com/aisac-dev-aidata-kg-search-data
+  tag: "09d804c"
+service:
+  enabled: true
+  type: ClusterIP
+  port: 8000
+  containerPort: 8000
+  targetPort: 8000
+  protocol: TCP
+tolerations:
+  - key: "app"
+    operator: "Equal"
+    value: "aidata"
+    effect: "NoSchedule"
+
+affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/arch
+              operator: In
+              values:
+                - amd64
+            - key: Component
+              operator: In
+              values:
+                - AIDATA
+resources:
+  requests:
+    cpu: 10m
+    memory: 512Mi

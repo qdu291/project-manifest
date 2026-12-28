@@ -1,0 +1,44 @@
+resources:
+  requests:
+    cpu: 50m
+    memory: 256Mi
+auth:
+  teleportConfig:
+    auth_service:
+      client_idle_timeout: never
+      web_idle_timeout: 72h
+      keep_alive_interval: 72h
+proxy:
+  teleportConfig: {}
+  highAvailability:
+    replicaCount: 1
+authentication:
+  second_factors: ["webauthn", "otp"]
+  default_session_ttl: 8h
+proxyListenerMode: "multiplex"
+chartMode: aws
+enterprise: false
+operator:
+  enabled: true
+persistence:
+  enabled: true
+  volumeSize: 10Gi
+  storageClassName: "gp3"
+aws:
+  backendTable: "teleport-backend"
+  auditLogTable: "teleport-event"
+highAvailability:
+  replicaCount: 1
+serviceAccount:
+  create: true
+  name: teleport-sa
+service:
+  type: ClusterIP
+ingress:
+  enabled: true
+  spec:
+    ingressClassName: alb
+tolerations: []
+nodeSelector: {}
+topologySpreadConstraints: []
+affinity: {}

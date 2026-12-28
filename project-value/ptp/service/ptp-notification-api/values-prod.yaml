@@ -1,0 +1,50 @@
+serviceName: ptp-notification-api
+vaultEnvFromPaths:
+  - ptp/data/service/notification-api
+  - ptp/data/common/service/notification-api
+  - ptp/data/base/mongodb/log
+  - ptp/data/base/mongodb/notification
+  - ptp/data/base/common
+  - ptp/data/base/postgres/directusro
+image:
+  repository: 495456316963.dkr.ecr.ap-southeast-7.amazonaws.com/ptp-prod-notification-api
+  tag: v0.0.15-hf-arm
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    external-dns.alpha.kubernetes.io/exclude: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: 15m
+  rules:
+    - host: e-trace.doa.go.th
+      paths:
+        - path: /api/notification(/|$)(.*)
+          pathType: ImplementationSpecific
+    - host: propass.doa.go.th
+      paths:
+        - path: /api/notification(/|$)(.*)
+          pathType: ImplementationSpecific
+    - host: e-trace.bks.com
+      paths:
+        - path: /api/notification(/|$)(.*)
+          pathType: ImplementationSpecific
+configmap:
+  enabled: false
+externalSecret:
+  enabled: false
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 128Mi
+
+nodeSelector: 
+  kubernetes.io/arch: "arm64"
+
+tolerations:
+- key: "architecture"
+  operator: "Equal"
+  value: "arm64"
+  effect: "NoSchedule"

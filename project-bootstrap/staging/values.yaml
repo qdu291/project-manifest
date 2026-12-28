@@ -1,0 +1,66 @@
+vnsilicon-argocd:
+  spec:
+    project:
+      - name: md-staging
+      - name: dip-staging
+      - name: ptp-staging
+      - name: aisac-staging
+      - name: aisac-sandbox
+      - name: md-sandbox
+    application:
+      # - name: md-service-staging
+      #   project: md-staging
+      #   source:
+      #     path: project-app/md-staging/service
+      # - name: md-platform-staging
+      #   project: md-staging
+      #   source:
+      #     path: project-app/md-staging/platform
+      - name: dip-platform-staging
+        project: dip-staging
+        source:
+          path: project-app/dip-staging/platform
+      - name: ptp-service-staging
+        project: ptp-staging
+        source:
+          path: project-app/ptp-staging/service
+      - name: ptp-platform-staging
+        project: ptp-staging
+        source:
+          path: project-app/ptp-staging/platform
+      - name: ptp-egap-service-staging
+        project: ptp-staging
+        source:
+          path: project-app/ptp-staging/service-egap
+      - name: aisac-service-staging
+        project: aisac-staging
+        source:
+          path: project-app/aisac-staging/service
+      - name: aisac-platform-staging
+        project: aisac-staging
+        source:
+          path: project-app/aisac-staging/platform
+      # sandbox
+      - name: md-sandbox-service-staging
+        project: md-staging
+        source:
+          path: project-app/md-staging/service-sandbox
+      - name: aisac-service-sandbox
+        project: aisac-sandbox
+        source:
+          path: project-app/aisac-sandbox/service
+      - name: aisac-platform-sandbox
+        project: aisac-sandbox
+        source:
+          path: project-app/aisac-sandbox/platform
+
+
+      # - name: md-platform-sandbox
+      #   project: md-sandbox
+      #   source:
+      #     path: project-app/md-sandbox/platform
+
+      # - name: md-service-sandbox
+      #   project: md-sandbox
+      #   source:
+      #     path: project-app/md-sandbox/service
